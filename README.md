@@ -105,7 +105,21 @@ Allowed literals: `0`, percentages, `fr`, viewport units, unitless multipliers i
 
 ## See the difference
 
-[`examples/demo`](examples/demo) is a small app with a design system and one task for an agent: build a pricing section with hover, focus, disabled and sale states. Run it in Claude Code with and without Tokenrails, then run `tokenrails check` in both. The demo's README has the steps and a table to fill in.
+[`examples/demo`](examples/demo) is a small app with a design system and one task for an agent: build a pricing section with hover, focus, disabled and sale states. We gave the same task to Claude Opus 5.5 in Claude Code three times without Tokenrails and three times with it, with no steering:
+
+| Run | Without Tokenrails | With Tokenrails |
+|---|---|---|
+| 1 | 5 values off the system | 0 |
+| 2 | 2 | 0 |
+| 3 | 4 | 0 |
+
+Without Tokenrails the agent hand-wrote durations, sizes and hover colours, once in a private `:root` block of its own. With Tokenrails it added the missing tokens to `design/tokens.json`, each with a usage note, and then used them.
+
+| Without Tokenrails (run 1) | With Tokenrails (run 3) |
+|---|---|
+| ![Pricing section built without Tokenrails](docs/images/demo-without.png) | ![Pricing section built with Tokenrails](docs/images/demo-with.png) |
+
+The screenshots are the agents' code as written, shown in the Yearly state. The demo's README has the steps to run it yourself.
 
 ## Architecture
 
