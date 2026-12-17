@@ -96,7 +96,8 @@ tokenrails check    # checks every stylesheet; add it to CI
 
 | Rule | Catches |
 |---|---|
-| `raw-values` | Hex and colour functions, named colours, px/rem/em/ms/deg and other units, raw font weights, opacities, z-indexes |
+| `raw-values` | Hex and colour functions (including `color-mix()`), named colours, px/rem/em/ms/deg and other units, raw font weights, opacities, z-indexes |
+| `local-tokens` | Custom properties outside the token file that hold a raw value, such as `--motion-fast: 120ms` or `--hover: color-mix(…)`: a token made up on the spot. Ones built only from tokens (`--gap: var(--space-2)`) are fine |
 | `undefined-variable` | `var(--x)` where `--x` is neither a token, a custom property the file sets, nor listed in `runtime` |
 | `markup-values` | Hand-written values in components (`.tsx`, `.jsx`, `.html`, `.vue`, `.svelte`, `.astro`): Tailwind arbitrary classes such as `bg-[#3b3fd8]`, `p-[16px]`, `text-[13px]`, and inline styles such as `style={{ color: '#fff' }}` |
 | `missing-usage` (via `tokenrails tokens`) | Tokens without a usage note |

@@ -4,7 +4,7 @@ import type { Finding, Rule } from '../core/types.js'
 
 export const checks: [RegExp, string][] = [
   [/#[0-9a-f]{3,8}\b/i, 'hex colour'],
-  [/\b(rgba?|hsla?|oklch|oklab|lab|lch|color)\(/i, 'colour function'],
+  [/\b(rgba?|hsla?|oklch|oklab|lab|lch|color|color-mix)\(/i, 'colour function'],
   [/:\s*[^;]*\b(white|black|red|blue|green|gray|grey)\b/i, 'named colour'],
   [/-?\d*\.?\d+(px|rem|em|pt|ms|s|deg|turn|cqi|cqw|ch)\b/, 'raw length, time or angle'],
   [/font-weight:\s*\d+/, 'raw font weight'],
@@ -20,7 +20,8 @@ export const rawValues: Rule = {
     const findings: Finding[] = []
     for (const { line, text } of designLines(css)) {
       if (isDefinition(text)) continue
-      const bare = withoutVars(text)
+      // Custom properties are local-tokens' job, so a value is reported once
+      const bare = withoutVars(text).replace(/--[\w-]+\s*:[^;{}]*;?/g, '')
       for (const [re, what] of checks) {
         // Every occurrence on the line, so `padding: 16px; font-size: 16px` reports both
         for (const m of bare.matchAll(new RegExp(re.source, re.flags.includes('g') ? re.flags : re.flags + 'g'))) {
