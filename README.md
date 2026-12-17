@@ -118,8 +118,9 @@ Three layers, each a set of small modules, so a new source, rule or agent never 
 ## Roadmap
 
 1. **v1, the contract in code:** Tailwind v3 config, component guideline checks, a generated living style guide, publishing to npm and the Claude Code plugin marketplace.
-2. **v2, closer to the source:** Figma variables, a brand-specific starter set for teams with no system yet, Cursor and Codex.
-3. **v3, team visibility:** adherence over time ("94% → 98% on system this month") and a team view.
+2. **v1.x, first mobile platform:** React Native (`StyleSheet.create` and style props), reusing the component checks.
+3. **v2, closer to the source:** Figma variables, a brand-specific starter set for teams with no system yet, Cursor and Codex. Native mobile: SwiftUI (`.padding(16)`, `Color(red:…)`) and Jetpack Compose (`16.dp`, `Color(0xFF…)`), with suggestions in each platform's own token names (`Spacing.md`, `AppTheme.spacing.md`) from the same token file. Flutter after that.
+4. **v3, team visibility:** adherence over time ("94% → 98% on system this month") and a team view.
 
 ## Where it comes from
 
