@@ -105,7 +105,7 @@ Allowed literals: `0`, percentages, `fr`, viewport units, unitless multipliers i
 
 ## See the difference
 
-[`examples/demo`](examples/demo) is a small app with a design system and one task for an agent: add a pricing card. Run it in Claude Code with and without Tokenrails, then run `tokenrails check` in both. The demo's README has the steps and a table to fill in.
+[`examples/demo`](examples/demo) is a small app with a design system and one task for an agent: build a pricing section with hover, focus, disabled and sale states. Run it in Claude Code with and without Tokenrails, then run `tokenrails check` in both. The demo's README has the steps and a table to fill in.
 
 ## Architecture
 
