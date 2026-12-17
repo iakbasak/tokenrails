@@ -1,0 +1,15 @@
+{
+  "name": "tokenrails",
+  "description": "Tokenrails: keep AI agents on your design system.",
+  "owner": {
+    "name": "Ilhan Akbasak",
+    "url": "https://github.com/iakbasak"
+  },
+  "plugins": [
+    {
+      "name": "tokenrails",
+      "source": "./plugins/tokenrails",
+      "description": "Keeps Claude on your design system: a skill that builds with your tokens and components, and a hook that checks every stylesheet and component edit."
+    }
+  ]
+}

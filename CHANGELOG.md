@@ -4,6 +4,15 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+### Added
+
+- Claude Code plugin in `plugins/tokenrails`, with a marketplace in `.claude-plugin/marketplace.json`: `/plugin install tokenrails --marketplace iakbasak/tokenrails`. It brings the skill and a `PostToolUse` hook that checks each edited stylesheet and component, does nothing in projects without `.tokenrails.json`, and steps aside when the project already has the hook from `init`.
+- `tokenrails init --plugin`: adds `.tokenrails.json` only, for projects that use the plugin.
+
+### Changed
+
+- The skill moved from `skill/SKILL.md` to `plugins/tokenrails/skills/tokenrails/SKILL.md`, where the plugin and `init` both read it.
+
 ## [0.4.0] - 2026-12-17
 
 ### Added
