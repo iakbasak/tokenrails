@@ -99,6 +99,20 @@ npx tokenrails check    # checks every stylesheet and component; add it to CI
 
 pnpm, yarn and bun work the same way (`pnpm add -D tokenrails`, `pnpm exec tokenrails init`). To try it without installing, run `npx tokenrails check`.
 
+### As a Claude Code plugin
+
+The plugin brings the skill and the hook to every project you open in Claude Code, so `init` only has to add the config:
+
+```
+/plugin install tokenrails --marketplace iakbasak/tokenrails
+```
+
+```bash
+npx tokenrails init --plugin   # adds .tokenrails.json only
+```
+
+In projects without `.tokenrails.json` the plugin's hook does nothing. It uses the project's own Tokenrails, or the release it pins through `npx`. See [plugins/tokenrails](plugins/tokenrails/README.md).
+
 `.tokenrails.json`:
 
 ```json
@@ -200,11 +214,11 @@ Three layers, each a set of small modules, so a new source, rule or agent never 
 
 - **Adapters** (`src/adapters`) read tokens from a source into one model.
 - **Rules** (`src/rules`) check stylesheets and components against that model and your component guidelines.
-- **Agent connections** (`skill/`, `tokenrails init`) put the rules in front of the agent: a Claude Code skill and a `PostToolUse` hook today, Cursor and Codex rule files next. CI works everywhere.
+- **Agent connections** (`plugins/tokenrails`, `tokenrails init`) put the rules in front of the agent: a Claude Code plugin with a skill and a `PostToolUse` hook today, Cursor and Codex rule files next. CI works everywhere.
 
 ## Roadmap
 
-1. **v1, the contract in code:** Tailwind v3 config (done), component guideline checks (done), a generated living style guide, publishing to npm and the Claude Code plugin marketplace.
+1. **v1, the contract in code:** Tailwind v3 config (done), component guideline checks (done), a generated living style guide, publishing to npm (done) and the Claude Code plugin marketplace (plugin ready).
 2. **v1.x, first mobile platform:** React Native (`StyleSheet.create` and style props), reusing the component checks.
 3. **v2, closer to the source:** Figma variables, a brand-specific starter set for teams with no system yet, Cursor and Codex. Native mobile: SwiftUI (`.padding(16)`, `Color(red:…)`) and Jetpack Compose (`16.dp`, `Color(0xFF…)`), with suggestions in each platform's own token names (`Spacing.md`, `AppTheme.spacing.md`) from the same token file. Flutter after that.
 4. **v3, team visibility:** adherence over time ("94% → 98% on system this month") and a team view.

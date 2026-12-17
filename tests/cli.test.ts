@@ -1,5 +1,5 @@
 import { spawnSync } from 'node:child_process'
-import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { delimiter, join, resolve } from 'node:path'
 import { beforeAll, describe, expect, it } from 'vitest'
@@ -54,6 +54,15 @@ describe('cli', () => {
     const settings = JSON.parse(readFileSync(join(dir, '.claude/settings.json'), 'utf8'))
     expect(settings.hooks.PostToolUse).toHaveLength(1)
     expect(settings.hooks.PostToolUse[0].hooks[0].command).toMatch(/^(npx )?tokenrails check --hook$/)
+  })
+
+  it('init --plugin adds only the config, since the plugin brings the skill and the hook', () => {
+    const dir = mkdtempSync(join(tmpdir(), 'tokenrails-'))
+    cpSync(resolve('tests/fixtures/components'), dir, { recursive: true })
+    rmSync(join(dir, '.tokenrails.json'), { force: true })
+    run(dir, ['init', '--plugin'])
+    expect(existsSync(join(dir, '.tokenrails.json'))).toBe(true)
+    expect(existsSync(join(dir, '.claude'))).toBe(false)
   })
 
   it('init points the hook at npx when Tokenrails is installed in the project, even when run through npx', () => {

@@ -1,0 +1,29 @@
+{
+  "name": "tokenrails",
+  "displayName": "Tokenrails",
+  "version": "0.4.0",
+  "description": "Keeps Claude on your design system: a skill that builds with your tokens and components, and a hook that checks every stylesheet and component edit.",
+  "author": {
+    "name": "Ilhan Akbasak",
+    "url": "https://github.com/iakbasak"
+  },
+  "homepage": "https://github.com/iakbasak/tokenrails#readme",
+  "repository": "https://github.com/iakbasak/tokenrails",
+  "documentationUrl": "https://github.com/iakbasak/tokenrails#readme",
+  "supportUrl": "https://github.com/iakbasak/tokenrails/issues",
+  "license": "MIT",
+  "icon": "./.claude-plugin/icon.png",
+  "keywords": [
+    "design-system",
+    "design-tokens",
+    "tailwind",
+    "css",
+    "components",
+    "lint"
+  ],
+  "network": {
+    "hosts": [
+      "registry.npmjs.org"
+    ]
+  }
+}

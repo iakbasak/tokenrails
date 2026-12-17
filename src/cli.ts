@@ -13,6 +13,7 @@ const TAILWIND_CONFIGS = ['tailwind.config.js', 'tailwind.config.cjs', 'tailwind
 const HELP = `tokenrails: keep AI agents on your design system
 
   tokenrails init           Set up this project: config, Claude Code skill and hook
+  tokenrails init --plugin  Set up the config only, for the Claude Code plugin (which brings the skill and hook)
   tokenrails check [files]  Check stylesheets and components against your tokens (all of them by default)
   tokenrails tokens         List your tokens and any without a usage note
   tokenrails components     List your component guidelines and any without a usage note
@@ -93,7 +94,8 @@ function init() {
     writeFileSync(join(cwd, CONFIG_FILE), JSON.stringify({ ...defaults, tokens: tailwind ?? defaults.tokens }, null, 2) + '\n')
     console.log(`Created ${CONFIG_FILE}. ${tailwind ? `Tokens are read from ${tailwind}.` : 'Point "tokens" at your token file.'}`)
   }
-  const skillSrc = join(dirname(fileURLToPath(import.meta.url)), '..', 'skill', 'SKILL.md')
+  if (args.includes('--plugin')) return console.log('The Tokenrails plugin for Claude Code brings the skill and the hook.')
+  const skillSrc = join(dirname(fileURLToPath(import.meta.url)), '..', 'plugins', 'tokenrails', 'skills', 'tokenrails', 'SKILL.md')
   const skillDir = join(cwd, '.claude', 'skills', 'tokenrails')
   mkdirSync(skillDir, { recursive: true })
   writeFileSync(join(skillDir, 'SKILL.md'), readFileSync(skillSrc, 'utf8'))

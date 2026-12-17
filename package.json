@@ -8,7 +8,7 @@
   },
   "files": [
     "dist",
-    "skill",
+    "plugins/tokenrails/skills",
     "CHANGELOG.md"
   ],
   "engines": {
