@@ -1,5 +1,8 @@
 import type { Token, TokenSet } from './types.js'
 
+/** How a stylesheet or inline style refers to a token: `var(--space-4)`, or `theme('spacing.4')` for a Tailwind v3 config. */
+export const refOf = (token: Token) => token.ref ?? `var(--${token.name})`
+
 /** Token name prefixes that fit a CSS property, most specific first. */
 const families: [RegExp, string[]][] = [
   [/font-size/, ['text-', 'font-size-']],

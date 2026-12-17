@@ -25,6 +25,6 @@ describe('adapters', () => {
   })
 
   it('says which sources it supports when none fits', () => {
-    expect(() => readTokens('tokens.yaml', 'ink: red')).toThrow(/Supported: claude-design-system, dtcg, css-variables/)
+    expect(() => readTokens('tokens.yaml', 'ink: red')).toThrow(/Supported: claude-design-system, dtcg, tailwind-v3, css-variables/)
   })
 })

@@ -1,0 +1,5 @@
+.card {
+  background: #3b3fd8;
+  padding: theme('spacing.4');
+  border-radius: 6px;
+}

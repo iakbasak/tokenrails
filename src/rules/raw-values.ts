@@ -1,5 +1,5 @@
 import { designLines, isDefinition, withoutVars } from '../core/css.js'
-import { suggestToken } from '../core/suggest.js'
+import { refOf, suggestToken } from '../core/suggest.js'
 import type { Finding, Rule } from '../core/types.js'
 
 export const checks: [RegExp, string][] = [
@@ -34,7 +34,7 @@ export const rawValues: Rule = {
             rule: this.id,
             message: `${what} ${found} in \`${declaration.trim().replace(/\s+/g, ' ')}\``,
             found,
-            suggestion: token ? `var(--${token.name})` : undefined,
+            suggestion: token ? refOf(token) : undefined,
           })
         }
       }

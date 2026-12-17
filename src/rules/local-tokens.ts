@@ -1,4 +1,5 @@
 import { designLines, withoutVars } from '../core/css.js'
+import { refOf } from '../core/suggest.js'
 import type { Finding, Rule } from '../core/types.js'
 import { checks } from './raw-values.js'
 
@@ -33,7 +34,7 @@ export const localTokens: Rule = {
           rule: this.id,
           message: `${name} sets ${hit[1]} ${found} outside the token file; add it there with a usage note`,
           found: `${name}: ${value.trim()}`,
-          suggestion: token ? `var(--${token.name})` : undefined,
+          suggestion: token ? refOf(token) : undefined,
         })
       }
     return findings

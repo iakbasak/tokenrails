@@ -1,4 +1,4 @@
-import { suggestToken } from '../core/suggest.js'
+import { refOf, suggestToken } from '../core/suggest.js'
 import type { Finding, Rule, Token } from '../core/types.js'
 
 /** A design value written by hand: a colour, or a number with a unit. */
@@ -29,11 +29,40 @@ const propertyOf = (utility: string, value: string) => {
   return UTILITIES.find(([re]) => re.test(utility))?.[1] ?? utility
 }
 
-/** Tailwind v4 theme variables become utilities: --color-system is `bg-system`, --spacing-4 is `p-4`. Anything else stays an arbitrary var(). */
+/**
+ * Tailwind v3 config tokens and v4 theme variables become utilities: colors.primary or --color-primary is `bg-primary`,
+ * spacing.4 or --spacing-4 is `p-4`. Anything else stays an arbitrary var().
+ */
 function utilityFor(utility: string, token: Token) {
+  if (token.utility !== undefined) return token.utility ? `${utility}-${token.utility}` : utility
   const theme = token.name.match(/^(color|spacing|radius|text|font-weight|shadow|leading|tracking)-(.+)$/)
   if (theme) return `${utility}-${theme[2]}`
   return `${utility}-[var(--${token.name})]`
+}
+
+/** The class an inline style becomes with a Tailwind v3 token, which has no CSS variable to point at: padding-top → `pt`. */
+const INLINE: [RegExp, string][] = [
+  [/^background(-color)?$/, 'bg'],
+  [/^(color|font-size)$/, 'text'],
+  [/^border(-(top|right|bottom|left))?-color$/, 'border'],
+  [/^padding$/, 'p'],
+  [/^margin$/, 'm'],
+  [/^(padding|margin)-(top|right|bottom|left)$/, ''],
+  [/^(gap|width|height|top|right|bottom|left)$/, ''],
+  [/^border-radius$/, 'rounded'],
+  [/^font-weight$/, 'font'],
+  [/^line-height$/, 'leading'],
+  [/^letter-spacing$/, 'tracking'],
+  [/^box-shadow$/, 'shadow'],
+]
+
+function inlineFix(css: string, token: Token) {
+  if (token.utility === undefined) return refOf(token)
+  const hit = INLINE.find(([re]) => re.test(css))
+  if (!hit) return refOf(token)
+  const side = css.match(/^(padding|margin)-(top|right|bottom|left)$/)
+  const utility = side ? `${side[1][0]}${side[2][0]}` : hit[1] || { width: 'w', height: 'h' }[css] || css
+  return `the class ${utilityFor(utility, token)}`
 }
 
 export const markupValues: Rule = {
@@ -74,7 +103,7 @@ export const markupValues: Rule = {
             rule: this.id,
             message: `hand-written ${raw} in an inline style (${css})`,
             found: `${prop}: ${value.trim()}`,
-            suggestion: token ? `var(--${token.name})` : undefined,
+            suggestion: token ? inlineFix(css, token) : undefined,
           })
         }
       }

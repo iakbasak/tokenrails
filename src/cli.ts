@@ -7,6 +7,8 @@ import { CHECKED, checkFile, format, loadTokens, sourceFiles } from './core/chec
 import { CONFIG_FILE, defaults, loadConfig } from './core/config.js'
 import { missingUsage } from './rules/index.js'
 
+const TAILWIND_CONFIGS = ['tailwind.config.js', 'tailwind.config.cjs', 'tailwind.config.mjs', 'tailwind.config.ts']
+
 const HELP = `tokenrails: keep AI agents on your design system
 
   tokenrails init           Set up this project: config, Claude Code skill and hook
@@ -61,13 +63,16 @@ function tokensCmd() {
   const set = loadTokens(cwd, config)
   console.log(`${set.tokens.length} tokens from ${set.source}`)
   const missing = missingUsage(set)
-  if (missing.length) console.log(`${missing.length} without a usage note:\n` + missing.map((m) => `  --${m.found}`).join('\n'))
+  if (missing.length)
+    console.log(`${missing.length} without a usage note:\n` + missing.map((m) => `  ${m.message.replace(/ has no usage note$/, '')}`).join('\n'))
 }
 
 function init() {
   if (!existsSync(join(cwd, CONFIG_FILE))) {
-    writeFileSync(join(cwd, CONFIG_FILE), JSON.stringify(defaults, null, 2) + '\n')
-    console.log(`Created ${CONFIG_FILE}. Point "tokens" at your token file.`)
+    // A Tailwind v3 project already has its tokens in tailwind.config.js
+    const tailwind = existsSync(join(cwd, defaults.tokens)) ? undefined : TAILWIND_CONFIGS.find((f) => existsSync(join(cwd, f)))
+    writeFileSync(join(cwd, CONFIG_FILE), JSON.stringify({ ...defaults, tokens: tailwind ?? defaults.tokens }, null, 2) + '\n')
+    console.log(`Created ${CONFIG_FILE}. ${tailwind ? `Tokens are read from ${tailwind}.` : 'Point "tokens" at your token file.'}`)
   }
   const skillSrc = join(dirname(fileURLToPath(import.meta.url)), '..', 'skill', 'SKILL.md')
   const skillDir = join(cwd, '.claude', 'skills', 'tokenrails')

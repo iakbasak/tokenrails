@@ -4,5 +4,5 @@ import type { Finding, TokenSet } from '../core/types.js'
 export function missingUsage(tokens: TokenSet): Finding[] {
   return tokens.tokens
     .filter((t) => !t.usage?.trim())
-    .map((t) => ({ file: tokens.source, line: 0, rule: 'missing-usage', message: `--${t.name} has no usage note`, found: t.name }))
+    .map((t) => ({ file: tokens.source, line: 0, rule: 'missing-usage', message: `${t.ref ?? `--${t.name}`} has no usage note`, found: t.name }))
 }
