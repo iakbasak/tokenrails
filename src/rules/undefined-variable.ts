@@ -6,7 +6,8 @@ export const undefinedVariable: Rule = {
   files: /\.(css|scss)$/,
   description: 'Every var(--name) must be a token, or a custom property the stylesheet sets itself.',
   check(file, css, tokens, options) {
-    const known = new Set([...tokens.tokens.map((t) => t.name), ...options.runtime])
+    // Tailwind v3 tokens are not CSS variables, so var(--color-primary) is undefined there too
+    const known = new Set([...tokens.tokens.filter((t) => !t.ref).map((t) => t.name), ...options.runtime])
     for (const m of css.matchAll(/(--[\w-]+)\s*:/g)) known.add(m[1].slice(2))
     const findings: Finding[] = []
     for (const { line, text } of designLines(css))

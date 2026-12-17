@@ -6,6 +6,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ### Added
 
+- Tailwind v3 adapter: point `tokens` at `tailwind.config.js` (`.cjs`, `.mjs`, `.ts`). Reads `theme` and `theme.extend` (colours, spacing, radius, type, shadows, z-indexes, opacities, durations), with the comment above or beside a value as its usage note. Components get v3 utilities (`bg-primary-600`, `p-4`, `rounded-lg`), stylesheets get `theme('colors.primary.DEFAULT')`, and inline styles get the class.
+- `init` points `.tokenrails.json` at the Tailwind config when the project has one and no `design/tokens.json`.
+
 - `local-tokens` rule: a custom property outside the token file that holds a raw value (`--motion-fast: 120ms`) is a token made up on the spot, and is reported. In the demo, an agent without Tokenrails did exactly this, and every `var(--motion-fast)` passed.
 - `raw-values` reports `color-mix()`: a colour mixed from tokens is still a new colour.
 
@@ -15,6 +18,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - `examples/demo`: spacing tokens say where they go (title to control, price to note, tag beside its text, below a card's last button), and `.card__title` has no browser margin.
 - README: before-and-after results and screenshots.
 - Roadmap: React Native after v1; SwiftUI and Jetpack Compose in v2, Flutter after.
+- `undefined-variable` no longer accepts `var(--color-primary)` for a Tailwind v3 token, since v3 tokens are not CSS variables.
 
 ## [0.2.0] - 2026-12-17
 

@@ -45,7 +45,34 @@ src/components/PricingCard.tsx:4  markup-values  hand-written #4338ca in the cla
     use bg-[var(--accent)]
 ```
 
-With Tailwind v4 theme variables (`--color-accent`), the suggestion is the utility itself: `bg-accent`.
+With Tailwind v4 theme variables (`--color-accent`) or a Tailwind v3 config (`colors.accent`), the suggestion is the utility itself: `bg-accent`.
+
+### Tailwind v3
+
+Point `tokens` at `tailwind.config.js` (`tokenrails init` does this when it finds one). Tokenrails reads `theme` and `theme.extend`: colours, spacing, radius, font sizes, weights and families, line heights, letter spacing, shadows, z-indexes, opacities and durations. A comment above a value, or after it on the same line, is its usage note:
+
+```js
+module.exports = {
+  theme: {
+    colors: {
+      // Primary actions and links
+      primary: { DEFAULT: '#3b3fd8', 600: '#2f33b0' },
+      surface: '#ffffff', // Page and card ground
+    },
+  },
+}
+```
+
+```text
+src/Card.tsx:3  markup-values  hand-written #2f33b0 in the class `hover:bg-[#2f33b0]`
+    use bg-primary-600
+src/Card.tsx:3  markup-values  hand-written 8px in an inline style (padding-top)
+    use the class pt-2
+src/card.css:2  raw-values  hex colour #3b3fd8 in `background: #3b3fd8`
+    use theme('colors.primary.DEFAULT')
+```
+
+v3 tokens are not CSS variables, so stylesheets get `theme()` and inline styles get the class. Tailwind's default palette and scale count only if your config lists them: your system is what you wrote down. The config is loaded as Tailwind loads it (CommonJS, ESM or, on Node 22.18 and later, TypeScript), so run `npm install` in the project first if it uses plugins or `tailwindcss/colors`.
 
 ## Quick start
 
@@ -89,7 +116,7 @@ tokenrails check    # checks every stylesheet; add it to CI
 | W3C Design Tokens (DTCG) | JSON with `$value` and `$description` |
 | CSS custom properties | `--name: value;`, with a `/* usage */` comment on the line above |
 | Tailwind v4 theme | the CSS file with your `@theme { --color-*: …; --spacing-*: … }` block |
-| Tailwind v3 config | planned |
+| Tailwind v3 config | `tailwind.config.js` (`.cjs`, `.mjs`, `.ts`): `theme` and `theme.extend`, with comments as usage notes |
 | Figma variables | planned |
 
 ## Rules
@@ -132,7 +159,7 @@ Three layers, each a set of small modules, so a new source, rule or agent never 
 
 ## Roadmap
 
-1. **v1, the contract in code:** Tailwind v3 config, component guideline checks, a generated living style guide, publishing to npm and the Claude Code plugin marketplace.
+1. **v1, the contract in code:** Tailwind v3 config (done), component guideline checks, a generated living style guide, publishing to npm and the Claude Code plugin marketplace.
 2. **v1.x, first mobile platform:** React Native (`StyleSheet.create` and style props), reusing the component checks.
 3. **v2, closer to the source:** Figma variables, a brand-specific starter set for teams with no system yet, Cursor and Codex. Native mobile: SwiftUI (`.padding(16)`, `Color(red:…)`) and Jetpack Compose (`16.dp`, `Color(0xFF…)`), with suggestions in each platform's own token names (`Spacing.md`, `AppTheme.spacing.md`) from the same token file. Flutter after that.
 4. **v3, team visibility:** adherence over time ("94% → 98% on system this month") and a team view.
