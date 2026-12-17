@@ -7,6 +7,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 ### Changed
 
 - `examples/demo`: the task is now a pricing section with interaction states, a sale price and motion. The single pricing card was too easy to show a difference: in a first run with Claude Opus 5.5 both sides stayed on the system.
+- `examples/demo`: spacing tokens say where they go (title to control, price to note, tag beside its text, below a card's last button), and `.card__title` has no browser margin.
 
 ## [0.2.0] - 2026-12-17
 
