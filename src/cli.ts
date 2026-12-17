@@ -4,6 +4,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { delimiter, dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { CHECKED, checkFile, format, loadTokens, sourceFiles } from './core/check.js'
+import { COMPONENTS_FILE, loadComponents } from './core/components.js'
 import { CONFIG_FILE, defaults, loadConfig } from './core/config.js'
 import { missingUsage } from './rules/index.js'
 
@@ -14,6 +15,7 @@ const HELP = `tokenrails: keep AI agents on your design system
   tokenrails init           Set up this project: config, Claude Code skill and hook
   tokenrails check [files]  Check stylesheets and components against your tokens (all of them by default)
   tokenrails tokens         List your tokens and any without a usage note
+  tokenrails components     List your component guidelines and any without a usage note
 
 Options
   --hook      Read a Claude Code hook event on stdin and check only the edited file
@@ -32,6 +34,7 @@ async function stdin(): Promise<string> {
 async function check() {
   const config = loadConfig(cwd)
   const tokens = loadTokens(cwd, config)
+  const components = loadComponents(cwd, config.components)
   let files = args.filter((a) => !a.startsWith('--')).map((f) => resolve(cwd, f))
   const hook = args.includes('--hook')
   if (hook) {
@@ -42,13 +45,18 @@ async function check() {
     files = [path]
   }
   if (!files.length) files = sourceFiles(cwd, config)
-  const findings = files.flatMap((f) => checkFile(f, readFileSync(f, 'utf8'), tokens, config))
+  const findings = files.flatMap((f) => checkFile(f, readFileSync(f, 'utf8'), tokens, config, components))
   if (!findings.length) {
     if (!hook) console.log(`tokenrails: ${files.length === 1 ? '1 file uses' : `${files.length} files use`} design-system tokens only.`)
     return
   }
   const report = findings.map((f) => format(f, cwd)).join('\n')
-  const advice = `\n\n${findings.length} value(s) off the system. Use the suggested token, or add a token with a usage note to ${config.tokens} first.`
+  const values = findings.filter((f) => !f.rule.startsWith('component-')).length
+  const uses = findings.length - values
+  let advice = '\n'
+  if (values) advice += `\n${values} value(s) off the system. Use the suggested token, or add a token with a usage note to ${config.tokens} first.`
+  if (uses)
+    advice += `\n${uses} component(s) used off the guidelines. Use the component the system has, as its guideline says; to change one, update ${config.components ?? COMPONENTS_FILE} first.`
   // Exit code 2 sends stderr back to the agent, which fixes it in the same turn
   if (hook) {
     process.stderr.write(report + advice + '\n')
@@ -65,6 +73,17 @@ function tokensCmd() {
   const missing = missingUsage(set)
   if (missing.length)
     console.log(`${missing.length} without a usage note:\n` + missing.map((m) => `  ${m.message.replace(/ has no usage note$/, '')}`).join('\n'))
+}
+
+function componentsCmd() {
+  const config = loadConfig(cwd)
+  const path = config.components ?? COMPONENTS_FILE
+  const list = loadComponents(cwd, config.components)
+  if (!list.length) return console.log(`No component guidelines yet. Add ${path} to have components checked.`)
+  console.log(`${list.length} components from ${path}`)
+  for (const c of list) console.log(`  ${c.class ? `.${c.class}` : `<${c.name}>`}  ${c.usage ?? '(no usage note)'}`)
+  const missing = list.filter((c) => !c.usage)
+  if (missing.length) console.log(`${missing.length} without a usage note: ${missing.map((c) => c.name).join(', ')}`)
 }
 
 function init() {
@@ -101,5 +120,13 @@ function init() {
 }
 
 const version = () => console.log(JSON.parse(readFileSync(join(dirname(fileURLToPath(import.meta.url)), '..', 'package.json'), 'utf8')).version)
-const commands: Record<string, () => unknown> = { check, tokens: tokensCmd, init, help: () => console.log(HELP), '--version': version, '-v': version }
+const commands: Record<string, () => unknown> = {
+  check,
+  tokens: tokensCmd,
+  components: componentsCmd,
+  init,
+  help: () => console.log(HELP),
+  '--version': version,
+  '-v': version,
+}
 await (commands[cmd] ?? commands.help)()

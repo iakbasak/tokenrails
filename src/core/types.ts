@@ -1,3 +1,5 @@
+import type { Component } from './components.js'
+
 /** One design token: a name, its value, and the note that says where it belongs. */
 export interface Token {
   name: string
@@ -42,5 +44,5 @@ export interface Rule {
   description: string
   /** The files this rule reads: stylesheets, or markup and components. */
   files: RegExp
-  check(file: string, css: string, tokens: TokenSet, options: { runtime: string[] }): Finding[]
+  check(file: string, css: string, tokens: TokenSet, options: { runtime: string[]; components?: Component[] }): Finding[]
 }

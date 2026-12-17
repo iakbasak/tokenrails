@@ -47,6 +47,17 @@ src/components/PricingCard.tsx:4  markup-values  hand-written #4338ca in the cla
 
 With Tailwind v4 theme variables (`--color-accent`) or a Tailwind v3 config (`colors.accent`), the suggestion is the utility itself: `bg-accent`.
 
+And so are your components: an agent that writes its own `<button>`, invents a `danger` variant, or gives one card more padding than the rest is sent back to the component you already have.
+
+```text
+src/Pricing.tsx:6  component-variants  Button has no variant "danger"
+    use one of primary, secondary, ghost
+src/Pricing.tsx:7  component-reuse  hand-written <button> where Button exists
+    use <Button> from @/components/Button
+src/pricing.css:2  component-overrides  `.pricing .card` overrides Card's padding, which the component owns
+    use a modifier: card--featured
+```
+
 ### Tailwind v3
 
 Point `tokens` at `tailwind.config.js` (`tokenrails init` does this when it finds one). Tokenrails reads `theme` and `theme.extend`: colours, spacing, radius, font sizes, weights and families, line heights, letter spacing, shadows, z-indexes, opacities and durations. A comment above a value, or after it on the same line, is its usage note:
@@ -82,6 +93,7 @@ Tokenrails needs Node.js 20.19 or later. In your project:
 npm install --save-dev tokenrails
 npx tokenrails init     # adds .tokenrails.json, the Claude Code skill and the hook
 npx tokenrails tokens   # lists your tokens and any without a usage note
+npx tokenrails components  # lists your component guidelines, if you have design/components.json
 npx tokenrails check    # checks every stylesheet and component; add it to CI
 ```
 
@@ -102,7 +114,41 @@ pnpm, yarn and bun work the same way (`pnpm add -D tokenrails`, `pnpm exec token
 - `tokens`: your token file.
 - `include` / `exclude`: folders to check, and files to skip (generated token CSS, vendor styles).
 - `runtime`: custom properties set from data at runtime, which aren't tokens.
+- `components`: your component guidelines, `design/components.json` by default. See [Component guidelines](#component-guidelines).
 - `off`: rule ids to switch off.
+
+## Component guidelines
+
+Tokens keep values on the system; components keep whole controls on it. List your components in `design/components.json` (or point `"components"` in `.tokenrails.json` elsewhere):
+
+```json
+{
+  "Button": {
+    "usage": "Every action: submit, confirm, open a dialog. Links that go somewhere are <Link>.",
+    "import": "@/components/Button",
+    "files": ["src/components/Button.tsx"],
+    "replaces": ["button"],
+    "props": { "variant": ["primary", "secondary", "ghost"], "size": ["sm", "md"] },
+    "locked": ["background", "color", "padding", "border-radius"]
+  },
+  "Card": {
+    "usage": "A group of related content on a page.",
+    "class": "card",
+    "modifiers": ["featured"],
+    "locked": ["padding", "border-radius", "background", "box-shadow"]
+  }
+}
+```
+
+- The key is the component's tag (`<Button>`). For a component that is a CSS class, give `class` instead.
+- `usage`: when to use it. The agent chooses components by this note, as it chooses tokens.
+- `import`: where it comes from, so the fix says what to import.
+- `files`: the component's own files, where it is defined. Its rules don't apply there.
+- `replaces`: HTML elements the component stands for. A hand-written `<button>` is reported; for a CSS component, a `<button>` without its class.
+- `props` / `modifiers`: the variants it has. `variant="danger"` or `card--pro` is a new variant: add it to the guideline first.
+- `locked`: CSS properties the component owns. A page that sets them on the component (`<Card className="p-8">`, `style={{ padding: 32 }}`, `.pricing .card { padding: … }`) makes a one-off version of it. A look-alike class such as `.pricing-card` that sets them is a new card written next to the old one.
+
+`npx tokenrails components` lists them and any without a usage note. Every field is optional: start with `replaces` and `locked` for the two or three components agents rebuild most.
 
 ## What it reads
 
@@ -123,6 +169,9 @@ pnpm, yarn and bun work the same way (`pnpm add -D tokenrails`, `pnpm exec token
 | `local-tokens` | Custom properties outside the token file that hold a raw value, such as `--motion-fast: 120ms` or `--hover: color-mix(…)`: a token made up on the spot. Ones built only from tokens (`--gap: var(--space-2)`) are fine |
 | `undefined-variable` | `var(--x)` where `--x` is neither a token, a custom property the file sets, nor listed in `runtime` |
 | `markup-values` | Hand-written values in components (`.tsx`, `.jsx`, `.html`, `.vue`, `.svelte`, `.astro`): Tailwind arbitrary classes such as `bg-[#3b3fd8]`, `p-[16px]`, `text-[13px]`, and inline styles such as `style={{ color: '#fff' }}` |
+| `component-reuse` | A hand-written element where a component exists (`<button>` instead of `<Button>`), and look-alike classes (`.pricing-card`) that re-create a component |
+| `component-variants` | Prop values and modifiers the component's guideline doesn't list (`<Button variant="danger">`, `card--pro`) |
+| `component-overrides` | Classes, inline styles and stylesheet rules that set what a component owns, such as a card's padding, outside the component |
 | `missing-usage` (via `tokenrails tokens`) | Tokens without a usage note |
 
 Allowed literals: `0`, percentages, `fr`, viewport units, unitless multipliers in `calc()`, breakpoints in `@media` and `@container`, anything inside `url()`.
@@ -150,12 +199,12 @@ The screenshots are the agents' code as written, shown in the Yearly state. The 
 Three layers, each a set of small modules, so a new source, rule or agent never touches the core:
 
 - **Adapters** (`src/adapters`) read tokens from a source into one model.
-- **Rules** (`src/rules`) check stylesheets against that model.
+- **Rules** (`src/rules`) check stylesheets and components against that model and your component guidelines.
 - **Agent connections** (`skill/`, `tokenrails init`) put the rules in front of the agent: a Claude Code skill and a `PostToolUse` hook today, Cursor and Codex rule files next. CI works everywhere.
 
 ## Roadmap
 
-1. **v1, the contract in code:** Tailwind v3 config (done), component guideline checks, a generated living style guide, publishing to npm and the Claude Code plugin marketplace.
+1. **v1, the contract in code:** Tailwind v3 config (done), component guideline checks (done), a generated living style guide, publishing to npm and the Claude Code plugin marketplace.
 2. **v1.x, first mobile platform:** React Native (`StyleSheet.create` and style props), reusing the component checks.
 3. **v2, closer to the source:** Figma variables, a brand-specific starter set for teams with no system yet, Cursor and Codex. Native mobile: SwiftUI (`.padding(16)`, `Color(red:…)`) and Jetpack Compose (`16.dp`, `Color(0xFF…)`), with suggestions in each platform's own token names (`Spacing.md`, `AppTheme.spacing.md`) from the same token file. Flutter after that.
 4. **v3, team visibility:** adherence over time ("94% → 98% on system this month") and a team view.

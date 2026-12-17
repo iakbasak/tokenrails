@@ -67,4 +67,21 @@ describe('cli', () => {
     const settings = JSON.parse(readFileSync(join(dir, '.claude/settings.json'), 'utf8'))
     expect(settings.hooks.PostToolUse[0].hooks[0].command).toBe('npx tokenrails check --hook')
   })
+
+  it('checks components against their guidelines and says how to fix them', () => {
+    const r = run(resolve('tests/fixtures/components'), ['check'])
+    expect(r.status).toBe(1)
+    expect(r.stdout).toContain('src/Pricing.tsx:6  component-variants  Button has no variant "danger"\n    use one of primary, secondary')
+    expect(r.stdout).toContain('src/Pricing.tsx:7  component-reuse  hand-written <button> where Button exists\n    use <Button> from @/components/Button')
+    expect(r.stdout).toContain("src/pricing.css:2  component-overrides  `.pricing .card` overrides Card's padding")
+    expect(r.stdout).toContain('3 component(s) used off the guidelines')
+    expect(r.stdout).not.toContain('value(s) off the system')
+  })
+
+  it('components lists the guidelines and the ones without a usage note', () => {
+    const r = run(resolve('tests/fixtures/components'), ['components'])
+    expect(r.stdout).toContain('2 components from design/components.json')
+    expect(r.stdout).toContain('<Button>  Every action')
+    expect(r.stdout).toContain('1 without a usage note: Card')
+  })
 })
