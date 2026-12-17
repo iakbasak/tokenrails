@@ -10,7 +10,6 @@ Coding agents write UI in the style of the average website, not in yours. They r
 
 Tokenrails makes your design system the contract. It reads **your** tokens and their usage notes, gives the agent the rules, checks every stylesheet it edits, and sends what's off the system straight back so the agent fixes it in the same turn. The same check runs in CI, so nothing off the system is merged.
 
-It is not a style catalogue. If you want an agent to choose an aesthetic, use a skill like [UI/UX Pro Max](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill) or [Impeccable](https://github.com/pbakaus/impeccable). Tokenrails is what keeps that choice in place afterwards.
 
 ## How it works
 
