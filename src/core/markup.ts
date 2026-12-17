@@ -1,0 +1,67 @@
+/** One element or component tag in a component file: `<Button variant="primary">`. */
+export interface Element {
+  tag: string
+  /** Everything between the tag name and the closing `>`. */
+  attrs: string
+  line: number
+}
+
+/**
+ * Every opening tag in JSX, HTML, Vue, Svelte or Astro. Tags may span lines and hold `{() => a > b}`.
+ * `Array<Button>` and `useState<Plan>()` are TypeScript, not tags, and are skipped.
+ */
+export function elements(source: string): Element[] {
+  const out: Element[] = []
+  for (const m of source.matchAll(/<([A-Za-z][\w.:-]*)/g)) {
+    if (/[\w$)\]]/.test(source[m.index - 1] ?? '')) continue
+    let depth = 0
+    let quote = ''
+    let i = m.index + m[0].length
+    for (; i < source.length; i++) {
+      const c = source[i]
+      if (quote) {
+        if (c === quote) quote = ''
+      } else if (c === '"' || c === "'" || c === '`') quote = c
+      else if (c === '{') depth++
+      else if (c === '}') depth--
+      else if (c === '>' && depth <= 0) break
+    }
+    out.push({ tag: m[1], attrs: source.slice(m.index + m[0].length, i).replace(/\/$/, ''), line: source.slice(0, m.index).split('\n').length })
+  }
+  return out
+}
+
+/** The literal value of an attribute: `variant="ghost"`, `variant={'ghost'}`. Undefined when it is missing or computed. */
+export function attr(attrs: string, name: string): string | undefined {
+  const m = attrs.match(new RegExp(`(?:^|\\s)${name}=(?:"([^"]*)"|'([^']*)'|\\{\\s*(?:"([^"]*)"|'([^']*)'|\`([^\`$]*)\`)\\s*\\})`))
+  return m ? m.slice(1).find((v) => v !== undefined) : undefined
+}
+
+/** Every class an element may have: from `class`/`className` strings, and the string literals inside `className={cn(...)}`. */
+export function classes(attrs: string): string[] {
+  const out: string[] = []
+  for (const m of attrs.matchAll(/(?:^|\s)(?:class|className|:class)=(?:"([^"]*)"|'([^']*)'|\{)/g)) {
+    if (m[1] !== undefined || m[2] !== undefined) {
+      out.push(...(m[1] ?? m[2]).split(/\s+/))
+      continue
+    }
+    // A braced expression: collect its string literals
+    let depth = 1
+    let i = m.index + m[0].length
+    const start = i
+    for (; i < attrs.length && depth; i++) {
+      if (attrs[i] === '{') depth++
+      else if (attrs[i] === '}') depth--
+    }
+    for (const s of attrs.slice(start, i).matchAll(/"([^"]*)"|'([^']*)'|`([^`]*)`/g))
+      out.push(...(s[1] ?? s[2] ?? s[3]).replace(/\$\{[^}]*\}/g, ' ').split(/\s+/))
+  }
+  return out.filter(Boolean)
+}
+
+/** The CSS properties an inline style sets: `style={{ paddingTop: 8 }}` sets `padding-top`. */
+export function styleProperties(attrs: string): string[] {
+  const m = attrs.match(/style=(?:\{\{([^}]*)\}\}|"([^"]*)")/)
+  if (!m) return []
+  return [...(m[1] ?? m[2]).matchAll(/([a-zA-Z-]+)\s*:/g)].map(([, p]) => p.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`))
+}

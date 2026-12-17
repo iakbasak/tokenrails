@@ -1,0 +1,120 @@
+import { describe, expect, it } from 'vitest'
+import { readTokens } from '../src/adapters/index.js'
+import { checkFile } from '../src/core/check.js'
+import { propertyOfClass, readComponents } from '../src/core/components.js'
+import { elements } from '../src/core/markup.js'
+
+const config = { tokens: 'tokens.css', include: ['src'], exclude: [] as string[], runtime: [] as string[], off: [] as string[] }
+const tokens = readTokens('tokens.css', ':root {\n  --space-4: 16px;\n  --space-6: 24px;\n  --surface: #ffffff;\n}')
+const components = readComponents(
+  JSON.stringify({
+    Button: {
+      usage: 'Every action: submit, confirm, open a dialog.',
+      import: '@/components/Button',
+      files: ['src/components/Button.tsx'],
+      replaces: ['button'],
+      props: { variant: ['primary', 'secondary', 'ghost'] },
+      locked: ['background', 'color', 'padding', 'border-radius'],
+    },
+    Card: { usage: 'A group of related content.', class: 'card', modifiers: ['featured'], locked: ['padding', 'border-radius', 'background'] },
+    Link: { replaces: ['a'] },
+  }),
+  process.cwd(),
+)
+const run = (source: string, file = 'src/Pricing.tsx') =>
+  checkFile(file, source, tokens, config, components)
+    .filter((f) => f.rule.startsWith('component-'))
+    .map((f) => [f.rule, f.line, f.found, f.suggestion])
+
+describe('component reuse', () => {
+  it('catches a hand-written element where a component exists', () => {
+    expect(run('<div>\n  <button onClick={() => go(a > b)}>Buy</button>\n</div>')).toEqual([
+      ['component-reuse', 2, '<button>', '<Button> from @/components/Button'],
+    ])
+    expect(run('<a href="/plans">Plans</a>')).toEqual([['component-reuse', 1, '<a>', '<Link>']])
+  })
+
+  it("leaves the component's own file alone", () => {
+    expect(run('export const Button = (p) => <button {...p} />', 'src/components/Button.tsx')).toEqual([])
+  })
+
+  it('does not read TypeScript generics as tags', () => {
+    expect(run('const [plan, setPlan] = useState<button>(null)')).toEqual([])
+  })
+
+  it('asks for the class when the component is a CSS class', () => {
+    const own = readComponents(JSON.stringify({ Button: { class: 'button', replaces: ['button'] } }), process.cwd())
+    const f = checkFile('src/a.html', '<button class="button">A</button>\n<button class="pricing__cta">B</button>', tokens, config, own)
+    expect(f.map((x) => [x.line, x.message, x.suggestion])).toEqual([[2, '<button> without the class button', 'the class button']])
+  })
+
+  it('catches a look-alike class that re-creates the component', () => {
+    const css = '.pricing__card {\n  padding: var(--space-6);\n  background: var(--surface);\n}\n.card-grid { display: grid; gap: var(--space-4); }'
+    expect(run(css, 'src/pricing.css')).toEqual([['component-reuse', 1, '.pricing__card', 'the class card']])
+    expect(checkFile('src/p.css', css, tokens, config, components)[0].message).toBe('.pricing__card re-creates Card (padding, background)')
+  })
+})
+
+describe('component variants', () => {
+  it('catches a prop value the guideline does not list', () => {
+    expect(run('<Button variant="danger">Delete</Button>\n<Button variant={"ghost"} />\n<Button variant={kind} />')).toEqual([
+      ['component-variants', 1, 'variant="danger"', 'one of primary, secondary, ghost'],
+    ])
+  })
+
+  it('catches a modifier the card does not have, in markup and in stylesheets', () => {
+    expect(run('<article className="card card--pro">')).toEqual([['component-variants', 1, 'card--pro', 'one of card--featured']])
+    expect(run('.card--featured { outline: 0 }\n.card--pro { transform: none }\n.card--pro:hover { transform: none }', 'src/app.css')).toEqual([
+      ['component-variants', 2, '.card--pro', 'one of card--featured'],
+    ])
+  })
+})
+
+describe('component overrides', () => {
+  it('catches classes and inline styles that set what the component owns', () => {
+    expect(run('<Button className="w-full rounded-none hover:bg-primary" style={{ paddingTop: 4 }}>')).toEqual([
+      ['component-overrides', 1, 'rounded-none', 'a Button prop: variant (primary, secondary, ghost)'],
+      ['component-overrides', 1, 'hover:bg-primary', 'a Button prop: variant (primary, secondary, ghost)'],
+      ['component-overrides', 1, 'style padding-top', 'a Button prop: variant (primary, secondary, ghost)'],
+    ])
+    expect(run('<article className="card p-8 text-center">')).toEqual([['component-overrides', 1, 'p-8', 'a modifier: card--featured']])
+  })
+
+  it('catches a stylesheet that restyles the component in a context', () => {
+    const css = `.card {\n  padding: var(--space-6);\n}\n.card:hover, .card--featured { background: var(--surface) }\n.pricing .card {\n  padding: var(--space-4);\n  transform: none;\n}\n.card .card__title { padding: 0 }\n@media (min-width: 40rem) {\n  .pricing > .card.plan { border-radius: 0 }\n}`
+    expect(run(css, 'src/app.css')).toEqual([
+      ['component-overrides', 6, '.pricing .card { padding }', 'a modifier: card--featured'],
+      ['component-overrides', 11, '.pricing > .card.plan { border-radius }', 'a modifier: card--featured'],
+    ])
+  })
+
+  it('reads nested stylesheets', () => {
+    expect(run('.pricing {\n  .card { padding: 0; }\n  &__grid { gap: 0 }\n}', 'src/app.scss').map((f) => f[2])).toEqual(['.pricing .card { padding }'])
+  })
+
+  it('outside its own files, even the plain selector is an override when the component lists its files', () => {
+    const own = readComponents(JSON.stringify({ Card: { class: 'card', files: ['src/card.css'], locked: ['padding'] } }), process.cwd())
+    expect(checkFile('src/card.css', '.card { padding: 0 }', tokens, config, own)).toEqual([])
+    expect(checkFile('src/page.css', '.card { padding: 0 }', tokens, config, own).map((f) => f.message)).toEqual([
+      "`.card` overrides Card's padding, which the component owns; change the component, or add a variant to its guideline",
+    ])
+  })
+
+  it('can be switched off like any rule', () => {
+    expect(checkFile('src/a.tsx', '<button />', tokens, { ...config, off: ['component-reuse'] }, components)).toEqual([])
+  })
+})
+
+describe('markup helpers', () => {
+  it('maps Tailwind classes to the property they set', () => {
+    expect(
+      ['p-4', 'md:px-2', '-mt-2', 'text-lg', 'text-ink', 'text-center', 'rounded-t-lg', 'border-2', 'border-line', 'bg-cover', 'max-w-md', 'card'].map(
+        propertyOfClass,
+      ),
+    ).toEqual(['padding', 'padding', 'margin', 'font-size', 'color', undefined, 'border-radius', 'border-width', 'border-color', undefined, 'width', undefined])
+  })
+
+  it('finds tags across lines, with arrows and comparisons inside braces', () => {
+    expect(elements('<Button\n  onClick={() => a > b}\n  variant="ghost"\n/>').map((e) => [e.tag, e.line])).toEqual([['Button', 1]])
+  })
+})

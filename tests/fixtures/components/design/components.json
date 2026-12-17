@@ -1,0 +1,15 @@
+{
+  "Button": {
+    "usage": "Every action: submit, confirm, open a dialog.",
+    "import": "@/components/Button",
+    "files": ["src/components/Button.tsx"],
+    "replaces": ["button"],
+    "props": { "variant": ["primary", "secondary"] },
+    "locked": ["background", "padding", "border-radius"]
+  },
+  "Card": {
+    "class": "card",
+    "modifiers": ["featured"],
+    "locked": ["padding", "background"]
+  }
+}

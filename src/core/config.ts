@@ -4,6 +4,8 @@ import { join } from 'node:path'
 export interface Config {
   /** The file tokens are read from: tokens.json (DTCG or a Claude Design System) or a CSS file of custom properties. */
   tokens: string
+  /** Component guidelines: which components exist, what they replace, their variants and what they own. Default design/components.json. */
+  components?: string
   /** Folders to check, relative to the project. */
   include: string[]
   /** Files to skip, relative to the project: generated token output, vendor CSS. */

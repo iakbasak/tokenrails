@@ -4,6 +4,19 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+### Added
+
+- Component guidelines in `design/components.json` (or the file `"components"` names in `.tokenrails.json`): for each component, its usage note, import, own files, the elements it replaces, its variants (`props`, or `modifiers` for a CSS class) and the CSS properties it owns (`locked`).
+- `component-reuse` rule: a hand-written `<button>` where `<Button>` exists, or a `<button>` without the `button` class; and a look-alike class such as `.pricing-card` that sets what the card owns.
+- `component-variants` rule: a prop value or modifier the guideline doesn't list, such as `<Button variant="danger">` or `card--pro`.
+- `component-overrides` rule: a page setting what a component owns, in a class (`<Card className="p-8">`), an inline style or a stylesheet (`.pricing .card { padding: … }`), with the component's own props or modifiers as the fix.
+- `tokenrails components`: lists the guidelines and any without a usage note.
+
+### Changed
+
+- Findings in a file are listed in line order.
+- The check's summary counts values off the system and components used off their guidelines separately.
+
 ## [0.3.0] - 2026-12-17
 
 ### Added
