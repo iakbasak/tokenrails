@@ -1,6 +1,6 @@
 {
   "name": "tokenrails",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Keep AI agents on your design system. Design tokens as a contract for Claude Code and other agents.",
   "type": "module",
   "bin": {
@@ -8,13 +8,14 @@
   },
   "files": [
     "dist",
-    "skill"
+    "skill",
+    "CHANGELOG.md"
   ],
   "engines": {
     "node": ">=20.19"
   },
   "scripts": {
-    "build": "tsc -p tsconfig.json",
+    "build": "node -e \"require('node:fs').rmSync('dist', { recursive: true, force: true })\" && tsc -p tsconfig.json",
     "test": "vitest run",
     "lint": "oxlint",
     "format": "prettier --write \"src/**/*.ts\" \"tests/**/*.ts\" \"examples/**/*.{ts,tsx,css}\"",
@@ -38,6 +39,13 @@
   "repository": {
     "type": "git",
     "url": "git+https://github.com/iakbasak/tokenrails.git"
+  },
+  "homepage": "https://github.com/iakbasak/tokenrails#readme",
+  "bugs": {
+    "url": "https://github.com/iakbasak/tokenrails/issues"
+  },
+  "publishConfig": {
+    "access": "public"
   },
   "devDependencies": {
     "@types/node": "^26.6.12",
