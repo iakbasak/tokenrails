@@ -4,6 +4,18 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+### Added
+
+- `local-tokens` rule: a custom property outside the token file that holds a raw value (`--motion-fast: 120ms`) is a token made up on the spot, and is reported. In the demo, an agent without Tokenrails did exactly this, and every `var(--motion-fast)` passed.
+- `raw-values` reports `color-mix()`: a colour mixed from tokens is still a new colour.
+
+### Changed
+
+- `examples/demo`: the task is now a pricing section with interaction states, a sale price and motion. The single pricing card was too easy to show a difference: in a first run with Claude Opus 5.5 both sides stayed on the system.
+- `examples/demo`: spacing tokens say where they go (title to control, price to note, tag beside its text, below a card's last button), and `.card__title` has no browser margin.
+- README: before-and-after results and screenshots.
+- Roadmap: React Native after v1; SwiftUI and Jetpack Compose in v2, Flutter after.
+
 ## [0.2.0] - 2026-12-17
 
 ### Added

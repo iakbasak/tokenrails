@@ -16,6 +16,7 @@ This project has a design system, and it is the contract for every screen. Your 
 
 - Use tokens only: `var(--name)` in CSS, the matching utility in Tailwind. No hex, rgb, named colours, px, rem, ms, deg, raw font weights, opacities or z-indexes.
 - In components, no hand-written values either: not in Tailwind arbitrary classes (`bg-[#3b3fd8]`, `p-[16px]`, `text-[13px]`) and not in inline styles (`style={{ color: '#fff' }}`). Use the theme utility (`bg-system`) or `bg-[var(--system)]`.
+- Don't hide a value in a custom property of your own (`:root { --motion-fast: 120ms }` in a component stylesheet) and don't mix colours with `color-mix()`. Both are new tokens: add them to the token file.
 - Allowed literals: `0`, percentages, `fr`, viewport units, unitless multipliers inside `calc()`, breakpoints in `@media`/`@container`, anything inside `url()`.
 - One control looks the same everywhere. If two pages need different versions, that is a new variant of the component, documented, not a local override.
 

@@ -49,8 +49,32 @@ describe('rules', () => {
     expect(checkFile('a.css', '.a { font-size: 16px; }', t, config)[0].suggestion).toBeUndefined()
   })
 
+  it('catches a token made up outside the token file, but not one built from tokens', () => {
+    const css = [
+      ':root {',
+      '  --motion-fast: 120ms;',
+      '  --accent-hover: color-mix(in srgb, var(--system), var(--ink) 15%);',
+      '  --lift: calc(var(--space-4) * -1);',
+      '  --brand: #3b3fd8;',
+      '}',
+      '.a { transition: color var(--motion-fast); --tint: black; }',
+    ].join('\n')
+    const f = checkFile('a.css', css, tokens, config)
+    expect(f.map((x) => [x.rule, x.line, x.found, x.suggestion])).toEqual([
+      ['local-tokens', 2, '--motion-fast: 120ms', undefined],
+      ['local-tokens', 3, '--accent-hover: color-mix(in srgb, var(--system), var(--ink) 15%)', undefined],
+      ['local-tokens', 5, '--brand: #3b3fd8', 'var(--system)'],
+      ['local-tokens', 7, '--tint: black', undefined],
+    ])
+  })
+
+  it('catches a colour mixed from tokens', () => {
+    const f = checkFile('a.css', '.a { background: color-mix(in srgb, var(--system) 88%, var(--ink)); }', tokens, config)
+    expect(f.map((x) => [x.rule, x.found])).toEqual([['raw-values', 'color-mix(']])
+  })
+
   it('lets a team switch a rule off', () => {
-    expect(run('bad.css', ['raw-values', 'undefined-variable'])).toEqual([])
+    expect(run('bad.css', ['raw-values', 'local-tokens', 'undefined-variable'])).toEqual([])
   })
 
   it('lists tokens without a usage note', () => {

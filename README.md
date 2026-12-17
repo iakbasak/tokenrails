@@ -96,7 +96,8 @@ tokenrails check    # checks every stylesheet; add it to CI
 
 | Rule | Catches |
 |---|---|
-| `raw-values` | Hex and colour functions, named colours, px/rem/em/ms/deg and other units, raw font weights, opacities, z-indexes |
+| `raw-values` | Hex and colour functions (including `color-mix()`), named colours, px/rem/em/ms/deg and other units, raw font weights, opacities, z-indexes |
+| `local-tokens` | Custom properties outside the token file that hold a raw value, such as `--motion-fast: 120ms` or `--hover: color-mix(…)`: a token made up on the spot. Ones built only from tokens (`--gap: var(--space-2)`) are fine |
 | `undefined-variable` | `var(--x)` where `--x` is neither a token, a custom property the file sets, nor listed in `runtime` |
 | `markup-values` | Hand-written values in components (`.tsx`, `.jsx`, `.html`, `.vue`, `.svelte`, `.astro`): Tailwind arbitrary classes such as `bg-[#3b3fd8]`, `p-[16px]`, `text-[13px]`, and inline styles such as `style={{ color: '#fff' }}` |
 | `missing-usage` (via `tokenrails tokens`) | Tokens without a usage note |
@@ -105,7 +106,21 @@ Allowed literals: `0`, percentages, `fr`, viewport units, unitless multipliers i
 
 ## See the difference
 
-[`examples/demo`](examples/demo) is a small app with a design system and one task for an agent: add a pricing card. Run it in Claude Code with and without Tokenrails, then run `tokenrails check` in both. The demo's README has the steps and a table to fill in.
+[`examples/demo`](examples/demo) is a small app with a design system and one task for an agent: build a pricing section with hover, focus, disabled and sale states. We gave the same task to Claude Opus 5.5 in Claude Code three times without Tokenrails and three times with it, with no steering:
+
+| Run | Without Tokenrails | With Tokenrails |
+|---|---|---|
+| 1 | 5 values off the system | 0 |
+| 2 | 2 | 0 |
+| 3 | 4 | 0 |
+
+Without Tokenrails the agent hand-wrote durations, sizes and hover colours, once in a private `:root` block of its own. With Tokenrails it added the missing tokens to `design/tokens.json`, each with a usage note, and then used them.
+
+| Without Tokenrails (run 1) | With Tokenrails (run 3) |
+|---|---|
+| ![Pricing section built without Tokenrails](docs/images/demo-without.png) | ![Pricing section built with Tokenrails](docs/images/demo-with.png) |
+
+The screenshots are the agents' code as written, shown in the Yearly state. The demo's README has the steps to run it yourself.
 
 ## Architecture
 
@@ -118,8 +133,9 @@ Three layers, each a set of small modules, so a new source, rule or agent never 
 ## Roadmap
 
 1. **v1, the contract in code:** Tailwind v3 config, component guideline checks, a generated living style guide, publishing to npm and the Claude Code plugin marketplace.
-2. **v2, closer to the source:** Figma variables, a brand-specific starter set for teams with no system yet, Cursor and Codex.
-3. **v3, team visibility:** adherence over time ("94% → 98% on system this month") and a team view.
+2. **v1.x, first mobile platform:** React Native (`StyleSheet.create` and style props), reusing the component checks.
+3. **v2, closer to the source:** Figma variables, a brand-specific starter set for teams with no system yet, Cursor and Codex. Native mobile: SwiftUI (`.padding(16)`, `Color(red:…)`) and Jetpack Compose (`16.dp`, `Color(0xFF…)`), with suggestions in each platform's own token names (`Spacing.md`, `AppTheme.spacing.md`) from the same token file. Flutter after that.
+4. **v3, team visibility:** adherence over time ("94% → 98% on system this month") and a team view.
 
 ## Where it comes from
 
