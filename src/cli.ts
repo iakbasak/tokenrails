@@ -1,0 +1,87 @@
+#!/usr/bin/env node
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { dirname, join, resolve } from 'node:path'
+import { fileURLToPath } from 'node:url'
+import { checkFile, format, loadTokens, stylesheets } from './core/check.js'
+import { CONFIG_FILE, defaults, loadConfig } from './core/config.js'
+import { missingUsage } from './rules/index.js'
+
+const HELP = `tokenrails: keep AI agents on your design system
+
+  tokenrails init           Set up this project: config, Claude Code skill and hook
+  tokenrails check [files]  Check stylesheets against your tokens (all of them by default)
+  tokenrails tokens         List your tokens and any without a usage note
+
+Options
+  --hook   Read a Claude Code hook event on stdin and check only the edited file
+`
+
+const cwd = process.cwd()
+const [cmd = 'help', ...args] = process.argv.slice(2)
+
+async function stdin(): Promise<string> {
+  let data = ''
+  for await (const chunk of process.stdin) data += chunk
+  return data
+}
+
+async function check() {
+  const config = loadConfig(cwd)
+  const tokens = loadTokens(cwd, config)
+  let files = args.filter((a) => !a.startsWith('--')).map((f) => resolve(cwd, f))
+  const hook = args.includes('--hook')
+  if (hook) {
+    // Claude Code PostToolUse event: check only the file the agent just wrote
+    const event = JSON.parse((await stdin()) || '{}') as { tool_input?: { file_path?: string } }
+    const path = event.tool_input?.file_path
+    if (!path || !/\.(css|scss)$/.test(path)) return
+    files = [path]
+  }
+  if (!files.length) files = stylesheets(cwd, config)
+  const findings = files.flatMap((f) => checkFile(f, readFileSync(f, 'utf8'), tokens, config))
+  if (!findings.length) {
+    if (!hook) console.log(`tokenrails: ${files.length === 1 ? '1 stylesheet uses' : `${files.length} stylesheets use`} design-system tokens only.`)
+    return
+  }
+  const report = findings.map((f) => format(f, cwd)).join('\n')
+  const advice = `\n\n${findings.length} value(s) off the system. Use the suggested token, or add a token with a usage note to ${config.tokens} first.`
+  // Exit code 2 sends stderr back to the agent, which fixes it in the same turn
+  if (hook) {
+    process.stderr.write(report + advice + '\n')
+    process.exit(2)
+  }
+  console.log(report + advice)
+  process.exit(1)
+}
+
+function tokensCmd() {
+  const config = loadConfig(cwd)
+  const set = loadTokens(cwd, config)
+  console.log(`${set.tokens.length} tokens from ${set.source}`)
+  const missing = missingUsage(set)
+  if (missing.length) console.log(`${missing.length} without a usage note:\n` + missing.map((m) => `  --${m.found}`).join('\n'))
+}
+
+function init() {
+  if (!existsSync(join(cwd, CONFIG_FILE))) {
+    writeFileSync(join(cwd, CONFIG_FILE), JSON.stringify(defaults, null, 2) + '\n')
+    console.log(`Created ${CONFIG_FILE}. Point "tokens" at your token file.`)
+  }
+  const skillSrc = join(dirname(fileURLToPath(import.meta.url)), '..', 'skill', 'SKILL.md')
+  const skillDir = join(cwd, '.claude', 'skills', 'tokenrails')
+  mkdirSync(skillDir, { recursive: true })
+  writeFileSync(join(skillDir, 'SKILL.md'), readFileSync(skillSrc, 'utf8'))
+  console.log('Added the skill to .claude/skills/tokenrails.')
+
+  const settingsPath = join(cwd, '.claude', 'settings.json')
+  const settings = existsSync(settingsPath) ? JSON.parse(readFileSync(settingsPath, 'utf8')) : {}
+  const hook = { matcher: 'Edit|MultiEdit|Write', hooks: [{ type: 'command', command: 'npx tokenrails check --hook' }] }
+  settings.hooks ??= {}
+  settings.hooks.PostToolUse ??= []
+  if (!JSON.stringify(settings.hooks.PostToolUse).includes('tokenrails')) settings.hooks.PostToolUse.push(hook)
+  writeFileSync(settingsPath, JSON.stringify(settings, null, 2) + '\n')
+  console.log('Added a Claude Code hook: every stylesheet edit is checked, and the agent fixes what it finds.')
+}
+
+const commands: Record<string, () => unknown> = { check, tokens: tokensCmd, init, help: () => console.log(HELP) }
+await (commands[cmd] ?? commands.help)()

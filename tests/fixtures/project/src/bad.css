@@ -1,0 +1,6 @@
+.button {
+  color: #3b3fd8;
+  padding: 16px;
+  transition: opacity 200ms;
+  border-color: var(--brand);
+}

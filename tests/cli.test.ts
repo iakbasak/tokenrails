@@ -1,0 +1,51 @@
+import { spawnSync } from 'node:child_process'
+import { cpSync, existsSync, mkdtempSync, readFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join, resolve } from 'node:path'
+import { beforeAll, describe, expect, it } from 'vitest'
+
+const cli = resolve('dist/cli.js')
+const fixture = resolve('tests/fixtures/project')
+const run = (cwd: string, args: string[], input?: string) => spawnSync('node', [cli, ...args], { cwd, input, encoding: 'utf8' })
+
+beforeAll(() => {
+  expect(existsSync(cli), 'run npm run build first').toBe(true)
+})
+
+describe('cli', () => {
+  it('check fails on raw values and names the token to use', () => {
+    const r = run(fixture, ['check'])
+    expect(r.status).toBe(1)
+    expect(r.stdout).toContain('src/bad.css:2')
+    expect(r.stdout).toContain('use var(--system)')
+  })
+
+  it('check passes a clean file', () => {
+    const r = run(fixture, ['check', 'src/good.css'])
+    expect(r.status).toBe(0)
+    expect(r.stdout).toContain('1 stylesheet uses design-system tokens only')
+  })
+
+  it('in a Claude Code hook, reports to the agent with exit code 2', () => {
+    const event = JSON.stringify({ tool_name: 'Edit', tool_input: { file_path: join(fixture, 'src/bad.css') } })
+    const r = run(fixture, ['check', '--hook'], event)
+    expect(r.status).toBe(2)
+    expect(r.stderr).toContain('use var(--space-4)')
+  })
+
+  it('in a hook, ignores files that are not stylesheets', () => {
+    const r = run(fixture, ['check', '--hook'], JSON.stringify({ tool_input: { file_path: join(fixture, 'README.md') } }))
+    expect(r.status).toBe(0)
+  })
+
+  it('init adds the config, the skill and the hook, and is safe to run twice', () => {
+    const dir = mkdtempSync(join(tmpdir(), 'tokenrails-'))
+    cpSync(fixture, dir, { recursive: true })
+    run(dir, ['init'])
+    run(dir, ['init'])
+    expect(readFileSync(join(dir, '.claude/skills/tokenrails/SKILL.md'), 'utf8')).toContain('name: tokenrails')
+    const settings = JSON.parse(readFileSync(join(dir, '.claude/settings.json'), 'utf8'))
+    expect(settings.hooks.PostToolUse).toHaveLength(1)
+    expect(settings.hooks.PostToolUse[0].hooks[0].command).toBe('npx tokenrails check --hook')
+  })
+})

@@ -1,0 +1,116 @@
+# Tokenrails
+
+**Keep AI agents on your design system.**
+
+[![CI](https://github.com/iakbasak/tokenrails/actions/workflows/ci.yml/badge.svg)](https://github.com/iakbasak/tokenrails/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-lightgrey)](LICENSE)
+![Status: early](https://img.shields.io/badge/status-early%20(v0.1)-b3122e)
+
+Coding agents write UI in the style of the average website, not in yours. They reach for `#3b3fd8` instead of `var(--system)`, `16px` instead of `var(--space-4)`, and build a new button when you already have one.
+
+Tokenrails makes your design system the contract. It reads **your** tokens and their usage notes, gives the agent the rules, checks every stylesheet it edits, and sends what's off the system straight back so the agent fixes it in the same turn. The same check runs in CI, so nothing off the system is merged.
+
+It is not a style catalogue. If you want an agent to choose an aesthetic, use a skill like [UI/UX Pro Max](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill) or [Impeccable](https://github.com/pbakaus/impeccable). Tokenrails is what keeps that choice in place afterwards.
+
+## How it works
+
+```text
+agent edits a stylesheet
+        │
+        ▼
+Claude Code hook ──► tokenrails check --hook
+        │
+        ├── on the system ─────────► the edit stays; CI checks it again on the pull request
+        │
+        └── raw value found ───────► "use var(--space-4)" goes back to the agent,
+                                     which fixes it before it moves on
+```
+
+```text
+$ npx tokenrails check
+src/button.css:2  raw-values  hex colour #3b3fd8 in `color: #3b3fd8`
+    use var(--system)
+src/button.css:3  raw-values  raw length, time or angle 16px in `padding: 16px`
+    use var(--space-4)
+src/button.css:5  undefined-variable  --brand is not a token
+
+3 value(s) off the system. Use the suggested token, or add a token with a usage note to design/tokens.json first.
+```
+
+Suggestions come from the token family the property needs: `16px` in `padding` suggests a space token, in `font-size` a text token, and a `500` weight is never matched to a `500` z-index.
+
+## Quick start
+
+> Tokenrails is in early development and not on npm yet. To try it:
+>
+> ```bash
+> git clone https://github.com/iakbasak/tokenrails && cd tokenrails
+> npm install && npm run build && npm link
+> ```
+
+In your project:
+
+```bash
+tokenrails init     # adds .tokenrails.json, the Claude Code skill and the hook
+tokenrails tokens   # lists your tokens and any without a usage note
+tokenrails check    # checks every stylesheet; add it to CI
+```
+
+`.tokenrails.json`:
+
+```json
+{
+  "tokens": "design/tokens.json",
+  "include": ["src"],
+  "exclude": ["src/styles/tokens.css"],
+  "runtime": ["banner-colour"],
+  "off": []
+}
+```
+
+- `tokens`: your token file.
+- `include` / `exclude`: folders to check, and files to skip (generated token CSS, vendor styles).
+- `runtime`: custom properties set from data at runtime, which aren't tokens.
+- `off`: rule ids to switch off.
+
+## What it reads
+
+| Source | File |
+|---|---|
+| Claude Design System | `tokens.json` with `name`, `value` and `usage` per token |
+| W3C Design Tokens (DTCG) | JSON with `$value` and `$description` |
+| CSS custom properties | `--name: value;`, with a `/* usage */` comment on the line above |
+| Tailwind | planned |
+| Figma variables | planned |
+
+## Rules
+
+| Rule | Catches |
+|---|---|
+| `raw-values` | Hex and colour functions, named colours, px/rem/em/ms/deg and other units, raw font weights, opacities, z-indexes |
+| `undefined-variable` | `var(--x)` where `--x` is neither a token, a custom property the file sets, nor listed in `runtime` |
+| `missing-usage` (via `tokenrails tokens`) | Tokens without a usage note |
+
+Allowed literals: `0`, percentages, `fr`, viewport units, unitless multipliers in `calc()`, breakpoints in `@media` and `@container`, anything inside `url()`.
+
+## Architecture
+
+Three layers, each a set of small modules, so a new source, rule or agent never touches the core:
+
+- **Adapters** (`src/adapters`) read tokens from a source into one model.
+- **Rules** (`src/rules`) check stylesheets against that model.
+- **Agent connections** (`skill/`, `tokenrails init`) put the rules in front of the agent: a Claude Code skill and a `PostToolUse` hook today, Cursor and Codex rule files next. CI works everywhere.
+
+## Roadmap
+
+1. **v1, the contract in code:** Tailwind, component guideline checks, a generated living style guide, publishing to npm and the Claude Code plugin marketplace.
+2. **v2, closer to the source:** Figma variables, a brand-specific starter set for teams with no system yet, Cursor and Codex.
+3. **v3, team visibility:** adherence over time ("94% → 98% on system this month") and a team view.
+
+## Where it comes from
+
+Tokenrails grew out of [Personalised Banner Engine](https://github.com/iakbasak/personalized-banner-engine), whose design system, Mavera, is enforced the same way: 241 tokens with usage notes, a build that fails on any raw value, and an agent that had to stay on the system to build it. Mavera is the first project Tokenrails checks.
+
+## Licence
+
+[MIT](LICENSE) © Ilhan Akbasak

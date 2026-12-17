@@ -1,0 +1,40 @@
+/** One design token: a name, its value, and the note that says where it belongs. */
+export interface Token {
+  name: string
+  value: string
+  /** Where the token is used and, for text colours, its contrast. Agents choose tokens by this, not by name. */
+  usage?: string
+}
+
+export interface TokenSet {
+  /** Which adapter read the tokens, and from where. */
+  source: string
+  tokens: Token[]
+}
+
+/** Something in a stylesheet that is off the system. */
+export interface Finding {
+  file: string
+  line: number
+  rule: string
+  message: string
+  /** The exact text that broke the rule. */
+  found: string
+  /** The token to use instead, when one matches. */
+  suggestion?: string
+}
+
+/** Reads tokens from one kind of source: CSS variables, DTCG, a Claude Design System, Tailwind, Figma. */
+export interface Adapter {
+  name: string
+  /** True when this adapter can read the given file. */
+  accepts(path: string, content: string): boolean
+  read(path: string, content: string): TokenSet
+}
+
+/** One check. Rules are independent, so a team can switch any off or add its own. */
+export interface Rule {
+  id: string
+  description: string
+  check(file: string, css: string, tokens: TokenSet, options: { runtime: string[] }): Finding[]
+}

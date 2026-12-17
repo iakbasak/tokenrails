@@ -1,0 +1,4 @@
+.card { padding: var(--space-4); color: var(--ink); background: var(--surface); width: calc(100% - var(--space-6)); }
+/* comments can say #fff and 12px */
+@media (max-width: 820px) { .card { flex: 1; } }
+.flag { color: var(--flag-red); --flag-red: var(--system); }

@@ -1,0 +1,24 @@
+import { existsSync, readFileSync } from 'node:fs'
+import { join } from 'node:path'
+
+export interface Config {
+  /** The file tokens are read from: tokens.json (DTCG or a Claude Design System) or a CSS file of custom properties. */
+  tokens: string
+  /** Folders to check, relative to the project. */
+  include: string[]
+  /** Files to skip, relative to the project: generated token output, vendor CSS. */
+  exclude: string[]
+  /** Custom properties set at runtime (inline, from data), not tokens. */
+  runtime: string[]
+  /** Rule ids to switch off. */
+  off: string[]
+}
+
+export const CONFIG_FILE = '.tokenrails.json'
+export const defaults: Config = { tokens: 'design/tokens.json', include: ['src'], exclude: [], runtime: [], off: [] }
+
+export function loadConfig(cwd: string): Config {
+  const path = join(cwd, CONFIG_FILE)
+  if (!existsSync(path)) return defaults
+  return { ...defaults, ...(JSON.parse(readFileSync(path, 'utf8')) as Partial<Config>) }
+}
