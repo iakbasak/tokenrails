@@ -4,6 +4,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-17
+
 ### Added
 
 - Component guidelines in `design/components.json` (or the file `"components"` names in `.tokenrails.json`): for each component, its usage note, import, own files, the elements it replaces, its variants (`props`, or `modifiers` for a CSS class) and the CSS properties it owns (`locked`).
