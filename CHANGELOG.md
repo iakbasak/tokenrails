@@ -4,6 +4,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-17
+
 ### Added
 
 - Tailwind v3 adapter: point `tokens` at `tailwind.config.js` (`.cjs`, `.mjs`, `.ts`). Reads `theme` and `theme.extend` (colours, spacing, radius, type, shadows, z-indexes, opacities, durations), with the comment above or beside a value as its usage note. Components get v3 utilities (`bg-primary-600`, `p-4`, `rounded-lg`), stylesheets get `theme('colors.primary.DEFAULT')`, and inline styles get the class.
