@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 import { spawnSync } from 'node:child_process'
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
-import { dirname, join, resolve } from 'node:path'
+import { delimiter, dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { CHECKED, checkFile, format, loadTokens, sourceFiles } from './core/check.js'
 import { CONFIG_FILE, defaults, loadConfig } from './core/config.js'
@@ -82,9 +82,16 @@ function init() {
 
   const settingsPath = join(cwd, '.claude', 'settings.json')
   const settings = existsSync(settingsPath) ? JSON.parse(readFileSync(settingsPath, 'utf8')) : {}
-  // A linked or global install runs directly; otherwise npx fetches it
-  const onPath = spawnSync('tokenrails', ['help'], { stdio: 'ignore', shell: process.platform === 'win32' }).status === 0
-  const command = `${onPath ? 'tokenrails' : 'npx tokenrails'} check --hook`
+  // A project install runs through npx, which finds it in node_modules. A linked or global install runs directly.
+  // npm and npx put node_modules/.bin on PATH while init runs, but the hook does not get it, so look past them.
+  const local = existsSync(join(cwd, 'node_modules', '.bin', 'tokenrails'))
+  const PATH = (process.env.PATH ?? '')
+    .split(delimiter)
+    .filter((p) => !p.includes(join('node_modules', '.bin')))
+    .join(delimiter)
+  const global =
+    !local && spawnSync('tokenrails', ['help'], { stdio: 'ignore', shell: process.platform === 'win32', env: { ...process.env, PATH } }).status === 0
+  const command = `${global ? 'tokenrails' : 'npx tokenrails'} check --hook`
   const hook = { matcher: 'Edit|MultiEdit|Write', hooks: [{ type: 'command', command }] }
   settings.hooks ??= {}
   settings.hooks.PostToolUse ??= []

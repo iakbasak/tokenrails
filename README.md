@@ -76,20 +76,16 @@ v3 tokens are not CSS variables, so stylesheets get `theme()` and inline styles 
 
 ## Quick start
 
-> Tokenrails is in early development and not on npm yet. To try it:
->
-> ```bash
-> git clone https://github.com/iakbasak/tokenrails && cd tokenrails
-> npm install && npm run build && npm link
-> ```
-
-In your project:
+Tokenrails needs Node.js 20.19 or later. In your project:
 
 ```bash
-tokenrails init     # adds .tokenrails.json, the Claude Code skill and the hook
-tokenrails tokens   # lists your tokens and any without a usage note
-tokenrails check    # checks every stylesheet; add it to CI
+npm install --save-dev tokenrails
+npx tokenrails init     # adds .tokenrails.json, the Claude Code skill and the hook
+npx tokenrails tokens   # lists your tokens and any without a usage note
+npx tokenrails check    # checks every stylesheet and component; add it to CI
 ```
+
+pnpm, yarn and bun work the same way (`pnpm add -D tokenrails`, `pnpm exec tokenrails init`). To try it without installing, run `npx tokenrails check`.
 
 `.tokenrails.json`:
 

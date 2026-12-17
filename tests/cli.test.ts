@@ -1,7 +1,7 @@
 import { spawnSync } from 'node:child_process'
-import { cpSync, existsSync, mkdtempSync, readFileSync } from 'node:fs'
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
-import { join, resolve } from 'node:path'
+import { delimiter, join, resolve } from 'node:path'
 import { beforeAll, describe, expect, it } from 'vitest'
 
 const cli = resolve('dist/cli.js')
@@ -54,5 +54,17 @@ describe('cli', () => {
     const settings = JSON.parse(readFileSync(join(dir, '.claude/settings.json'), 'utf8'))
     expect(settings.hooks.PostToolUse).toHaveLength(1)
     expect(settings.hooks.PostToolUse[0].hooks[0].command).toMatch(/^(npx )?tokenrails check --hook$/)
+  })
+
+  it('init points the hook at npx when Tokenrails is installed in the project, even when run through npx', () => {
+    const dir = mkdtempSync(join(tmpdir(), 'tokenrails-'))
+    cpSync(fixture, dir, { recursive: true })
+    const bin = join(dir, 'node_modules', '.bin')
+    mkdirSync(bin, { recursive: true })
+    writeFileSync(join(bin, 'tokenrails'), '#!/bin/sh\n', { mode: 0o755 })
+    // npx puts the project's node_modules/.bin on PATH, which the hook will not have
+    spawnSync('node', [cli, 'init'], { cwd: dir, env: { ...process.env, PATH: bin + delimiter + process.env.PATH } })
+    const settings = JSON.parse(readFileSync(join(dir, '.claude/settings.json'), 'utf8'))
+    expect(settings.hooks.PostToolUse[0].hooks[0].command).toBe('npx tokenrails check --hook')
   })
 })

@@ -11,6 +11,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 - `local-tokens` rule: a custom property outside the token file that holds a raw value (`--motion-fast: 120ms`) is a token made up on the spot, and is reported. In the demo, an agent without Tokenrails did exactly this, and every `var(--motion-fast)` passed.
 - `raw-values` reports `color-mix()`: a colour mixed from tokens is still a new colour.
+- Ready for npm: `npm install --save-dev tokenrails`. The package ships the CLI, the skill and this changelog.
 
 ### Changed
 
@@ -18,6 +19,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - `examples/demo`: spacing tokens say where they go (title to control, price to note, tag beside its text, below a card's last button), and `.card__title` has no browser margin.
 - README: before-and-after results and screenshots.
 - Roadmap: React Native after v1; SwiftUI and Jetpack Compose in v2, Flutter after.
+- `init` writes `npx tokenrails check --hook` when Tokenrails is installed in the project. Run through `npx tokenrails init`, it used to write `tokenrails check --hook`, which the hook could not find.
+- `npm run build` clears `dist` first, so a removed source file is not published.
 - `undefined-variable` no longer accepts `var(--color-primary)` for a Tailwind v3 token, since v3 tokens are not CSS variables.
 
 ## [0.2.0] - 2026-12-17
