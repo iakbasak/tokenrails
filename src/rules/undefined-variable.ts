@@ -3,6 +3,7 @@ import type { Finding, Rule } from '../core/types.js'
 
 export const undefinedVariable: Rule = {
   id: 'undefined-variable',
+  files: /\.(css|scss)$/,
   description: 'Every var(--name) must be a token, or a custom property the stylesheet sets itself.',
   check(file, css, tokens, options) {
     const known = new Set([...tokens.tokens.map((t) => t.name), ...options.runtime])

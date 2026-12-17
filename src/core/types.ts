@@ -36,5 +36,7 @@ export interface Adapter {
 export interface Rule {
   id: string
   description: string
+  /** The files this rule reads: stylesheets, or markup and components. */
+  files: RegExp
   check(file: string, css: string, tokens: TokenSet, options: { runtime: string[] }): Finding[]
 }

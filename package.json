@@ -1,6 +1,6 @@
 {
   "name": "tokenrails",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Keep AI agents on your design system. Design tokens as a contract for Claude Code and other agents.",
   "type": "module",
   "bin": {
@@ -17,8 +17,8 @@
     "build": "tsc -p tsconfig.json",
     "test": "vitest run",
     "lint": "oxlint",
-    "format": "prettier --write \"src/**/*.ts\" \"tests/**/*.ts\"",
-    "format:check": "prettier --check \"src/**/*.ts\" \"tests/**/*.ts\"",
+    "format": "prettier --write \"src/**/*.ts\" \"tests/**/*.ts\" \"examples/**/*.{ts,tsx,css}\"",
+    "format:check": "prettier --check \"src/**/*.ts\" \"tests/**/*.ts\" \"examples/**/*.{ts,tsx,css}\"",
     "check": "npm run lint && npm run format:check && npm run build && npm test",
     "prepublishOnly": "npm run check"
   },

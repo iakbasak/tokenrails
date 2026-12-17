@@ -1,0 +1,29 @@
+/* Compiled from design/tokens.json. Do not edit. */
+:root {
+  --surface: #ffffff;
+  --surface-muted: #f4f4f5;
+  --ink: #18181b;
+  --ink-muted: #52525b;
+  --line: #e4e4e7;
+  --accent: #4338ca;
+  --on-accent: #ffffff;
+  --accent-soft: #eef2ff;
+  --positive: #15803d;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --radius-sm: 6px;
+  --radius-md: 12px;
+  --radius-pill: 999px;
+  --text-sm: 13px;
+  --text-md: 15px;
+  --text-xl: 20px;
+  --text-3xl: 36px;
+  --weight-regular: 400;
+  --weight-semibold: 600;
+  --stroke-hair: 1px;
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.06);
+}

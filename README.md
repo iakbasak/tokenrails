@@ -39,6 +39,15 @@ src/button.css:5  undefined-variable  --brand is not a token
 
 Suggestions come from the token family the property needs: `16px` in `padding` suggests a space token, in `font-size` a text token, and a `500` weight is never matched to a `500` z-index.
 
+Components are checked too, where agents drift most:
+
+```text
+src/components/PricingCard.tsx:4  markup-values  hand-written #4338ca in the class `bg-[#4338ca]`
+    use bg-[var(--accent)]
+```
+
+With Tailwind v4 theme variables (`--color-accent`), the suggestion is the utility itself: `bg-accent`.
+
 ## Quick start
 
 > Tokenrails is in early development and not on npm yet. To try it:
@@ -80,7 +89,8 @@ tokenrails check    # checks every stylesheet; add it to CI
 | Claude Design System | `tokens.json` with `name`, `value` and `usage` per token |
 | W3C Design Tokens (DTCG) | JSON with `$value` and `$description` |
 | CSS custom properties | `--name: value;`, with a `/* usage */` comment on the line above |
-| Tailwind | planned |
+| Tailwind v4 theme | the CSS file with your `@theme { --color-*: …; --spacing-*: … }` block |
+| Tailwind v3 config | planned |
 | Figma variables | planned |
 
 ## Rules
@@ -89,9 +99,14 @@ tokenrails check    # checks every stylesheet; add it to CI
 |---|---|
 | `raw-values` | Hex and colour functions, named colours, px/rem/em/ms/deg and other units, raw font weights, opacities, z-indexes |
 | `undefined-variable` | `var(--x)` where `--x` is neither a token, a custom property the file sets, nor listed in `runtime` |
+| `markup-values` | Hand-written values in components (`.tsx`, `.jsx`, `.html`, `.vue`, `.svelte`, `.astro`): Tailwind arbitrary classes such as `bg-[#3b3fd8]`, `p-[16px]`, `text-[13px]`, and inline styles such as `style={{ color: '#fff' }}` |
 | `missing-usage` (via `tokenrails tokens`) | Tokens without a usage note |
 
 Allowed literals: `0`, percentages, `fr`, viewport units, unitless multipliers in `calc()`, breakpoints in `@media` and `@container`, anything inside `url()`.
+
+## See the difference
+
+[`examples/demo`](examples/demo) is a small app with a design system and one task for an agent: add a pricing card. Run it in Claude Code with and without Tokenrails, then run `tokenrails check` in both. The demo's README has the steps and a table to fill in.
 
 ## Architecture
 
@@ -103,7 +118,7 @@ Three layers, each a set of small modules, so a new source, rule or agent never 
 
 ## Roadmap
 
-1. **v1, the contract in code:** Tailwind, component guideline checks, a generated living style guide, publishing to npm and the Claude Code plugin marketplace.
+1. **v1, the contract in code:** Tailwind v3 config, component guideline checks, a generated living style guide, publishing to npm and the Claude Code plugin marketplace.
 2. **v2, closer to the source:** Figma variables, a brand-specific starter set for teams with no system yet, Cursor and Codex.
 3. **v3, team visibility:** adherence over time ("94% → 98% on system this month") and a team view.
 
