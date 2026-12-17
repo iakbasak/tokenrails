@@ -1,6 +1,6 @@
 ---
 name: tokenrails
-description: Keeps UI work on this project's own design system. Use whenever you write or change styles, components or screens - CSS, Tailwind classes, inline styles - and whenever you add a colour, size, spacing, radius, shadow, duration or component.
+description: Keeps UI work on this project's own design system. Use whenever you write or change styles, components or screens (CSS, Tailwind classes, inline styles) and whenever you add a colour, size, spacing, radius, shadow, duration or component.
 ---
 
 # Tokenrails
@@ -15,6 +15,7 @@ This project has a design system, and it is the contract for every screen. Your 
 ## While you write
 
 - Use tokens only: `var(--name)` in CSS, the matching utility in Tailwind. No hex, rgb, named colours, px, rem, ms, deg, raw font weights, opacities or z-indexes.
+- In components, no hand-written values either: not in Tailwind arbitrary classes (`bg-[#3b3fd8]`, `p-[16px]`, `text-[13px]`) and not in inline styles (`style={{ color: '#fff' }}`). Use the theme utility (`bg-system`) or `bg-[var(--system)]`.
 - Allowed literals: `0`, percentages, `fr`, viewport units, unitless multipliers inside `calc()`, breakpoints in `@media`/`@container`, anything inside `url()`.
 - One control looks the same everywhere. If two pages need different versions, that is a new variant of the component, documented, not a local override.
 
@@ -30,9 +31,9 @@ Never invent a one-off value to get a screen done.
 
 ## When the check reports something
 
-A hook runs `tokenrails check` after every stylesheet you edit. When it reports findings:
+A hook runs `tokenrails check` after every stylesheet or component you edit. When it reports findings:
 
-- Where it suggests a token (`use var(--...)`), use it.
+- Where it suggests a token (`use var(--...)` or a utility such as `use bg-system`), use it.
 - Where it suggests none, find the token whose usage note fits; if none fits, add one as above.
 - Fix every finding before you move on, and re-run `npx tokenrails check` to confirm.
 

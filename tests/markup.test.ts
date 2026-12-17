@@ -1,0 +1,43 @@
+import { describe, expect, it } from 'vitest'
+import { readTokens } from '../src/adapters/index.js'
+import { checkFile } from '../src/core/check.js'
+
+const config = { tokens: 'tokens.css', include: ['src'], exclude: [] as string[], runtime: [] as string[], off: [] as string[] }
+const plain = readTokens('tokens.css', ':root {\n  --system: #3b3fd8;\n  --surface: #ffffff;\n  --space-4: 16px;\n}')
+const run = (source: string, file = 'Button.tsx', tokens = plain) => checkFile(file, source, tokens, config).map((f) => [f.found, f.suggestion])
+
+describe('components and markup', () => {
+  it('catches hand-written values in Tailwind arbitrary classes and suggests the token', () => {
+    expect(run('<b className="bg-[#3b3fd8] px-[16px] text-[13px]" />')).toEqual([
+      ['bg-[#3b3fd8]', 'bg-[var(--system)]'],
+      ['px-[16px]', 'px-[var(--space-4)]'],
+      ['text-[13px]', undefined],
+    ])
+  })
+
+  it('keeps variants on the class it reports', () => {
+    expect(run('<b className="hover:md:bg-[#3b3fd8]" />')[0][0]).toBe('hover:md:bg-[#3b3fd8]')
+  })
+
+  it('allows arbitrary classes that use tokens', () => {
+    expect(run('<b className="bg-[var(--system)] grid-cols-[1fr_2fr] w-[50%]" />')).toEqual([])
+  })
+
+  it('catches inline styles, in JSX and in HTML', () => {
+    expect(run("<b style={{ color: '#ffffff', padding: 8 }} />")).toEqual([['color: #ffffff', 'var(--surface)']])
+    expect(run('<b style="padding: 16px">', 'page.html')).toEqual([['padding: 16px', 'var(--space-4)']])
+  })
+
+  it('suggests Tailwind v4 utilities when tokens are theme variables', () => {
+    const theme = readTokens('app.css', '@theme {\n  --color-system: #3b3fd8;\n  --spacing-4: 16px;\n}')
+    expect(run('<b className="bg-[#3b3fd8] p-[16px]" />', 'Button.tsx', theme)).toEqual([
+      ['bg-[#3b3fd8]', 'bg-system'],
+      ['p-[16px]', 'p-4'],
+    ])
+  })
+
+  it('leaves stylesheet rules out of components, and component rules out of stylesheets', () => {
+    expect(run('.a { color: #3b3fd8 }', 'a.css').map((f) => f[0])).toEqual(['#3b3fd8'])
+    expect(run('const c = "#3b3fd8"', 'colours.ts')).toEqual([])
+  })
+})

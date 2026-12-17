@@ -23,7 +23,7 @@ describe('cli', () => {
   it('check passes a clean file', () => {
     const r = run(fixture, ['check', 'src/good.css'])
     expect(r.status).toBe(0)
-    expect(r.stdout).toContain('1 stylesheet uses design-system tokens only')
+    expect(r.stdout).toContain('1 file uses design-system tokens only')
   })
 
   it('in a Claude Code hook, reports to the agent with exit code 2', () => {
@@ -33,7 +33,14 @@ describe('cli', () => {
     expect(r.stderr).toContain('use var(--space-4)')
   })
 
-  it('in a hook, ignores files that are not stylesheets', () => {
+  it('in a hook, checks components too', () => {
+    const r = run(fixture, ['check', '--hook'], JSON.stringify({ tool_input: { file_path: join(fixture, 'src/Button.tsx') } }))
+    expect(r.status).toBe(2)
+    expect(r.stderr).toContain('bg-[#3b3fd8]')
+    expect(r.stderr).toContain('use bg-[var(--system)]')
+  })
+
+  it('in a hook, ignores files it does not read', () => {
     const r = run(fixture, ['check', '--hook'], JSON.stringify({ tool_input: { file_path: join(fixture, 'README.md') } }))
     expect(r.status).toBe(0)
   })
@@ -46,6 +53,6 @@ describe('cli', () => {
     expect(readFileSync(join(dir, '.claude/skills/tokenrails/SKILL.md'), 'utf8')).toContain('name: tokenrails')
     const settings = JSON.parse(readFileSync(join(dir, '.claude/settings.json'), 'utf8'))
     expect(settings.hooks.PostToolUse).toHaveLength(1)
-    expect(settings.hooks.PostToolUse[0].hooks[0].command).toBe('npx tokenrails check --hook')
+    expect(settings.hooks.PostToolUse[0].hooks[0].command).toMatch(/^(npx )?tokenrails check --hook$/)
   })
 })

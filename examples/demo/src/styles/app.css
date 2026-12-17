@@ -1,0 +1,21 @@
+.card {
+  padding: var(--space-6);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  box-shadow:
+    inset 0 0 0 var(--stroke-hair) var(--line),
+    var(--shadow-card);
+  color: var(--ink);
+}
+.card__title {
+  font-size: var(--text-xl);
+  font-weight: var(--weight-semibold);
+}
+.button {
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--radius-pill);
+  background: var(--accent);
+  color: var(--on-accent);
+  font-size: var(--text-md);
+  font-weight: var(--weight-semibold);
+}

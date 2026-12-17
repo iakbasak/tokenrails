@@ -1,19 +1,21 @@
 #!/usr/bin/env node
+import { spawnSync } from 'node:child_process'
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { checkFile, format, loadTokens, stylesheets } from './core/check.js'
+import { CHECKED, checkFile, format, loadTokens, sourceFiles } from './core/check.js'
 import { CONFIG_FILE, defaults, loadConfig } from './core/config.js'
 import { missingUsage } from './rules/index.js'
 
 const HELP = `tokenrails: keep AI agents on your design system
 
   tokenrails init           Set up this project: config, Claude Code skill and hook
-  tokenrails check [files]  Check stylesheets against your tokens (all of them by default)
+  tokenrails check [files]  Check stylesheets and components against your tokens (all of them by default)
   tokenrails tokens         List your tokens and any without a usage note
 
 Options
-  --hook   Read a Claude Code hook event on stdin and check only the edited file
+  --hook      Read a Claude Code hook event on stdin and check only the edited file
+  --version   Print the version
 `
 
 const cwd = process.cwd()
@@ -31,16 +33,16 @@ async function check() {
   let files = args.filter((a) => !a.startsWith('--')).map((f) => resolve(cwd, f))
   const hook = args.includes('--hook')
   if (hook) {
-    // Claude Code PostToolUse event: check only the file the agent just wrote
+    // Claude Code PostToolUse event: check only the file the agent just wrote, if it is one we read
     const event = JSON.parse((await stdin()) || '{}') as { tool_input?: { file_path?: string } }
     const path = event.tool_input?.file_path
-    if (!path || !/\.(css|scss)$/.test(path)) return
+    if (!path || !CHECKED.test(path)) return
     files = [path]
   }
-  if (!files.length) files = stylesheets(cwd, config)
+  if (!files.length) files = sourceFiles(cwd, config)
   const findings = files.flatMap((f) => checkFile(f, readFileSync(f, 'utf8'), tokens, config))
   if (!findings.length) {
-    if (!hook) console.log(`tokenrails: ${files.length === 1 ? '1 stylesheet uses' : `${files.length} stylesheets use`} design-system tokens only.`)
+    if (!hook) console.log(`tokenrails: ${files.length === 1 ? '1 file uses' : `${files.length} files use`} design-system tokens only.`)
     return
   }
   const report = findings.map((f) => format(f, cwd)).join('\n')
@@ -75,13 +77,17 @@ function init() {
 
   const settingsPath = join(cwd, '.claude', 'settings.json')
   const settings = existsSync(settingsPath) ? JSON.parse(readFileSync(settingsPath, 'utf8')) : {}
-  const hook = { matcher: 'Edit|MultiEdit|Write', hooks: [{ type: 'command', command: 'npx tokenrails check --hook' }] }
+  // A linked or global install runs directly; otherwise npx fetches it
+  const onPath = spawnSync('tokenrails', ['help'], { stdio: 'ignore', shell: process.platform === 'win32' }).status === 0
+  const command = `${onPath ? 'tokenrails' : 'npx tokenrails'} check --hook`
+  const hook = { matcher: 'Edit|MultiEdit|Write', hooks: [{ type: 'command', command }] }
   settings.hooks ??= {}
   settings.hooks.PostToolUse ??= []
   if (!JSON.stringify(settings.hooks.PostToolUse).includes('tokenrails')) settings.hooks.PostToolUse.push(hook)
   writeFileSync(settingsPath, JSON.stringify(settings, null, 2) + '\n')
-  console.log('Added a Claude Code hook: every stylesheet edit is checked, and the agent fixes what it finds.')
+  console.log(`Added a Claude Code hook (${command}): every stylesheet and component edit is checked, and the agent fixes what it finds.`)
 }
 
-const commands: Record<string, () => unknown> = { check, tokens: tokensCmd, init, help: () => console.log(HELP) }
+const version = () => console.log(JSON.parse(readFileSync(join(dirname(fileURLToPath(import.meta.url)), '..', 'package.json'), 'utf8')).version)
+const commands: Record<string, () => unknown> = { check, tokens: tokensCmd, init, help: () => console.log(HELP), '--version': version, '-v': version }
 await (commands[cmd] ?? commands.help)()

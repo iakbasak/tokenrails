@@ -4,6 +4,22 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-17
+
+### Added
+
+- `markup-values` rule: hand-written values in components and markup (`.tsx`, `.jsx`, `.html`, `.vue`, `.svelte`, `.astro`): Tailwind arbitrary classes and inline styles, with the token or Tailwind v4 utility to use instead.
+- Tailwind v4 theme variables are read from the CSS file that holds `@theme`.
+- The hook checks components as well as stylesheets.
+- `init` writes `tokenrails check --hook` when Tokenrails is installed or linked, `npx tokenrails check --hook` otherwise.
+- `--version`.
+- `examples/demo`: a before-and-after test for running the same task with and without Tokenrails.
+
+### Changed
+
+- Token suggestions live in one place (`src/core/suggest.ts`) and understand Tailwind v4 names (`color-*`, `spacing-*`, `font-weight-*`).
+- Each rule declares the files it reads.
+
 ## [0.1.0] - 2026-12-17
 
 ### Added
