@@ -251,7 +251,8 @@ function draftTokens() {
   const min = args.includes('--min') ? Number(args[args.indexOf('--min') + 1]) || 2 : 2
   const result = draft(files, min)
   // Never overwrite a token file: next to it, or at the configured path when there is none yet
-  const target = existsSync(join(cwd, config.tokens)) || !config.tokens.endsWith('.json') ? posix.join(dirname(config.tokens), 'tokens.draft.json') : config.tokens
+  const target =
+    existsSync(join(cwd, config.tokens)) || !config.tokens.endsWith('.json') ? posix.join(dirname(config.tokens), 'tokens.draft.json') : config.tokens
   mkdirSync(dirname(join(cwd, target)), { recursive: true })
   writeFileSync(join(cwd, target), JSON.stringify(result.tokens, null, 2) + '\n')
   const families = Object.entries(result.counts).map(([group, n]) => `${n} ${group}`)
