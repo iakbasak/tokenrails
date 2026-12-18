@@ -104,6 +104,37 @@ describe('cli', () => {
     expect(auto.stderr).not.toContain('ask them')
   })
 
+  it('init lets the agent run the check without a permission prompt', () => {
+    const dir = mkdtempSync(join(tmpdir(), 'tokenrails-'))
+    cpSync(fixture, dir, { recursive: true })
+    run(dir, ['init'])
+    run(dir, ['init'])
+    const settings = JSON.parse(readFileSync(join(dir, '.claude/settings.json'), 'utf8'))
+    expect(settings.permissions.allow).toEqual(['Bash(npx tokenrails:*)', 'Bash(tokenrails:*)'])
+  })
+
+  it('build compiles the token file to the css file, and the hook rebuilds it when the token file changes', () => {
+    const dir = mkdtempSync(join(tmpdir(), 'tokenrails-'))
+    cpSync(fixture, dir, { recursive: true })
+    const config = JSON.parse(readFileSync(join(dir, '.tokenrails.json'), 'utf8'))
+    expect(run(dir, ['build']).stderr).toContain('Name the compiled CSS file')
+    writeFileSync(join(dir, '.tokenrails.json'), JSON.stringify({ ...config, css: 'src/tokens.css' }))
+    const r = run(dir, ['build'])
+    expect(r.status).toBe(0)
+    const css = readFileSync(join(dir, 'src/tokens.css'), 'utf8')
+    expect(css).toMatch(/^\/\* Compiled from design\/tokens\.json by tokenrails build\. Do not edit\. \*\/\n:root \{\n  --/)
+    expect(css).toContain('--space-4: 16px;')
+    // the compiled file is not checked, though it is full of raw values
+    expect(run(dir, ['check', 'src/good.css']).status).toBe(0)
+    expect(run(dir, ['check']).stdout).not.toContain('src/tokens.css')
+    // the agent adds a token: the hook rebuilds the CSS
+    const tokensPath = join(dir, 'design/tokens.json')
+    writeFileSync(tokensPath, readFileSync(tokensPath, 'utf8').replace('"name": "space-4"', '"name": "space-4b"'))
+    const hook = run(dir, ['check', '--hook'], JSON.stringify({ tool_input: { file_path: tokensPath } }))
+    expect(hook.status).toBe(0)
+    expect(readFileSync(join(dir, 'src/tokens.css'), 'utf8')).toContain('--space-4b: 16px;')
+  })
+
   it('init --plugin adds only the config, since the plugin brings the skill and the hook', () => {
     const dir = mkdtempSync(join(tmpdir(), 'tokenrails-'))
     cpSync(resolve('tests/fixtures/components'), dir, { recursive: true })

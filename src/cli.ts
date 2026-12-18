@@ -4,6 +4,7 @@ import { existsSync, mkdirSync, readFileSync, realpathSync, writeFileSync } from
 import { delimiter, dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { checkFile, format, isSourceFile, loadTokens, sourceFiles } from './core/check.js'
+import { writeCss } from './core/build.js'
 import { COMPONENTS_FILE, loadComponents } from './core/components.js'
 import { CONFIG_FILE, defaults, loadConfig } from './core/config.js'
 import { lookAlikes } from './core/suggest.js'
@@ -17,6 +18,7 @@ const HELP = `tokenrails: keep AI agents on your design system
   tokenrails init --plugin  Set up the config only, for the Claude Code plugin (which brings the skill and hook)
   tokenrails init --autopilot  Also let the agent settle values the system lacks without asking ("decisions": "auto")
   tokenrails check [files]  Check stylesheets and components against your tokens (all of them by default)
+  tokenrails build          Compile the token file to the CSS file "css" names in .tokenrails.json
   tokenrails tokens         List your tokens and any without a usage note
   tokenrails components     List your component guidelines and any without a usage note
 
@@ -52,7 +54,10 @@ async function check() {
         return p
       }
     }
-    if (!path || !isSourceFile(real(cwd), config, real(resolve(cwd, path)))) return
+    if (!path) return
+    // The agent changed the token file: rebuild the compiled CSS, so it doesn't edit that by hand
+    if (config.css && real(resolve(cwd, path)) === real(join(cwd, config.tokens))) return void writeCss(cwd, config, tokens)
+    if (!isSourceFile(real(cwd), config, real(resolve(cwd, path)))) return
     files = [path]
   }
   if (!files.length) files = sourceFiles(cwd, config)
@@ -80,6 +85,11 @@ async function check() {
   }
   console.log(report + advice)
   process.exit(1)
+}
+
+function build() {
+  const config = loadConfig(cwd)
+  console.log(`Wrote ${writeCss(cwd, config, loadTokens(cwd, config))} from ${config.tokens}.`)
 }
 
 function tokensCmd() {
@@ -144,6 +154,10 @@ function init() {
   settings.hooks ??= {}
   settings.hooks.PostToolUse ??= []
   if (!JSON.stringify(settings.hooks.PostToolUse).includes('tokenrails')) settings.hooks.PostToolUse.push(hook)
+  // Let the agent run the check without a permission prompt: a denied call costs it a turn and leaves the work unchecked
+  settings.permissions ??= {}
+  settings.permissions.allow ??= []
+  for (const rule of ['Bash(npx tokenrails:*)', 'Bash(tokenrails:*)']) if (!settings.permissions.allow.includes(rule)) settings.permissions.allow.push(rule)
   writeFileSync(settingsPath, JSON.stringify(settings, null, 2) + '\n')
   console.log(`Added a Claude Code hook (${command}): every stylesheet and component edit is checked, and the agent fixes what it finds.`)
 }
@@ -151,6 +165,7 @@ function init() {
 const version = () => console.log(JSON.parse(readFileSync(join(dirname(fileURLToPath(import.meta.url)), '..', 'package.json'), 'utf8')).version)
 const commands: Record<string, () => unknown> = {
   check,
+  build,
   tokens: tokensCmd,
   components: componentsCmd,
   init,
