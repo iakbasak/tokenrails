@@ -1,13 +1,14 @@
 #!/usr/bin/env node
 import { spawnSync } from 'node:child_process'
 import { existsSync, mkdirSync, readFileSync, realpathSync, writeFileSync } from 'node:fs'
-import { delimiter, dirname, join, resolve } from 'node:path'
+import { tmpdir } from 'node:os'
+import { delimiter, dirname, join, relative, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { checkFile, format, isSourceFile, loadTokens, sourceFiles } from './core/check.js'
 import { brief } from './core/brief.js'
 import { writeCss } from './core/build.js'
-import { COMPONENTS_FILE, loadComponents } from './core/components.js'
-import { CONFIG_FILE, defaults, loadConfig } from './core/config.js'
+import { COMPONENTS_FILE, loadComponents, type Component } from './core/components.js'
+import { CONFIG_FILE, defaults, loadConfig, type Config } from './core/config.js'
 import { lookAlikes } from './core/suggest.js'
 import { missingUsage } from './rules/index.js'
 
@@ -44,9 +45,10 @@ async function check() {
   const components = loadComponents(cwd, config.components)
   let files = args.filter((a) => !a.startsWith('--')).map((f) => resolve(cwd, f))
   const hook = args.includes('--hook')
+  let shared = ''
   if (hook) {
     // Claude Code PostToolUse event: check only the file the agent just wrote, if a full check would read it too
-    const event = JSON.parse((await stdin()) || '{}') as { tool_input?: { file_path?: string } }
+    const event = JSON.parse((await stdin()) || '{}') as { session_id?: string; tool_input?: { file_path?: string } }
     const path = event.tool_input?.file_path
     // Compare real paths: on macOS the event can name /var/… while the working directory is /private/var/…
     const real = (p: string) => {
@@ -61,9 +63,16 @@ async function check() {
     if (config.css && real(resolve(cwd, path)) === real(join(cwd, config.tokens))) return void writeCss(cwd, config, tokens)
     if (!isSourceFile(real(cwd), config, real(resolve(cwd, path)))) return
     files = [path]
+    // The agent edited a shared component's own file: every page that uses it changes too
+    const owner = components.find((c) => c.files.some((f) => real(f) === real(resolve(cwd, path))))
+    if (owner && firstTime(event.session_id, owner.name)) shared = sharedNotice(owner, config, components)
   }
   if (!files.length) files = sourceFiles(cwd, config)
   const findings = files.flatMap((f) => checkFile(f, readFileSync(f, 'utf8'), tokens, config, components))
+  if (!findings.length && shared) {
+    process.stderr.write(shared + '\n')
+    process.exit(2)
+  }
   if (!findings.length) {
     if (!hook) console.log(`tokenrails: ${files.length === 1 ? '1 file uses' : `${files.length} files use`} design-system tokens only.`)
     return
@@ -82,11 +91,34 @@ async function check() {
       : '\nIf the person asked for exactly this value or component and nothing in the system fits, ask them: use the nearest token or existing component, or add a new one to the system.'
   // Exit code 2 sends stderr back to the agent, which fixes it in the same turn
   if (hook) {
-    process.stderr.write(report + advice + '\n')
+    process.stderr.write((shared ? shared + '\n\n' : '') + report + advice + '\n')
     process.exit(2)
   }
   console.log(report + advice)
   process.exit(1)
+}
+
+/** Whether this session hasn't been told about this component yet: one notice per component per session, not one per edit. */
+function firstTime(session: string | undefined, name: string): boolean {
+  if (!session) return true
+  const file = join(tmpdir(), `tokenrails-${session.replace(/[^\w-]/g, '')}.json`)
+  const seen: string[] = existsSync(file) ? JSON.parse(readFileSync(file, 'utf8')) : []
+  if (seen.includes(name)) return false
+  writeFileSync(file, JSON.stringify([...seen, name]))
+  return true
+}
+
+/** What changing a shared component means: the files that use it, and what to do instead unless the person asked for it. */
+function sharedNotice(c: Component, config: Config, components: Component[]): string {
+  const use = c.class ? new RegExp(`\\b${c.class}\\b`) : new RegExp(`<${c.name}[\\s>/]`)
+  const own = new Set(components.flatMap((x) => x.files))
+  const users = sourceFiles(cwd, config).filter((f) => !own.has(f) && use.test(readFileSync(f, 'utf8')))
+  const list = users.slice(0, 5).map((f) => relative(cwd, f))
+  const where = users.length ? `${users.length} file(s) use it (${list.join(', ')}${users.length > 5 ? ', …' : ''})` : 'every page that uses it'
+  const instead = 'add a variant (a new value under props or modifiers in the guidelines, built inside the component) or build on it from outside'
+  return config.decisions === 'auto'
+    ? `${c.name} is a shared component: ${where} changes with it. Autopilot: unless the person asked to change ${c.name} itself, undo this and ${instead}; list the decision in your final message.`
+    : `${c.name} is a shared component: ${where} changes with it. If the person asked to change ${c.name} itself, carry on and say so in your reply. Otherwise undo this and ${instead}.`
 }
 
 function briefCmd() {
