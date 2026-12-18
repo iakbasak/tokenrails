@@ -9,7 +9,7 @@ The design system is the contract for every screen: build on it, not around it.
 
 ## Before you write
 
-Run `npx tokenrails brief` once. It is the whole system in one short read: every token with its value and **usage note**, and every component with its import, variants and the properties it owns. Choose tokens and components by their usage note, not their name. Don't open the token file, the component guidelines or component sources to learn the system: open a component's source only when you change that component, and the token file only to add a token. Don't inspect Tokenrails itself (its install, hook, settings or source) or run `--help`.
+Run `npx tokenrails brief` once, on its own: no `head`, no saving it to a file, no second run. It is the whole system in one short read: every token with its value and **usage note**, and every component with its import, variants and the properties it owns. Choose tokens and components by their usage note, not their name. Don't open the token file, the component guidelines or component sources to learn the system: open a component's source only when you change that component, and the token file only to add a token. Don't inspect Tokenrails itself (its install, hook, settings or source) or run `--help`.
 
 ## While you write
 
