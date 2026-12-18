@@ -115,7 +115,7 @@ function sharedNotice(c: Component, config: Config, components: Component[]): st
   const use = c.class ? new RegExp(`\\b${c.class}\\b`) : new RegExp(`<${c.name}[\\s>/]`)
   const own = new Set(components.flatMap((x) => x.files))
   const users = sourceFiles(cwd, config).filter((f) => !own.has(f) && use.test(readFileSync(f, 'utf8')))
-  const list = users.slice(0, 5).map((f) => relative(cwd, f))
+  const list = users.slice(0, 5).map((f) => relative(cwd, f).replaceAll('\\', '/'))
   const where = users.length ? `${users.length} file(s) use it (${list.join(', ')}${users.length > 5 ? ', …' : ''})` : 'every page that uses it'
   const instead = 'add a variant (a new value under props or modifiers in the guidelines, built inside the component) or build on it from outside'
   return config.decisions === 'auto'
