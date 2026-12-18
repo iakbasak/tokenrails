@@ -4,12 +4,11 @@
 
 [![CI](https://github.com/iakbasak/tokenrails/actions/workflows/ci.yml/badge.svg)](https://github.com/iakbasak/tokenrails/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-lightgrey)](LICENSE)
-![Status: early](https://img.shields.io/badge/status-early%20(v0.5)-b3122e)
+![Status: early](<https://img.shields.io/badge/status-early%20(v0.5)-b3122e>)
 
 Coding agents write UI in the style of the average website, not in yours. They reach for `#3b3fd8` instead of `var(--system)`, `16px` instead of `var(--space-4)`, and build a new button when you already have one.
 
 Tokenrails makes your design system the contract. It reads **your** tokens and their usage notes, gives the agent the rules, checks every stylesheet it edits, and sends what's off the system straight back so the agent fixes it in the same turn. The same check runs in CI, so nothing off the system is merged.
-
 
 ## How it works
 
@@ -130,6 +129,7 @@ In projects without `.tokenrails.json` the plugin's hook does nothing. It uses t
 - `runtime`: custom properties set from data at runtime, which aren't tokens.
 - `components`: your component guidelines, `design/components.json` by default. See [Component guidelines](#component-guidelines).
 - `off`: rule ids to switch off.
+- `decisions`: what the agent does when the work needs a value, component or variant the system doesn't have. `"ask"` (the default) has it ask: use the nearest token or existing component, or add a new one. `"auto"` (autopilot) has it decide on its own: what the system has when its usage note fits, otherwise a new token, variant or component added to the system with its usage note or guideline. It lists every such decision at the end, so you can review them. `npx tokenrails init --autopilot` turns it on. Either way the raw value never lands in the code.
 
 ## Component guidelines
 
@@ -166,29 +166,29 @@ Tokens keep values on the system; components keep whole controls on it. List you
 
 ## What it reads
 
-| Source | File |
-|---|---|
-| Claude Design System | `tokens.json` with `name`, `value` and `usage` per token |
-| W3C Design Tokens (DTCG) | JSON with `$value` and `$description` |
-| CSS custom properties | `--name: value;`, with a `/* usage */` comment on the line above |
-| Tailwind v4 theme | the CSS file with your `@theme { --color-*: …; --spacing-*: … }` block |
-| Tailwind v3 config | `tailwind.config.js` (`.cjs`, `.mjs`, `.ts`): `theme` and `theme.extend`, with comments as usage notes |
-| Figma variables | planned |
+| Source                   | File                                                                                                   |
+| ------------------------ | ------------------------------------------------------------------------------------------------------ |
+| Claude Design System     | `tokens.json` with `name`, `value` and `usage` per token                                               |
+| W3C Design Tokens (DTCG) | JSON with `$value` and `$description`                                                                  |
+| CSS custom properties    | `--name: value;`, with a `/* usage */` comment on the line above                                       |
+| Tailwind v4 theme        | the CSS file with your `@theme { --color-*: …; --spacing-*: … }` block                                 |
+| Tailwind v3 config       | `tailwind.config.js` (`.cjs`, `.mjs`, `.ts`): `theme` and `theme.extend`, with comments as usage notes |
+| Figma variables          | planned                                                                                                |
 
 ## Rules
 
-| Rule | Catches |
-|---|---|
-| `raw-values` | Hex and colour functions (including `color-mix()`), named colours, px/rem/em/ms/deg and other units, raw font weights, opacities, z-indexes |
-| `local-tokens` | Custom properties outside the token file that hold a raw value, such as `--motion-fast: 120ms` or `--hover: color-mix(…)`: a token made up on the spot. Ones built only from tokens (`--gap: var(--space-2)`) are fine |
-| `undefined-variable` | `var(--x)` where `--x` is neither a token, a custom property the file sets, nor listed in `runtime` |
-| `markup-values` | Hand-written values in components (`.tsx`, `.jsx`, `.html`, `.vue`, `.svelte`, `.astro`): Tailwind arbitrary classes such as `bg-[#3b3fd8]`, `p-[16px]`, `text-[13px]`, inline styles such as `style={{ color: '#fff' }}` or `style={{ padding: 16 }}`, and Tailwind's default palette (`bg-red-500`) when your system doesn't name that colour, and with a Tailwind v3 spacing scale of your own, classes outside it (`p-5`) |
-| `css-in-js` | The stylesheet rules inside styled-components, Emotion and Linaria templates (`styled.div\`…\``, `css\`…\``), in `.tsx`, `.jsx`, `.ts` and `.js` |
-| `object-styles` | Style objects in JavaScript: React Native `StyleSheet.create`, MUI `sx` and `makeStyles`, a `styles` or `CSSProperties` object, and object syntax in styled-components and Emotion. `{ padding: 16 }` is 16px |
-| `component-reuse` | A hand-written element where a component exists (`<button>` instead of `<Button>`), and look-alike classes (`.pricing-card`) that re-create a component |
-| `component-variants` | Prop values and modifiers the component's guideline doesn't list (`<Button variant="danger">`, `card--pro`) |
-| `component-overrides` | Classes, inline styles and stylesheet rules that set what a component owns, such as a card's padding, outside the component |
-| `missing-usage` (via `tokenrails tokens`) | Tokens without a usage note, and colour tokens a shade apart that an agent can't tell apart |
+| Rule                                      | Catches                                                                                                                                                                                                                                                                                                                                                                                                                       |
+| ----------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `raw-values`                              | Hex and colour functions (including `color-mix()`), named colours, px/rem/em/ms/deg and other units, raw font weights, opacities, z-indexes                                                                                                                                                                                                                                                                                   |
+| `local-tokens`                            | Custom properties outside the token file that hold a raw value, such as `--motion-fast: 120ms` or `--hover: color-mix(…)`: a token made up on the spot. Ones built only from tokens (`--gap: var(--space-2)`) are fine                                                                                                                                                                                                        |
+| `undefined-variable`                      | `var(--x)` where `--x` is neither a token, a custom property the file sets, nor listed in `runtime`                                                                                                                                                                                                                                                                                                                           |
+| `markup-values`                           | Hand-written values in components (`.tsx`, `.jsx`, `.html`, `.vue`, `.svelte`, `.astro`): Tailwind arbitrary classes such as `bg-[#3b3fd8]`, `p-[16px]`, `text-[13px]`, inline styles such as `style={{ color: '#fff' }}` or `style={{ padding: 16 }}`, and Tailwind's default palette (`bg-red-500`) when your system doesn't name that colour, and with a Tailwind v3 spacing scale of your own, classes outside it (`p-5`) |
+| `css-in-js`                               | The stylesheet rules inside styled-components, Emotion and Linaria templates (`styled.div\`…\``, `css\`…\``), in `.tsx`, `.jsx`, `.ts`and`.js`                                                                                                                                                                                                                                                                                |
+| `object-styles`                           | Style objects in JavaScript: React Native `StyleSheet.create`, MUI `sx` and `makeStyles`, a `styles` or `CSSProperties` object, and object syntax in styled-components and Emotion. `{ padding: 16 }` is 16px                                                                                                                                                                                                                 |
+| `component-reuse`                         | A hand-written element where a component exists (`<button>` instead of `<Button>`), and look-alike classes (`.pricing-card`) that re-create a component                                                                                                                                                                                                                                                                       |
+| `component-variants`                      | Prop values and modifiers the component's guideline doesn't list (`<Button variant="danger">`, `card--pro`)                                                                                                                                                                                                                                                                                                                   |
+| `component-overrides`                     | Classes, inline styles and stylesheet rules that set what a component owns, such as a card's padding, outside the component                                                                                                                                                                                                                                                                                                   |
+| `missing-usage` (via `tokenrails tokens`) | Tokens without a usage note, and colour tokens a shade apart that an agent can't tell apart                                                                                                                                                                                                                                                                                                                                   |
 
 Allowed literals: `0`, percentages, `fr`, viewport units, unitless multipliers in `calc()`, breakpoints in `@media` and `@container`, anything inside `url()`, and the 1px of a visually-hidden class.
 
@@ -207,16 +207,16 @@ Allowed literals: `0`, percentages, `fr`, viewport units, unitless multipliers i
 
 [`examples/demo`](examples/demo) is a small app with a design system and one task for an agent: build a pricing section with hover, focus, disabled and sale states. We gave the same task to Claude Opus 5.5 in Claude Code three times without Tokenrails and three times with it, with no steering:
 
-| Run | Without Tokenrails | With Tokenrails |
-|---|---|---|
-| 1 | 5 values off the system | 0 |
-| 2 | 2 | 0 |
-| 3 | 4 | 0 |
+| Run | Without Tokenrails      | With Tokenrails |
+| --- | ----------------------- | --------------- |
+| 1   | 5 values off the system | 0               |
+| 2   | 2                       | 0               |
+| 3   | 4                       | 0               |
 
 Without Tokenrails the agent hand-wrote durations, sizes and hover colours, once in a private `:root` block of its own. With Tokenrails it added the missing tokens to `design/tokens.json`, each with a usage note, and then used them.
 
-| Without Tokenrails (run 1) | With Tokenrails (run 3) |
-|---|---|
+| Without Tokenrails (run 1)                                                | With Tokenrails (run 3)                                             |
+| ------------------------------------------------------------------------- | ------------------------------------------------------------------- |
 | ![Pricing section built without Tokenrails](docs/images/demo-without.png) | ![Pricing section built with Tokenrails](docs/images/demo-with.png) |
 
 The screenshots are the agents' code as written, shown in the Yearly state. The demo's README has the steps to run it yourself.

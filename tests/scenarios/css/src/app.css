@@ -16,6 +16,7 @@
 .z { z-index: 100; } /* expect: var(--z-overlay) */
 .z-made-up { z-index: 9999; } /* expect: flag */
 .radius { border-radius: 12px; } /* expect: var(--radius-md) */
+.radius-near { border-radius: 20px; } /* expect: var(--radius-md) */
 .shadow { box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08); } /* expect: var(--shadow-card) */
 .angle { transform: rotate(45deg); } /* expect: flag */
 .gradient { background: linear-gradient(#ffffff, #7a3e1d); } /* expect: flag */

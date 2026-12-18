@@ -4,6 +4,14 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+### Added
+
+- Autopilot: `"decisions": "auto"` in `.tokenrails.json` (or `tokenrails init --autopilot`) lets the agent settle values, components and variants the system lacks without asking, using what fits by its usage note or adding the missing piece to the system first, and listing each decision at the end. The default, `"ask"`, has it ask the person.
+
+### Fixed
+
+- The nearest-token suggestion no longer names a neighbour of a different kind: 20px between radius tokens of 12px and 999px suggests only 12px.
+
 ## [0.5.1] - 2026-12-18
 
 ### Fixed

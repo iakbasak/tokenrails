@@ -91,6 +91,19 @@ describe('cli', () => {
     expect(settings.hooks.PostToolUse[0].hooks[0].command).toMatch(/^(npx )?tokenrails check --hook$/)
   })
 
+  it('in a hook, tells the agent to ask by default, and to decide on its own with "decisions": "auto"', () => {
+    const dir = mkdtempSync(join(tmpdir(), 'tokenrails-'))
+    cpSync(fixture, dir, { recursive: true })
+    const event = JSON.stringify({ tool_input: { file_path: join(dir, 'src/bad.css') } })
+    expect(run(dir, ['check', '--hook'], event).stderr).toContain('ask them: use the nearest token or existing component, or add a new one to the system')
+    run(dir, ['init', '--autopilot'])
+    expect(JSON.parse(readFileSync(join(dir, '.tokenrails.json'), 'utf8')).decisions).toBe('auto')
+    const auto = run(dir, ['check', '--hook'], event)
+    expect(auto.status).toBe(2)
+    expect(auto.stderr).toContain('Autopilot is on')
+    expect(auto.stderr).not.toContain('ask them')
+  })
+
   it('init --plugin adds only the config, since the plugin brings the skill and the hook', () => {
     const dir = mkdtempSync(join(tmpdir(), 'tokenrails-'))
     cpSync(resolve('tests/fixtures/components'), dir, { recursive: true })

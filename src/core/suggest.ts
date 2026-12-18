@@ -139,7 +139,9 @@ export function nearestTokens(found: string, property: string, tokens: TokenSet)
   const tolerance = amount.unit === 'px' ? 1 : amount.unit === 'ms' ? 1 : 0
   const near = [below, above].filter((x) => Math.abs(x.a!.n - amount.n) <= tolerance)
   if (near.length) return [near.sort((x, y) => Math.abs(x.a!.n - amount.n) - Math.abs(y.a!.n - amount.n))[0].t]
-  return [below.t, above.t]
+  // A neighbour more than twice as far off is a different kind of value: 20px is not almost a 999px pill
+  const close = (n: number) => Math.max(n, amount.n) <= 2 * Math.min(n, amount.n)
+  return [below, above].filter((x) => close(Math.abs(x.a!.n)) && Math.sign(x.a!.n) === Math.sign(amount.n)).map((x) => x.t)
 }
 
 /**

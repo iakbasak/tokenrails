@@ -32,6 +32,15 @@ Change the system first, then use it:
 
 Never invent a one-off value to get a screen done.
 
+## When the system doesn't have what the work needs
+
+Sometimes the request names a value that isn't a token ("make the prices #d32f2f", "round the cards to 20px"), or a new design seems to need a component or variant the system doesn't have (a third button style, an upload field). Look at `decisions` in `.tokenrails.json`:
+
+- `"ask"` or not set: don't write the raw value or a one-off component. Tell the person what the system has instead (the nearest token, or the existing component and its variants, with their usage notes), and ask: use that, or add the new token, variant or component to the system?
+- `"auto"` (autopilot): don't ask. If an existing token, component or variant fits by its usage note, use it. If none does, add the new one to the system first (a token with a usage note, or a variant or component with its guideline in `design/components.json`, as above) and use that. At the end, list every such decision in one short section ("Decisions: prices use `--sale`, the nearest red; the upload page uses `Button variant="secondary"`; added `--radius-lg: 20px` for cards"), so the person can review them.
+
+Either way no raw value or one-off component lands on the page.
+
 ## When the check reports something
 
 A hook runs `tokenrails check` after every stylesheet or component you edit. When it reports findings:
