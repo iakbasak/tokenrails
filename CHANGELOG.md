@@ -4,6 +4,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+### Added
+
+- `tokenrails draft`: for a project with no token file, drafts `design/tokens.json` from the values its stylesheets use at least twice (colours, spaces, radii, font sizes, weights, shadows, durations, z-indexes, opacities), named by family and value, with a draft note on where each is used. Custom properties the project defines keep their names. Never overwrites a token file. `init` points to it when there is no token file.
+
 ## [0.8.0] - 2026-12-18
 
 ### Fixed
