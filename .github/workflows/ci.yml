@@ -25,6 +25,19 @@ jobs:
       - run: npm ci
       - run: npm run check
 
+  windows:
+    name: Build and test on Windows
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - run: npm test
+
   plugin:
     name: Claude Code plugin
     runs-on: ubuntu-latest

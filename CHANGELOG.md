@@ -4,6 +4,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+### Fixed
+
+- On Windows, `exclude`, `tokens` and `css` paths matched nothing, because file paths there use backslashes: the compiled token CSS and excluded files were checked, with dozens of false findings. Paths are now compared with forward slashes, and written as `./src/x.css` or `src\\x.css` they match too. CI runs the tests on Windows.
+
 ## [0.6.0] - 2026-12-18
 
 ### Added
