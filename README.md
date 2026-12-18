@@ -92,6 +92,7 @@ Tokenrails needs Node.js 20.19 or later. In your project:
 npm install --save-dev tokenrails
 npx tokenrails init     # adds .tokenrails.json, the Claude Code skill and the hook
 npx tokenrails tokens   # lists your tokens and any without a usage note
+npx tokenrails build    # compiles tokens.json to the CSS file "css" names
 npx tokenrails components  # lists your component guidelines, if you have design/components.json
 npx tokenrails check    # checks every stylesheet and component; add it to CI
 ```
@@ -129,6 +130,7 @@ In projects without `.tokenrails.json` the plugin's hook does nothing. It uses t
 - `runtime`: custom properties set from data at runtime, which aren't tokens.
 - `components`: your component guidelines, `design/components.json` by default. See [Component guidelines](#component-guidelines).
 - `off`: rule ids to switch off.
+- `css`: the CSS custom properties compiled from `tokens.json`, such as `src/styles/tokens.css`. `tokenrails build` writes it, the hook rebuilds it whenever the agent changes the token file, and it is never checked. Without it, agents add a token twice, by hand, to the JSON and to the CSS. Single-theme JSON token files only: a themed system keeps its own build.
 - `decisions`: what the agent does when the work needs a value, component or variant the system doesn't have. `"ask"` (the default) has it ask: use the nearest token or existing component, or add a new one. `"auto"` (autopilot) has it decide on its own: what the system has when its usage note fits, otherwise a new token, variant or component added to the system with its usage note or guideline. It lists every such decision at the end, so you can review them. `npx tokenrails init --autopilot` turns it on. Either way the raw value never lands in the code.
 
 ## Component guidelines

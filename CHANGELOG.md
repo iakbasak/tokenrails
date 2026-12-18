@@ -6,7 +6,13 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ### Added
 
+- `tokenrails build` and `"css"` in `.tokenrails.json`: the token file compiles to CSS custom properties, and the hook rebuilds them when the agent edits the token file, so it no longer edits the compiled CSS by hand.
+- `init` allows `npx tokenrails` in `.claude/settings.json`, so the agent's check isn't stopped at a permission prompt.
 - Autopilot: `"decisions": "auto"` in `.tokenrails.json` (or `tokenrails init --autopilot`) lets the agent settle values, components and variants the system lacks without asking, using what fits by its usage note or adding the missing piece to the system first, and listing each decision at the end. The default, `"ask"`, has it ask the person.
+
+### Changed
+
+- A shorter skill (about half the length) that costs fewer turns: read the system in one go, no `--help`, no check after every edit (the hook does that), one check at the end, a short component entry instead of a long guideline document, token files edited directly rather than through scripts. Measured on the demo, Tokenrails runs took 16 to 17 turns against 6 without it; 5 to 6 of them were denied permission prompts.
 
 ### Fixed
 

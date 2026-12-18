@@ -26,7 +26,7 @@ export function isSourceFile(cwd: string, config: Config, path: string): boolean
     return r !== '' && !r.startsWith('..') && !isAbsolute(r)
   }
   const skipped = rel.split(/[\\/]/).some((part) => part === 'node_modules' || part === 'dist' || part.startsWith('.'))
-  return CHECKED.test(path) && !skipped && rel !== config.tokens && !config.exclude.includes(rel) && config.include.some(inside)
+  return CHECKED.test(path) && !skipped && rel !== config.tokens && rel !== config.css && !config.exclude.includes(rel) && config.include.some(inside)
 }
 
 /** Every stylesheet and component under the included folders, skipping node_modules, build output and the compiled token file. */

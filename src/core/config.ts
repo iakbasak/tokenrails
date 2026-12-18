@@ -6,6 +6,8 @@ export interface Config {
   tokens: string
   /** Component guidelines: which components exist, what they replace, their variants and what they own. Default design/components.json. */
   components?: string
+  /** The CSS custom properties compiled from `tokens` (`tokenrails build`), rebuilt by the hook when the token file changes. */
+  css?: string
   /** Folders to check, relative to the project. */
   include: string[]
   /** Files to skip, relative to the project: generated token output, vendor CSS. */

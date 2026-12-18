@@ -5,54 +5,36 @@ description: Keeps UI work on this project's own design system and components. U
 
 # Tokenrails
 
-This project has a design system, and it is the contract for every screen. Your job is to build on it, not around it.
+The design system is the contract for every screen: build on it, not around it.
 
-## Before you write styles
+## Before you write
 
-1. Read the token file named in `.tokenrails.json` (`tokens`). Choose each token by its **usage note**, not by its name: the note says where the token belongs and, for text colours, the contrast it was checked at.
-2. Read the component guidelines, if the project has them: `design/components.json` (or the file `components` names in `.tokenrails.json`); `npx tokenrails components` lists them. Each says when to use the component (`usage`), where to import it from, the HTML elements it replaces, its variants (`props`, or `modifiers` for a CSS class) and the CSS properties it owns (`locked`). Read any longer guideline docs too (for example `design/components/*.md`).
-3. Reuse an existing component before you make a new one. Choose it by its usage note.
+Read, in one go: `.tokenrails.json`, the token file it names (`tokens`) and the component guidelines (`components`, default `design/components.json`) if there are any. Choose tokens and components by their **usage note**, not their name. That is all you need: don't inspect Tokenrails itself (its install, hook, settings or source) or run `--help`.
 
 ## While you write
 
-- Use tokens only: `var(--name)` in CSS, the matching utility in Tailwind. If `tokens` is a Tailwind v3 config (`tailwind.config.js`), tokens are not CSS variables: use the theme class (`bg-primary`, `p-4`) in components and `theme('colors.primary.DEFAULT')` in stylesheets, never `var(--...)`. No hex, rgb, named colours, px, rem, ms, deg, raw font weights, opacities or z-indexes.
-- In components, no hand-written values either: not in Tailwind arbitrary classes (`bg-[#3b3fd8]`, `p-[16px]`, `text-[13px]`), not in inline styles (`style={{ color: '#fff' }}`, `style={{ padding: 16 }}`), not in styled-components or `css` templates, and not Tailwind's default palette (`bg-red-500`) unless the system names that colour. Use the theme utility (`bg-system`) or `bg-[var(--system)]`.
-- Don't hide a value in a custom property of your own (`:root { --motion-fast: 120ms }` in a component stylesheet) and don't mix colours with `color-mix()`. Both are new tokens: add them to the token file.
-- Allowed literals: `0`, percentages, `fr`, viewport units, unitless multipliers inside `calc()`, breakpoints in `@media`/`@container`, anything inside `url()`.
-- Use components as their guideline says: `<Button>` rather than a hand-written `<button>`, only the variants listed (`variant="ghost"`, `card--featured`), and no classes, inline styles or stylesheet rules that set what the component owns (`<Card className="p-8">`, `.pricing .card { padding: … }`). Don't write a look-alike either (`.pricing-card` with its own padding and background).
-- One control looks the same everywhere. If two pages need different versions, that is a new variant of the component, documented, not a local override.
+- Tokens only: `var(--name)` in CSS, the matching utility in Tailwind. With a Tailwind v3 config as `tokens`, use theme classes (`bg-primary`, `p-4`) and `theme('colors.primary.DEFAULT')`, never `var(--...)`. No hex, rgb, named colours, px, rem, ms, deg, raw font weights, opacities or z-indexes, in stylesheets or components: not in Tailwind arbitrary classes (`p-[16px]`), inline styles, styled-components or `css` templates, nor Tailwind's default palette unless the system names it.
+- No values hidden in custom properties of your own, no `color-mix()`: those are new tokens.
+- Allowed: `0`, percentages, `fr`, viewport units, multipliers in `calc()`, breakpoints in `@media`/`@container`, `url()`.
+- Components as their guideline says: `<Button>`, not a hand-written `<button>`; only the listed variants; no class, inline style or rule that sets what the component owns (`<Card className="p-8">`, `.pricing .card { padding }`), and no look-alikes (`.pricing-card`). Two versions of a control are a new variant, not a local override.
 
-## When the system has no value for what you need
+## When the system lacks something
 
-Change the system first, then use it:
+Add it to the system first, in one edit, then use it:
 
-1. Add the token to the token file with a usage note: where it is used and, if it carries text, its contrast on the grounds it sits on. In a Tailwind v3 config, the note is a `// comment` on the line above the value.
-2. Use it as `var(--name)`, or with Tailwind v3 as its class or `theme()`.
-3. For a new component or variant, write its guideline first: purpose, parts, tokens, states (hover, focus, selected, disabled, empty), do's and don'ts. Add it to `design/components.json` (its `usage`, and the new value under `props` or `modifiers`) before you use it, and build the variant inside the component, not on the page.
+- A token: add it to the token file with a short usage note (where it goes; for text colours, contrast). A new group is fine too (`motion` for durations and easings). Use the Edit tool, all new tokens in one edit, never a script. If `.tokenrails.json` names a `css` file, it is rebuilt from the token file automatically: never edit it. Otherwise don't hand-edit any compiled token CSS.
+- A component or variant: add a short entry to the guidelines file (`usage`, and the value under `props` or `modifiers`), creating `design/components.json` if there is none, and build it inside the component. Write a longer guideline document only if asked.
 
-Never invent a one-off value to get a screen done.
+If the person asked for a value or component the system doesn't have, check `decisions` in `.tokenrails.json`:
 
-## When the system doesn't have what the work needs
+- `"ask"` or unset: don't write it. Name what the system has instead (nearest token, or the component and its variants) and ask: use that, or add the new one?
+- `"auto"`: don't ask. Use what fits by its usage note, otherwise add the new token, variant or component as above. End your reply with a short "Decisions" list of each choice.
 
-Sometimes the request names a value that isn't a token ("make the prices #d32f2f", "round the cards to 20px"), or a new design seems to need a component or variant the system doesn't have (a third button style, an upload field). Look at `decisions` in `.tokenrails.json`:
+## Checking
 
-- `"ask"` or not set: don't write the raw value or a one-off component. Tell the person what the system has instead (the nearest token, or the existing component and its variants, with their usage notes), and ask: use that, or add the new token, variant or component to the system?
-- `"auto"` (autopilot): don't ask. If an existing token, component or variant fits by its usage note, use it. If none does, add the new one to the system first (a token with a usage note, or a variant or component with its guideline in `design/components.json`, as above) and use that. At the end, list every such decision in one short section ("Decisions: prices use `--sale`, the nearest red; the upload page uses `Button variant="secondary"`; added `--radius-lg: 20px` for cards"), so the person can review them.
+A hook checks every stylesheet and component you edit and reports findings to you right away; with no report, the file is clean. Don't run the check after each edit yourself. When it reports:
 
-Either way no raw value or one-off component lands on the page.
+- Use the token, component or variant it suggests. "Nearest token" or "falls between": pick by usage note, never keep the raw value. No suggestion: find the token whose note fits, or add one.
+- Never delete working code to silence a finding, above all accessibility code (focus styles, visually-hidden text).
 
-## When the check reports something
-
-A hook runs `tokenrails check` after every stylesheet or component you edit. When it reports findings:
-
-- Where it suggests a token (`use var(--...)`, `use theme(...)` or a utility such as `use bg-system`), use it.
-- Where it says "the nearest token" or "falls between them", no token has that exact value: read the usage notes of the tokens it names and use the one that fits. Don't keep the raw value.
-- Where it suggests none, find the token whose usage note fits; if none fits, add one as above.
-- Component findings (`component-reuse`, `component-variants`, `component-overrides`): use the component, variant or modifier it names. If the design really needs something the component doesn't have, add the variant to the component and its guideline, not a one-off on the page.
-- Never delete working code to make a finding go away, above all accessibility code (focus styles, visually-hidden text, contrast). Fix the value, or add a token.
-- Never edit generated token output (a compiled `tokens.css`) by hand: change the token file it is built from.
-- Fix every finding before you move on, and re-run `npx tokenrails check` to confirm.
-
-## Before you finish
-
-Run `npx tokenrails check`. It must pass.
+Before you finish, run `npx tokenrails check` once. If it can't run, say so; don't retry it another way.
