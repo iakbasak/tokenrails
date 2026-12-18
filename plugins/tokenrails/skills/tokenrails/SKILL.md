@@ -9,7 +9,7 @@ The design system is the contract for every screen: build on it, not around it.
 
 ## Before you write
 
-Read, in one go: `.tokenrails.json`, the token file it names (`tokens`) and the component guidelines (`components`, default `design/components.json`) if there are any. Choose tokens and components by their **usage note**, not their name. You need nothing else from Tokenrails: don't run `--help`.
+Read, in one go: `.tokenrails.json`, the token file it names (`tokens`) and the component guidelines (`components`, default `design/components.json`) if there are any. Choose tokens and components by their **usage note**, not their name. That is all you need: don't inspect Tokenrails itself (its install, hook, settings or source) or run `--help`.
 
 ## While you write
 
@@ -22,8 +22,8 @@ Read, in one go: `.tokenrails.json`, the token file it names (`tokens`) and the 
 
 Add it to the system first, in one edit, then use it:
 
-- A token: add it to the token file with a short usage note (where it goes; for text colours, contrast). Edit the file directly, not through a script. If `.tokenrails.json` names a `css` file, it is rebuilt from the token file automatically: never edit it. Otherwise don't hand-edit any compiled token CSS.
-- A component or variant: add a short entry to the guidelines (`usage`, and the value under `props` or `modifiers`) and build it inside the component. Write a longer guideline document only if asked.
+- A token: add it to the token file with a short usage note (where it goes; for text colours, contrast). A new group is fine too (`motion` for durations and easings). Use the Edit tool, all new tokens in one edit, never a script. If `.tokenrails.json` names a `css` file, it is rebuilt from the token file automatically: never edit it. Otherwise don't hand-edit any compiled token CSS.
+- A component or variant: add a short entry to the guidelines file (`usage`, and the value under `props` or `modifiers`), creating `design/components.json` if there is none, and build it inside the component. Write a longer guideline document only if asked.
 
 If the person asked for a value or component the system doesn't have, check `decisions` in `.tokenrails.json`:
 
