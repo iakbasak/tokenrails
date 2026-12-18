@@ -1,7 +1,20 @@
 import { aboutComponent, howToUse, isOwnFile, lockedBy, type Component } from '../core/components.js'
 import { blocks } from '../core/css.js'
-import { classes, elements } from '../core/markup.js'
+import { attr, classes, elements } from '../core/markup.js'
 import type { Finding, Rule } from '../core/types.js'
+
+/**
+ * An element nobody sees, so no component stands for it: `<input type="hidden">`, and the hidden file picker that a
+ * drop area or upload button opens (`<input type="file" hidden>`, or hidden with sr-only or display: none).
+ */
+function invisible(tag: string, attrs: string): boolean {
+  if (tag !== 'input') return false
+  const type = attr(attrs, 'type')
+  if (type === 'hidden') return true
+  if (type !== 'file') return false
+  const hidden = /(?:^|\s)hidden(?:[\s=]|$)/.test(attrs) || /display:\s*['"]?none/.test(attrs)
+  return hidden || classes(attrs).some((c) => /^(sr-only|visually-hidden|hidden)$/.test(c))
+}
 
 /** The class name a component goes by: `card`, or `icon-button` for `<IconButton>`. */
 export const classOf = (c: Component) => c.class ?? c.name.replace(/(?<=[a-z0-9])([A-Z])/g, '-$1').toLowerCase()
@@ -41,7 +54,7 @@ export const componentReuse: Rule = {
     }
     for (const el of elements(source)) {
       const tag = el.tag.toLowerCase()
-      if (tag !== el.tag) continue
+      if (tag !== el.tag || invisible(tag, el.attrs)) continue
       for (const c of mine.filter((c) => c.replaces.includes(tag))) {
         if (c.class && classes(el.attrs).includes(c.class)) continue
         findings.push({

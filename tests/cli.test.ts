@@ -100,7 +100,8 @@ describe('cli', () => {
     const dir = realpathSync(mkdtempSync(join(tmpdir(), 'tokenrails-')))
     cpSync(fixture, dir, { recursive: true })
     const link = `${dir}-link`
-    symlinkSync(dir, link)
+    // A junction on Windows: a directory symlink there needs admin rights or Developer Mode. Elsewhere the type is ignored.
+    symlinkSync(dir, link, 'junction')
     try {
       const r = run(dir, ['check', '--hook'], JSON.stringify({ tool_input: { file_path: join(link, 'src/bad.css') } }))
       expect(r.status).toBe(2)

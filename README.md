@@ -4,11 +4,17 @@
 
 [![CI](https://github.com/iakbasak/tokenrails/actions/workflows/ci.yml/badge.svg)](https://github.com/iakbasak/tokenrails/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-lightgrey)](LICENSE)
-![Status: early](<https://img.shields.io/badge/status-early%20(v0.5)-b3122e>)
+![Status: early](https://img.shields.io/badge/status-early-b3122e)
 
 Coding agents write UI in the style of the average website, not in yours. They reach for `#3b3fd8` instead of `var(--system)`, `16px` instead of `var(--space-4)`, and build a new button when you already have one.
 
 Tokenrails makes your design system the contract. It reads **your** tokens and their usage notes, gives the agent the rules, checks every stylesheet it edits, and sends what's off the system straight back so the agent fixes it in the same turn. The same check runs in CI, so nothing off the system is merged.
+
+![The agent writes raw CSS values; the hook names the token for each, and the agent fixes them in the same turn](docs/images/tokenrails-values.gif)
+
+![The agent builds a CustomButton; the hook says the system has Button and how to use it, and the agent uses Button instead](docs/images/tokenrails-components.gif)
+
+<sub>Tokenrails' output in these clips is real (0.7.0, on [`examples/large`](examples/large)); the agent's steps are replayed.</sub>
 
 ## How it works
 
@@ -264,6 +270,19 @@ The screenshots are the agents' code as written, shown in the Yearly state. The 
 | Component sources opened, mean | 16                 | 6.5             |
 
 Without Tokenrails the agent hand-wrote an `<input>` where the system has `Input`, and used raw sizes such as 200px and 4ch. With Tokenrails every run was clean, and the agent added what was missing to the system (a Dropzone component and a progress token, with guidelines). Token use came out about even. The runs vary a lot, so we don't claim a saving: Tokenrails keeps agents on the system without raising what they spend.
+
+The same task with Claude Sonnet, on Windows, 5 runs each:
+
+|                                | Without Tokenrails | With Tokenrails |
+| ------------------------------ | ------------------ | --------------- |
+| Runs with off-system findings  | 5 of 5             | 0 of 5          |
+| Findings per run, mean         | 7 (4 to 9)         | 0               |
+| Cost per page, mean            | $0.63              | $0.57           |
+| Total tokens, mean             | 967k               | 1.16M           |
+| Component sources opened, mean | 15                 | 11.6            |
+| Time per page, mean            | 2.8 min            | 2.8 min         |
+
+Without Tokenrails every run hand-wrote an `<input>` where `Input` exists, some a `<button>` or a copy of `Link`, with raw sizes such as 240px and 400px; one added an unregistered Dropzone. With Tokenrails every run was clean, and none loosened `.tokenrails.json`. Details: [`examples/large/RESULTS-sonnet-windows.md`](examples/large/RESULTS-sonnet-windows.md). It read more tokens, most of them cheap cache reads, and wrote fewer, so cost came out about even again.
 
 ## Architecture
 

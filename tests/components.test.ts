@@ -18,6 +18,7 @@ const components = readComponents(
     },
     Card: { usage: 'A group of related content.', class: 'card', modifiers: ['featured'], locked: ['padding', 'border-radius', 'background'] },
     Link: { replaces: ['a'] },
+    Input: { import: '@/components/Input', replaces: ['input'] },
   }),
   process.cwd(),
 )
@@ -32,6 +33,16 @@ describe('component reuse', () => {
       ['component-reuse', 2, '<button>', '<Button> from @/components/Button'],
     ])
     expect(run('<a href="/plans">Plans</a>')).toEqual([['component-reuse', 1, '<a>', '<Link>']])
+  })
+
+  it('leaves inputs nobody sees alone: hidden fields and the hidden file picker an upload button opens', () => {
+    expect(run('<input type="hidden" name="id" value={id} />')).toEqual([])
+    expect(run('<input ref={picker} type="file" accept="image/*" multiple hidden onChange={add} />')).toEqual([])
+    expect(run('<input type="file" className="sr-only" />')).toEqual([])
+    expect(run('<input type="file" style={{ display: "none" }} />')).toEqual([])
+    // A file input people see, and every other input, is still the Input component's
+    expect(run('<input type="file" />')).toEqual([['component-reuse', 1, '<input>', '<Input> from @/components/Input']])
+    expect(run('<input type="text" hidden={collapsed} />')).toEqual([['component-reuse', 1, '<input>', '<Input> from @/components/Input']])
   })
 
   it("leaves the component's own file alone", () => {

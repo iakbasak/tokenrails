@@ -6,6 +6,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ### Fixed
 
+- `component-reuse` leaves inputs nobody sees alone: `<input type="hidden">`, and a file picker hidden with `hidden`, `sr-only`, `visually-hidden` or `display: none`, which a drop area or upload button opens. Agents had wrapped it in `<Input type="file" hidden>` to pass the check.
 - Windows: `init` also allows `PowerShell(npx tokenrails:*)` and `PowerShell(tokenrails:*)`. Claude Code runs commands through PowerShell there, so the agent was refused `tokenrails brief` and `check` and started without reading the system.
 - Windows: the plugin's hook is a Node script that Claude Code starts with `node` directly (`hooks/check.mjs`, exec form). The shell script it replaces needed Git Bash.
 
