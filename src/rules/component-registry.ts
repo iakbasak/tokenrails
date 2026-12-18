@@ -79,16 +79,19 @@ export const componentRegistry: Rule = {
       if (!m || known.has(m[1])) return
       const name = m[1]
       const like = lookAlike(name, source, components)
+      // Built on the look-alike (an ImageTile that renders <Thumbnail>): reuse done right, it only needs its guideline
+      const wraps = like && new RegExp(`<${like.name}[\\s>/]`).test(source)
       findings.push({
         file,
         line: i + 1,
         rule: this.id,
-        message: like
-          ? `${name} is not in the component guidelines and looks like ${like.name}. Use ${like.name}, or register ${name} with a usage note that says why ${like.name} doesn't fit`
-          : `${name} is not in the component guidelines: register it with a usage note before using it`,
+        message:
+          like && !wraps
+            ? `${name} is not in the component guidelines and looks like ${like.name}. Use ${like.name}, or register ${name} with a usage note that says why ${like.name} doesn't fit`
+            : `${name} is not in the component guidelines: register it with a usage note before using it`,
         found: name,
-        suggestion: like ? howToUse(like) : undefined,
-        detail: like ? aboutComponent(like) : undefined,
+        suggestion: like && !wraps ? howToUse(like) : undefined,
+        detail: like && !wraps ? aboutComponent(like) : undefined,
       })
     })
     return findings

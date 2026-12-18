@@ -46,6 +46,18 @@ describe('component registry', () => {
     ])
   })
 
+  it('only asks for a guideline when the new component is built on the one it looks like', () => {
+    const f = checkFile(
+      'src/components/ConfirmDialog.tsx',
+      'export function ConfirmDialog() {\n  return <Modal open>Sure?</Modal>\n}',
+      tokens,
+      config,
+      components,
+    ).find((x) => x.rule === 'component-registry')
+    expect(f?.message).toBe('ConfirmDialog is not in the component guidelines: register it with a usage note before using it')
+    expect(f?.suggestion).toBeUndefined()
+  })
+
   it('asks for a guideline for a new component that copies none', () => {
     const f = checkFile('src/components/Rating.tsx', 'export function Rating() {}', tokens, config, components).find((x) => x.rule === 'component-registry')
     expect(f?.message).toBe('Rating is not in the component guidelines: register it with a usage note before using it')
