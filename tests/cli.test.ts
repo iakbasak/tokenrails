@@ -45,6 +45,17 @@ describe('cli', () => {
     expect(r.status).toBe(0)
   })
 
+  it('in a hook, skips the files a full check skips: excluded files and files outside include', () => {
+    const dir = mkdtempSync(join(tmpdir(), 'tokenrails-'))
+    cpSync(fixture, dir, { recursive: true })
+    writeFileSync(join(dir, '.tokenrails.json'), JSON.stringify({ tokens: 'design/tokens.json', include: ['src'], exclude: ['src/bad.css'] }))
+    writeFileSync(join(dir, 'other.css'), '.x { color: #ff0000; }\n')
+    const hook = (file: string) => run(dir, ['check', '--hook'], JSON.stringify({ tool_input: { file_path: join(dir, file) } }))
+    expect(hook('src/bad.css').status).toBe(0)
+    expect(hook('other.css').status).toBe(0)
+    expect(hook('src/Button.tsx').status).toBe(2)
+  })
+
   it('init adds the config, the skill and the hook, and is safe to run twice', () => {
     const dir = mkdtempSync(join(tmpdir(), 'tokenrails-'))
     cpSync(fixture, dir, { recursive: true })

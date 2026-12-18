@@ -13,6 +13,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 - The skill moved from `skill/SKILL.md` to `plugins/tokenrails/skills/tokenrails/SKILL.md`, where the plugin and `init` both read it.
 
+### Fixed
+
+- The hook now skips the files a full `tokenrails check` skips: files in `exclude` (such as a generated `tokens.css`), files outside `include`, and the token file. Before, an agent that edited an excluded file got dozens of false findings.
+
 ## [0.4.0] - 2026-12-17
 
 ### Added

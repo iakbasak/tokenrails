@@ -3,7 +3,7 @@ import { spawnSync } from 'node:child_process'
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { delimiter, dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { CHECKED, checkFile, format, loadTokens, sourceFiles } from './core/check.js'
+import { checkFile, format, isSourceFile, loadTokens, sourceFiles } from './core/check.js'
 import { COMPONENTS_FILE, loadComponents } from './core/components.js'
 import { CONFIG_FILE, defaults, loadConfig } from './core/config.js'
 import { missingUsage } from './rules/index.js'
@@ -39,10 +39,10 @@ async function check() {
   let files = args.filter((a) => !a.startsWith('--')).map((f) => resolve(cwd, f))
   const hook = args.includes('--hook')
   if (hook) {
-    // Claude Code PostToolUse event: check only the file the agent just wrote, if it is one we read
+    // Claude Code PostToolUse event: check only the file the agent just wrote, if a full check would read it too
     const event = JSON.parse((await stdin()) || '{}') as { tool_input?: { file_path?: string } }
     const path = event.tool_input?.file_path
-    if (!path || !CHECKED.test(path)) return
+    if (!path || !isSourceFile(cwd, config, resolve(cwd, path))) return
     files = [path]
   }
   if (!files.length) files = sourceFiles(cwd, config)

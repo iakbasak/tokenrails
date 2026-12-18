@@ -1,5 +1,5 @@
 import { readdirSync, readFileSync, statSync } from 'node:fs'
-import { join, relative } from 'node:path'
+import { isAbsolute, join, relative } from 'node:path'
 import { readTokens } from '../adapters/index.js'
 import { rules } from '../rules/index.js'
 import type { Component } from './components.js'
@@ -14,6 +14,17 @@ export function loadTokens(cwd: string, config: Config): TokenSet {
   return readTokens(path, readFileSync(path, 'utf8'))
 }
 
+/** Whether `tokenrails check` reads this file: a stylesheet or component under an included folder, not excluded and not the token file. */
+export function isSourceFile(cwd: string, config: Config, path: string): boolean {
+  const rel = relative(cwd, path)
+  const inside = (dir: string) => {
+    const r = relative(join(cwd, dir), path)
+    return r !== '' && !r.startsWith('..') && !isAbsolute(r)
+  }
+  const skipped = rel.split(/[\\/]/).some((part) => part === 'node_modules' || part === 'dist' || part.startsWith('.'))
+  return CHECKED.test(path) && !skipped && rel !== config.tokens && !config.exclude.includes(rel) && config.include.some(inside)
+}
+
 /** Every stylesheet and component under the included folders, skipping node_modules, build output and the compiled token file. */
 export function sourceFiles(cwd: string, config: Config): string[] {
   const out: string[] = []
@@ -22,7 +33,7 @@ export function sourceFiles(cwd: string, config: Config): string[] {
       if (name === 'node_modules' || name === 'dist' || name.startsWith('.')) continue
       const path = join(dir, name)
       if (statSync(path).isDirectory()) walk(path)
-      else if (CHECKED.test(name) && relative(cwd, path) !== config.tokens && !config.exclude.includes(relative(cwd, path))) out.push(path)
+      else if (isSourceFile(cwd, config, path)) out.push(path)
     }
   }
   for (const dir of config.include) walk(join(cwd, dir))
