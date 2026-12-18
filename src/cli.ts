@@ -2,7 +2,7 @@
 import { spawnSync } from 'node:child_process'
 import { existsSync, mkdirSync, readFileSync, realpathSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
-import { delimiter, dirname, join, relative, resolve } from 'node:path'
+import { delimiter, dirname, join, posix, relative, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { checkFile, format, isSourceFile, loadTokens, sourceFiles } from './core/check.js'
 import { brief } from './core/brief.js'
@@ -251,7 +251,7 @@ function draftTokens() {
   const min = args.includes('--min') ? Number(args[args.indexOf('--min') + 1]) || 2 : 2
   const result = draft(files, min)
   // Never overwrite a token file: next to it, or at the configured path when there is none yet
-  const target = existsSync(join(cwd, config.tokens)) || !config.tokens.endsWith('.json') ? join(dirname(config.tokens), 'tokens.draft.json') : config.tokens
+  const target = existsSync(join(cwd, config.tokens)) || !config.tokens.endsWith('.json') ? posix.join(dirname(config.tokens), 'tokens.draft.json') : config.tokens
   mkdirSync(dirname(join(cwd, target)), { recursive: true })
   writeFileSync(join(cwd, target), JSON.stringify(result.tokens, null, 2) + '\n')
   const families = Object.entries(result.counts).map(([group, n]) => `${n} ${group}`)
