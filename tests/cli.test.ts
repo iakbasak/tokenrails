@@ -20,6 +20,46 @@ describe('cli', () => {
     expect(r.stdout).toContain('use var(--system)')
   })
 
+  it('in GitHub Actions, annotates each finding on its line and writes SARIF for code scanning', () => {
+    const dir = mkdtempSync(join(tmpdir(), 'tokenrails-sarif-'))
+    const r = run(fixture, ['check', '--format', 'github', '--sarif', join(dir, 'out.sarif')])
+    expect(r.status).toBe(1)
+    expect(r.stdout).toContain('::error file=src/bad.css,line=2,title=Tokenrails raw-values::hex colour #3b3fd8 in `color: #3b3fd8`%0AUse var(--system).')
+    // The option values are not read as files to check
+    expect(r.stdout).not.toContain('out.sarif')
+    const log = JSON.parse(readFileSync(join(dir, 'out.sarif'), 'utf8'))
+    expect(log.version).toBe('2.1.0')
+    const result = log.runs[0].results.find((x: { message: { text: string } }) => x.message.text.startsWith('hex colour #3b3fd8'))
+    expect(result.ruleId).toBe('raw-values')
+    expect(result.locations[0].physicalLocation).toEqual({ artifactLocation: { uri: 'src/bad.css' }, region: { startLine: 2 } })
+    expect(log.runs[0].tool.driver.rules.map((x: { id: string }) => x.id)).toContain('raw-values')
+  })
+
+  it('on a pull request, checks only the stylesheets and components it changed', () => {
+    const dir = mkdtempSync(join(tmpdir(), 'tokenrails-changed-'))
+    cpSync(fixture, dir, { recursive: true })
+    rmSync(join(dir, 'src/bad.css'))
+    const git = (...a: string[]) => spawnSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@t', ...a], { cwd: dir, encoding: 'utf8' })
+    git('init', '-q')
+    git('add', '.')
+    git('commit', '-qm', 'base')
+    // Nothing changed yet: nothing to check, and an empty SARIF so code scanning sees earlier findings fixed
+    let r = run(dir, ['check', '--changed', 'HEAD', '--sarif', 'out.sarif'])
+    expect(r.status).toBe(0)
+    expect(r.stdout).toContain('no stylesheet or component changed since HEAD')
+    expect(JSON.parse(readFileSync(join(dir, 'out.sarif'), 'utf8')).runs[0].results).toEqual([])
+    // The pull request adds a stylesheet and a README; Button.tsx, off the system but unchanged, is left alone
+    writeFileSync(join(dir, 'src/new.css'), '.x {\n  color: #3b3fd8;\n}\n')
+    writeFileSync(join(dir, 'README.md'), 'changed\n')
+    git('add', '.')
+    git('commit', '-qm', 'pr')
+    r = run(dir, ['check', '--changed', 'HEAD~1'])
+    expect(r.status).toBe(1)
+    expect(r.stdout).toContain('src/new.css:2')
+    expect(r.stdout).not.toContain('Button.tsx')
+    expect(r.stdout).not.toContain('README')
+  })
+
   it('check passes a clean file', () => {
     const r = run(fixture, ['check', 'src/good.css'])
     expect(r.status).toBe(0)

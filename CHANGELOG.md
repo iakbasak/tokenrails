@@ -4,6 +4,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+### Added
+
+- GitHub Action (`uses: iakbasak/tokenrails@main`): checks the stylesheets and components a pull request changes, shows each finding on its line of the diff and fails the check; `all-files`, `sarif` (GitHub code scanning), `working-directory` and `version` inputs.
+- `tokenrails check --changed <ref>`: only the files changed since a git ref. `--format github`: findings as GitHub Actions annotations. `--sarif <file>`: findings as SARIF 2.1.0.
+
 ## [0.7.0] - 2026-12-18
 
 ### Added

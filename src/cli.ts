@@ -9,6 +9,7 @@ import { brief } from './core/brief.js'
 import { writeCss } from './core/build.js'
 import { COMPONENTS_FILE, loadComponents, type Component } from './core/components.js'
 import { CONFIG_FILE, defaults, loadConfig, type Config } from './core/config.js'
+import { githubAnnotations, sarif } from './core/report.js'
 import { lookAlikes } from './core/suggest.js'
 import { missingUsage } from './rules/index.js'
 
@@ -26,8 +27,11 @@ const HELP = `tokenrails: keep AI agents on your design system
   tokenrails components     List your component guidelines and any without a usage note
 
 Options
-  --hook      Read a Claude Code hook event on stdin and check only the edited file
-  --version   Print the version
+  --hook             Read a Claude Code hook event on stdin and check only the edited file
+  --changed <ref>    Check only the files changed since a git ref (a pull request's base)
+  --format github    Also print each finding as a GitHub Actions annotation, on its line of the diff
+  --sarif <file>     Also write the findings as SARIF, for GitHub code scanning
+  --version          Print the version
 `
 
 const cwd = process.cwd()
@@ -43,7 +47,32 @@ async function check() {
   const config = loadConfig(cwd)
   const tokens = loadTokens(cwd, config)
   const components = loadComponents(cwd, config.components)
-  let files = args.filter((a) => !a.startsWith('--')).map((f) => resolve(cwd, f))
+  // Options that take a value: --changed <ref>, --format <name>, --sarif <file>
+  const valued = ['--changed', '--format', '--sarif']
+  const option = (name: string) => {
+    const i = args.indexOf(name)
+    return i >= 0 ? args[i + 1] : undefined
+  }
+  let files = args.filter((a, i) => !a.startsWith('--') && !valued.includes(args[i - 1])).map((f) => resolve(cwd, f))
+  const sarifFile = option('--sarif')
+  const changed = option('--changed')
+  if (changed) {
+    const diff = spawnSync('git', ['diff', '--name-only', '--relative', '--diff-filter=d', changed, '--'], { cwd, encoding: 'utf8' })
+    if (diff.status !== 0) {
+      console.error(`tokenrails: could not list the files changed since ${changed}: ${diff.stderr.trim()}`)
+      process.exit(2)
+    }
+    // --relative: only files in this project, named from it (the repository root can be above it)
+    files = diff.stdout
+      .split('\n')
+      .filter(Boolean)
+      .map((f) => resolve(cwd, f))
+      .filter((f) => existsSync(f) && isSourceFile(cwd, config, f))
+    if (!files.length) {
+      if (sarifFile) writeFileSync(resolve(cwd, sarifFile), sarif([], cwd, packageVersion()))
+      return console.log(`tokenrails: no stylesheet or component changed since ${changed}.`)
+    }
+  }
   const hook = args.includes('--hook')
   let shared = ''
   if (hook) {
@@ -71,6 +100,8 @@ async function check() {
   }
   if (!files.length) files = sourceFiles(cwd, config)
   const findings = files.flatMap((f) => checkFile(f, readFileSync(f, 'utf8'), tokens, config, components))
+  // Written even when there are no findings, so code scanning sees the earlier ones fixed
+  if (sarifFile) writeFileSync(resolve(cwd, sarifFile), sarif(findings, cwd, packageVersion()))
   if (!findings.length && shared) {
     process.stderr.write(shared + '\n')
     process.exit(2)
@@ -96,6 +127,7 @@ async function check() {
     process.stderr.write((shared ? shared + '\n\n' : '') + report + advice + '\n')
     process.exit(2)
   }
+  if (option('--format') === 'github') console.log(githubAnnotations(findings, cwd))
   console.log(report + advice)
   process.exit(1)
 }
@@ -204,7 +236,8 @@ function init() {
   console.log(`Added a Claude Code hook (${command}): every stylesheet and component edit is checked, and the agent fixes what it finds.`)
 }
 
-const version = () => console.log(JSON.parse(readFileSync(join(dirname(fileURLToPath(import.meta.url)), '..', 'package.json'), 'utf8')).version)
+const packageVersion = (): string => JSON.parse(readFileSync(join(dirname(fileURLToPath(import.meta.url)), '..', 'package.json'), 'utf8')).version
+const version = () => console.log(packageVersion())
 const commands: Record<string, () => unknown> = {
   check,
   build,
