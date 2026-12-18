@@ -5,11 +5,11 @@ Written by `tests/scenarios.test.ts`. Planted: values a good check reports. Righ
 | Scenario | Planted | Right | Caught, no fix | Caught, wrong fix | Missed | False alarms |
 |---|---|---|---|---|---|---|
 | css | 27 | 27 | 0 | 0 | 0 | 0 |
-| css-in-js | 7 | 7 | 0 | 0 | 0 | 0 |
+| css-in-js | 13 | 13 | 0 | 0 | 0 | 0 |
 | legacy | 5 | 5 | 0 | 0 | 0 | 0 |
 | tailwind-v3 | 12 | 12 | 0 | 0 | 0 | 0 |
 | tailwind-v4 | 6 | 6 | 0 | 0 | 0 | 0 |
 | themes | 4 | 4 | 0 | 0 | 0 | 0 |
-| **Total** | 61 | 61 | 0 | 0 | 0 | 0 |
+| **Total** | 67 | 67 | 0 | 0 | 0 | 0 |
 
 ## Not right yet

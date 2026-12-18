@@ -22,3 +22,26 @@ export const cardStyle: React.CSSProperties = {
 }
 
 export const chart = { width: 400, height: 300, color: '#ff00aa' } // expect: ok
+
+const LIFT = 'translateY(-2px)' // expect: flag
+const HOVER_SHADOW = 'var(--shadow-card), 0 8px 24px rgba(0, 0, 0, 0.12)' // expect: flag
+const label = 'Follow 24px' // expect: ok
+
+export const Card = styled.article<{ $error: boolean }>`
+  border: 1px solid ${({ $error }) => ($error ? 'var(--danger)' : 'var(--line)')}; /* expect: flag */
+  max-width: 360px; /* expect: flag */
+  &:hover {
+    transform: ${LIFT};
+    box-shadow: ${HOVER_SHADOW};
+  }
+`
+
+export const Follow = styled(Button)<{ $on: boolean }>`
+  background: #7a3e1d; /* expect: var(--brand) */
+`
+
+export const Linked = styled.a.attrs<{ $x: number }>({ target: '_blank' })`
+  padding: 16px; /* expect: var(--space-4) */
+`
+
+console.log(`${label}`)

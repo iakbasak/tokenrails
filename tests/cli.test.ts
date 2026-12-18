@@ -71,6 +71,15 @@ describe('cli', () => {
     }
   })
 
+  it('says where the token file should be when it is missing, without a stack trace', () => {
+    const dir = mkdtempSync(join(tmpdir(), 'tokenrails-'))
+    writeFileSync(join(dir, '.tokenrails.json'), JSON.stringify({ tokens: 'design/nope.json', include: ['src'] }))
+    const r = run(dir, ['check'])
+    expect(r.status).toBe(1)
+    expect(r.stderr).toMatch(/^tokenrails: No token file at design\/nope\.json/)
+    expect(r.stderr).not.toMatch(/\n\s+at /)
+  })
+
   it('init adds the config, the skill and the hook, and is safe to run twice', () => {
     const dir = mkdtempSync(join(tmpdir(), 'tokenrails-'))
     cpSync(fixture, dir, { recursive: true })
