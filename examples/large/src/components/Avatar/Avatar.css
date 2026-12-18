@@ -1,0 +1,32 @@
+/* Avatar: A person or team, with initials when there is no image. */
+.avatar {
+  font-family: inherit;
+  font-size: var(--text-sm);
+  line-height: var(--leading-snug);
+  color: var(--text);
+  border-radius: var(--radius-sm);
+  transition:
+    background-color var(--duration-fast) var(--ease-standard),
+    box-shadow var(--duration-fast) var(--ease-standard);
+}
+.avatar:focus-visible {
+  outline: var(--stroke-focus) solid var(--border-focus);
+  box-shadow: var(--shadow-focus);
+}
+.avatar--sm {
+  height: var(--control-sm);
+  padding: 0 var(--space-3);
+}
+.avatar--md {
+  height: var(--control-md);
+  padding: 0 var(--space-4);
+}
+.avatar--lg {
+  height: var(--control-lg);
+  padding: 0 var(--space-6);
+}
+.avatar[aria-disabled='true'],
+.avatar:disabled {
+  color: var(--text-disabled);
+  cursor: not-allowed;
+}

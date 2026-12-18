@@ -1,0 +1,20 @@
+/* SideMenu: The app's main navigation on the left of every app page. */
+.side-menu {
+  font-family: inherit;
+  font-size: var(--text-sm);
+  line-height: var(--leading-snug);
+  color: var(--text);
+  border-radius: var(--radius-sm);
+  transition:
+    background-color var(--duration-fast) var(--ease-standard),
+    box-shadow var(--duration-fast) var(--ease-standard);
+}
+.side-menu:focus-visible {
+  outline: var(--stroke-focus) solid var(--border-focus);
+  box-shadow: var(--shadow-focus);
+}
+.side-menu[aria-disabled='true'],
+.side-menu:disabled {
+  color: var(--text-disabled);
+  cursor: not-allowed;
+}

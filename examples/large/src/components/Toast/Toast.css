@@ -1,0 +1,33 @@
+/* Toast: Confirming an action finished, bottom right, for 5 seconds. */
+.toast {
+  font-family: inherit;
+  font-size: var(--text-sm);
+  line-height: var(--leading-snug);
+  color: var(--text);
+  border-radius: var(--radius-sm);
+  transition:
+    background-color var(--duration-fast) var(--ease-standard),
+    box-shadow var(--duration-fast) var(--ease-standard);
+}
+.toast:focus-visible {
+  outline: var(--stroke-focus) solid var(--border-focus);
+  box-shadow: var(--shadow-focus);
+}
+.toast--neutral {
+  background: var(--surface-muted);
+}
+.toast--success {
+  background: var(--success-subtle);
+}
+.toast--danger {
+  background: var(--danger);
+  color: var(--text-inverse);
+}
+.toast--danger:hover {
+  background: var(--danger-hover);
+}
+.toast[aria-disabled='true'],
+.toast:disabled {
+  color: var(--text-disabled);
+  cursor: not-allowed;
+}

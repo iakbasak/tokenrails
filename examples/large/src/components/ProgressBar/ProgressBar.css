@@ -1,0 +1,33 @@
+/* ProgressBar: Progress of an upload or a multi-step task. */
+.progress-bar {
+  font-family: inherit;
+  font-size: var(--text-sm);
+  line-height: var(--leading-snug);
+  color: var(--text);
+  border-radius: var(--radius-sm);
+  transition:
+    background-color var(--duration-fast) var(--ease-standard),
+    box-shadow var(--duration-fast) var(--ease-standard);
+}
+.progress-bar:focus-visible {
+  outline: var(--stroke-focus) solid var(--border-focus);
+  box-shadow: var(--shadow-focus);
+}
+.progress-bar--accent {
+  background: var(--accent-subtle);
+}
+.progress-bar--success {
+  background: var(--success-subtle);
+}
+.progress-bar--danger {
+  background: var(--danger);
+  color: var(--text-inverse);
+}
+.progress-bar--danger:hover {
+  background: var(--danger-hover);
+}
+.progress-bar[aria-disabled='true'],
+.progress-bar:disabled {
+  color: var(--text-disabled);
+  cursor: not-allowed;
+}

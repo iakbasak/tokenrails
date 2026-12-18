@@ -1,0 +1,26 @@
+/* Link: Navigation inside text and tables. */
+.link {
+  font-family: inherit;
+  font-size: var(--text-sm);
+  line-height: var(--leading-snug);
+  color: var(--text);
+  border-radius: var(--radius-sm);
+  transition:
+    background-color var(--duration-fast) var(--ease-standard),
+    box-shadow var(--duration-fast) var(--ease-standard);
+}
+.link:focus-visible {
+  outline: var(--stroke-focus) solid var(--border-focus);
+  box-shadow: var(--shadow-focus);
+}
+.link--default {
+  background: var(--surface);
+}
+.link--subtle {
+  /* layout only */
+}
+.link[aria-disabled='true'],
+.link:disabled {
+  color: var(--text-disabled);
+  cursor: not-allowed;
+}

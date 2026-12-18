@@ -4,6 +4,7 @@ import { existsSync, mkdirSync, readFileSync, realpathSync, writeFileSync } from
 import { delimiter, dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { checkFile, format, isSourceFile, loadTokens, sourceFiles } from './core/check.js'
+import { brief } from './core/brief.js'
 import { writeCss } from './core/build.js'
 import { COMPONENTS_FILE, loadComponents } from './core/components.js'
 import { CONFIG_FILE, defaults, loadConfig } from './core/config.js'
@@ -18,6 +19,7 @@ const HELP = `tokenrails: keep AI agents on your design system
   tokenrails init --plugin  Set up the config only, for the Claude Code plugin (which brings the skill and hook)
   tokenrails init --autopilot  Also let the agent settle values the system lacks without asking ("decisions": "auto")
   tokenrails check [files]  Check stylesheets and components against your tokens (all of them by default)
+  tokenrails brief          The whole design system in one short read, for the agent: tokens, components, usage notes
   tokenrails build          Compile the token file to the CSS file "css" names in .tokenrails.json
   tokenrails tokens         List your tokens and any without a usage note
   tokenrails components     List your component guidelines and any without a usage note
@@ -85,6 +87,12 @@ async function check() {
   }
   console.log(report + advice)
   process.exit(1)
+}
+
+function briefCmd() {
+  const config = loadConfig(cwd)
+  const read = (file: string) => (existsSync(file) ? readFileSync(file, 'utf8') : undefined)
+  console.log(brief(loadTokens(cwd, config), loadComponents(cwd, config.components), config, read))
 }
 
 function build() {
@@ -166,6 +174,7 @@ const version = () => console.log(JSON.parse(readFileSync(join(dirname(fileURLTo
 const commands: Record<string, () => unknown> = {
   check,
   build,
+  brief: briefCmd,
   tokens: tokensCmd,
   components: componentsCmd,
   init,

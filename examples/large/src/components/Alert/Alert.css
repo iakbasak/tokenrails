@@ -1,0 +1,36 @@
+/* Alert: A message about the whole page or section that stays until resolved. */
+.alert {
+  font-family: inherit;
+  font-size: var(--text-sm);
+  line-height: var(--leading-snug);
+  color: var(--text);
+  border-radius: var(--radius-sm);
+  transition:
+    background-color var(--duration-fast) var(--ease-standard),
+    box-shadow var(--duration-fast) var(--ease-standard);
+}
+.alert:focus-visible {
+  outline: var(--stroke-focus) solid var(--border-focus);
+  box-shadow: var(--shadow-focus);
+}
+.alert--info {
+  background: var(--accent-subtle);
+}
+.alert--success {
+  background: var(--success-subtle);
+}
+.alert--warning {
+  background: var(--warning-subtle);
+}
+.alert--danger {
+  background: var(--danger);
+  color: var(--text-inverse);
+}
+.alert--danger:hover {
+  background: var(--danger-hover);
+}
+.alert[aria-disabled='true'],
+.alert:disabled {
+  color: var(--text-disabled);
+  cursor: not-allowed;
+}

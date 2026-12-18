@@ -1,0 +1,44 @@
+/* Stack: Vertical or horizontal spacing between children, by a space token. */
+.stack {
+  font-family: inherit;
+  font-size: var(--text-sm);
+  line-height: var(--leading-snug);
+  color: var(--text);
+  border-radius: var(--radius-sm);
+  transition:
+    background-color var(--duration-fast) var(--ease-standard),
+    box-shadow var(--duration-fast) var(--ease-standard);
+}
+.stack:focus-visible {
+  outline: var(--stroke-focus) solid var(--border-focus);
+  box-shadow: var(--shadow-focus);
+}
+.stack--row {
+  /* layout only */
+}
+.stack--column {
+  /* layout only */
+}
+.stack--1 {
+  /* layout only */
+}
+.stack--2 {
+  /* layout only */
+}
+.stack--3 {
+  /* layout only */
+}
+.stack--4 {
+  /* layout only */
+}
+.stack--6 {
+  /* layout only */
+}
+.stack--8 {
+  /* layout only */
+}
+.stack[aria-disabled='true'],
+.stack:disabled {
+  color: var(--text-disabled);
+  cursor: not-allowed;
+}

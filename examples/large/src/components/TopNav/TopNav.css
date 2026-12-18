@@ -1,0 +1,20 @@
+/* TopNav: The bar at the top of every app page: logo, global search, notifications, the user menu. */
+.top-nav {
+  font-family: inherit;
+  font-size: var(--text-sm);
+  line-height: var(--leading-snug);
+  color: var(--text);
+  border-radius: var(--radius-sm);
+  transition:
+    background-color var(--duration-fast) var(--ease-standard),
+    box-shadow var(--duration-fast) var(--ease-standard);
+}
+.top-nav:focus-visible {
+  outline: var(--stroke-focus) solid var(--border-focus);
+  box-shadow: var(--shadow-focus);
+}
+.top-nav[aria-disabled='true'],
+.top-nav:disabled {
+  color: var(--text-disabled);
+  cursor: not-allowed;
+}

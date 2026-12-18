@@ -1,0 +1,32 @@
+/* Card: A group of related content on a page: summaries, settings sections, grid items. */
+.card {
+  font-family: inherit;
+  font-size: var(--text-sm);
+  line-height: var(--leading-snug);
+  color: var(--text);
+  border-radius: var(--radius-sm);
+  transition:
+    background-color var(--duration-fast) var(--ease-standard),
+    box-shadow var(--duration-fast) var(--ease-standard);
+}
+.card:focus-visible {
+  outline: var(--stroke-focus) solid var(--border-focus);
+  box-shadow: var(--shadow-focus);
+}
+.card--default {
+  background: var(--surface);
+}
+.card--interactive {
+  background: var(--surface);
+}
+.card--interactive:hover {
+  box-shadow: var(--shadow-md);
+}
+.card--selected {
+  background: var(--accent-subtle);
+}
+.card[aria-disabled='true'],
+.card:disabled {
+  color: var(--text-disabled);
+  cursor: not-allowed;
+}

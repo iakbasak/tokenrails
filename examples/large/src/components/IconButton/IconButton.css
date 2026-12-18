@@ -1,0 +1,36 @@
+/* IconButton: An action shown as an icon only, with an aria-label: close, more, edit in table rows. */
+.icon-button {
+  font-family: inherit;
+  font-size: var(--text-sm);
+  line-height: var(--leading-snug);
+  color: var(--text);
+  border-radius: var(--radius-sm);
+  transition:
+    background-color var(--duration-fast) var(--ease-standard),
+    box-shadow var(--duration-fast) var(--ease-standard);
+}
+.icon-button:focus-visible {
+  outline: var(--stroke-focus) solid var(--border-focus);
+  box-shadow: var(--shadow-focus);
+}
+.icon-button--secondary {
+  background: var(--surface);
+  border: var(--stroke) solid var(--border-strong);
+  box-shadow: var(--shadow-xs);
+}
+.icon-button--tertiary {
+  background: transparent;
+}
+.icon-button--sm {
+  height: var(--control-sm);
+  padding: 0 var(--space-3);
+}
+.icon-button--md {
+  height: var(--control-md);
+  padding: 0 var(--space-4);
+}
+.icon-button[aria-disabled='true'],
+.icon-button:disabled {
+  color: var(--text-disabled);
+  cursor: not-allowed;
+}

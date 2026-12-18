@@ -1,0 +1,32 @@
+/* Modal: A focused task or detail on top of the page: forms, confirmations, a record's details. Has a title, body and footer actions. */
+.modal {
+  font-family: inherit;
+  font-size: var(--text-sm);
+  line-height: var(--leading-snug);
+  color: var(--text);
+  border-radius: var(--radius-sm);
+  transition:
+    background-color var(--duration-fast) var(--ease-standard),
+    box-shadow var(--duration-fast) var(--ease-standard);
+}
+.modal:focus-visible {
+  outline: var(--stroke-focus) solid var(--border-focus);
+  box-shadow: var(--shadow-focus);
+}
+.modal--sm {
+  height: var(--control-sm);
+  padding: 0 var(--space-3);
+}
+.modal--md {
+  height: var(--control-md);
+  padding: 0 var(--space-4);
+}
+.modal--lg {
+  height: var(--control-lg);
+  padding: 0 var(--space-6);
+}
+.modal[aria-disabled='true'],
+.modal:disabled {
+  color: var(--text-disabled);
+  cursor: not-allowed;
+}

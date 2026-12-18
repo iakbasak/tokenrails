@@ -1,0 +1,14 @@
+/* Page-level layout shared by every page. Components style themselves. */
+.page-title {
+  margin: 0;
+  font-size: var(--text-2xl);
+  font-weight: var(--weight-semibold);
+  line-height: var(--leading-tight);
+}
+.page-body {
+  max-width: var(--content-max);
+  padding: var(--space-6) var(--space-8) var(--space-16);
+}
+.muted {
+  color: var(--text-secondary);
+}

@@ -1,0 +1,20 @@
+/* AppShell: The layout of every app page: TopNav, SideMenu, the page and Footer. Every new page renders inside it. */
+.app-shell {
+  font-family: inherit;
+  font-size: var(--text-sm);
+  line-height: var(--leading-snug);
+  color: var(--text);
+  border-radius: var(--radius-sm);
+  transition:
+    background-color var(--duration-fast) var(--ease-standard),
+    box-shadow var(--duration-fast) var(--ease-standard);
+}
+.app-shell:focus-visible {
+  outline: var(--stroke-focus) solid var(--border-focus);
+  box-shadow: var(--shadow-focus);
+}
+.app-shell[aria-disabled='true'],
+.app-shell:disabled {
+  color: var(--text-disabled);
+  cursor: not-allowed;
+}
