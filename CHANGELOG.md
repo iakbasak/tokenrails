@@ -4,6 +4,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [0.8.0] - 2026-12-18
+
 ### Fixed
 
 - `component-reuse` leaves inputs nobody sees alone: `<input type="hidden">`, and a file picker hidden with `hidden`, `sr-only`, `visually-hidden` or `display: none`, which a drop area or upload button opens. Agents had wrapped it in `<Input type="file" hidden>` to pass the check.
