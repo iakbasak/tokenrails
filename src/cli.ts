@@ -48,10 +48,12 @@ async function check() {
     // Claude Code PostToolUse event: check only the file the agent just wrote, if a full check would read it too
     const event = JSON.parse((await stdin()) || '{}') as { tool_input?: { file_path?: string } }
     const path = event.tool_input?.file_path
-    // Compare real paths: on macOS the event can name /var/… while the working directory is /private/var/…
+    // Compare real paths: on macOS the event can name /var/… while the working directory is /private/var/…,
+    // and on Windows one can use a short 8.3 name (RUNNER~1) where the other has the long one. Only the native
+    // realpath expands those.
     const real = (p: string) => {
       try {
-        return realpathSync(p)
+        return realpathSync.native(p)
       } catch {
         return p
       }

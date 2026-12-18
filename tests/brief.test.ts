@@ -1,3 +1,4 @@
+import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { readTokens } from '../src/adapters/index.js'
 import { brief, declaredProps } from '../src/core/brief.js'
@@ -57,7 +58,7 @@ describe('brief', () => {
     ].join('\n')
     expect(declaredProps(source, ['size'])).toEqual(['open: boolean', 'onClose?: () => void'])
     const modal = readComponents(JSON.stringify({ Modal: { files: ['src/Modal.tsx'], props: { size: ['sm', 'md'] } } }), '/p')
-    expect(brief(set, modal, config, (f) => (f === '/p/src/Modal.tsx' ? source : undefined))).toContain(
+    expect(brief(set, modal, config, (f) => (f === resolve('/p/src/Modal.tsx') ? source : undefined))).toContain(
       '<Modal> size=sm|md. props open: boolean; onClose?: () => void.',
     )
   })

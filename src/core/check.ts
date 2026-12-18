@@ -66,7 +66,9 @@ export function checkFile(file: string, css: string, tokens: TokenSet, config: C
 }
 
 export function format(f: Finding, cwd: string): string {
-  const where = f.line ? `${relative(cwd, f.file)}:${f.line}` : relative(cwd, f.file)
+  // Forward slashes on every system, as the config and the agent write paths
+  const file = relative(cwd, f.file).replaceAll('\\', '/')
+  const where = f.line ? `${file}:${f.line}` : file
   const fix = f.suggestion ? `\n    use ${f.suggestion}` : ''
   return `${where}  ${f.rule}  ${f.message}${fix}`
 }
