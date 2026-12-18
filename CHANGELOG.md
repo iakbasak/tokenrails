@@ -4,6 +4,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-12-18
+
 ### Added
 
 - `tokenrails brief`: every token with its value and usage note and every component with its import, variants and owned properties, in one short read. The skill has the agent read it instead of the token file, the guidelines and each component's source.
