@@ -224,6 +224,19 @@ Without Tokenrails the agent hand-wrote durations, sizes and hover colours, once
 
 The screenshots are the agents' code as written, shown in the Yearly state. The demo's README has the steps to run it yourself.
 
+### On a full-size system, and what it costs
+
+[`examples/large`](examples/large) has 119 tokens and 36 components. The task is a new Media page: an image uploader with progress, a grid or list, search, an empty state and a dialog with a table. We ran it 8 times without Tokenrails and 8 times with it (autopilot, `tokenrails brief`), with Claude Opus 5.5 in Claude Code:
+
+|                                | Without Tokenrails | With Tokenrails |
+| ------------------------------ | ------------------ | --------------- |
+| Runs with off-system findings  | 6 of 8             | 0 of 8          |
+| Cost per page, mean (median)   | $0.88 ($0.83)      | $0.80 ($0.80)   |
+| Total tokens, mean (median)    | 749k (679k)        | 757k (680k)     |
+| Component sources opened, mean | 16                 | 6.5             |
+
+Without Tokenrails the agent hand-wrote an `<input>` where the system has `Input`, and used raw sizes such as 200px and 4ch. With Tokenrails every run was clean, and the agent added what was missing to the system (a Dropzone component and a progress token, with guidelines). Token use came out about even. The runs vary a lot, so we don't claim a saving: Tokenrails keeps agents on the system without raising what they spend.
+
 ## Architecture
 
 Three layers, each a set of small modules, so a new source, rule or agent never touches the core:
