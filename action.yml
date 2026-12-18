@@ -41,7 +41,7 @@ runs:
         if [ -z "$VERSION" ] && [ -x node_modules/.bin/tokenrails ]; then
           exec node_modules/.bin/tokenrails "${args[@]}"
         fi
-        exec npx --yes "tokenrails@${VERSION:-0.7.0}" "${args[@]}"
+        exec npx --yes "tokenrails@${VERSION:-0.8.0}" "${args[@]}"
 
     - name: Upload to code scanning
       if: ${{ always() && inputs.sarif == 'true' }}
