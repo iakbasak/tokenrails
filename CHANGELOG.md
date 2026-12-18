@@ -4,6 +4,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+### Added
+
+- `component-registry` rule: a new component in the system's component folder that the guidelines don't list is reported. When it looks like one the system has, by name (`CustomDialog`, `PrimaryButton`, common aliases such as dropdown or snackbar) or by the element it renders, the finding names that one to use instead.
+- Component findings carry the component's usage note, variants and the props its source declares, so the agent can use it without opening its source.
+
 ## [0.6.0] - 2026-12-18
 
 ### Added

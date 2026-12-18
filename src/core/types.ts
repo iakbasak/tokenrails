@@ -35,6 +35,8 @@ export interface Finding {
   found: string
   /** The token to use instead, when one matches. */
   suggestion?: string
+  /** What the agent needs to use the suggestion without opening more files: a component's usage note and props. */
+  detail?: string
 }
 
 /** Reads tokens from one kind of source: CSS variables, DTCG, a Claude Design System, Tailwind, Figma. */

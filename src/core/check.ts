@@ -59,5 +59,6 @@ export function checkFile(file: string, css: string, tokens: TokenSet, config: C
 export function format(f: Finding, cwd: string): string {
   const where = f.line ? `${relative(cwd, f.file)}:${f.line}` : relative(cwd, f.file)
   const fix = f.suggestion ? `\n    use ${f.suggestion}` : ''
-  return `${where}  ${f.rule}  ${f.message}${fix}`
+  const detail = f.detail ? `\n    ${f.detail}` : ''
+  return `${where}  ${f.rule}  ${f.message}${fix}${detail}`
 }
