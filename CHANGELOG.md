@@ -6,6 +6,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ### Added
 
+- `example` in a component's guideline: one line that uses it as intended, shown in `tokenrails brief` and in every finding about the component.
 - GitHub Action (`uses: iakbasak/tokenrails@main`): checks the stylesheets and components a pull request changes, shows each finding on its line of the diff and fails the check; `all-files`, `sarif` (GitHub code scanning), `working-directory` and `version` inputs.
 - `tokenrails check --changed <ref>`: only the files changed since a git ref. `--format github`: findings as GitHub Actions annotations. `--sarif <file>`: findings as SARIF 2.1.0.
 

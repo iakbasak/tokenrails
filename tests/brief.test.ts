@@ -25,6 +25,7 @@ describe('brief', () => {
     JSON.stringify({
       Button: { usage: 'Every action.', import: '@/components/Button', replaces: ['button'], props: { variant: ['primary', 'ghost'] }, locked: ['padding'] },
       Card: { class: 'card', modifiers: ['featured'], locked: ['background'] },
+      Badge: { usage: 'A status.', example: '<Badge tone="success">Paid</Badge>' },
     }),
     process.cwd(),
   )
@@ -39,6 +40,8 @@ describe('brief', () => {
   it('lists every component with its import, variants, what it replaces and what it owns', () => {
     expect(text).toContain('<Button> from @/components/Button. Every action. variant=primary|ghost. instead of <button>. owns padding.')
     expect(text).toContain('.card modifiers: card--featured. owns background.')
+    // An example the agent can copy, as the guideline gives it
+    expect(text).toMatch(/^<Badge> A status\. e\.g\. <Badge tone="success">Paid<\/Badge>$/m)
   })
 
   it('says what the agent must not edit and how autopilot decides', () => {

@@ -51,7 +51,8 @@ export function brief(set: TokenSet, components: Component[], config: Config, re
       if (c.modifiers?.length) parts.push(`modifiers: ${c.modifiers.map((m) => `${c.class}--${m}`).join(', ')}`)
       if (c.replaces.length) parts.push(`instead of <${c.replaces.join('>, <')}>`)
       if (c.locked.length) parts.push(`owns ${c.locked.join(', ')}`)
-      out.push(`${name} ${parts.filter(Boolean).join('. ')}.`)
+      if (c.example) parts.push(`e.g. ${c.example}`)
+      out.push(`${name} ${parts.filter(Boolean).join('. ')}${c.example ? '' : '.'}`)
     }
   }
   return out.join('\n')

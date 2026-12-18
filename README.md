@@ -171,7 +171,8 @@ Tokens keep values on the system; components keep whole controls on it. List you
     "files": ["src/components/Button.tsx"],
     "replaces": ["button"],
     "props": { "variant": ["primary", "secondary", "ghost"], "size": ["sm", "md"] },
-    "locked": ["background", "color", "padding", "border-radius"]
+    "locked": ["background", "color", "padding", "border-radius"],
+    "example": "<Button variant=\"primary\" onClick={save}>Save</Button>"
   },
   "Card": {
     "usage": "A group of related content on a page.",
@@ -188,6 +189,7 @@ Tokens keep values on the system; components keep whole controls on it. List you
 - `files`: the component's own files, where it is defined. Its rules don't apply there.
 - `replaces`: HTML elements the component stands for. A hand-written `<button>` is reported; for a CSS component, a `<button>` without its class.
 - `props` / `modifiers`: the variants it has. `variant="danger"` or `card--pro` is a new variant: add it to the guideline first.
+- `example`: one line that uses it as the system intends. The brief and every finding about the component show it, so the agent copies a correct use instead of guessing one.
 - `locked`: CSS properties the component owns. A page that sets them on the component (`<Card className="p-8">`, `style={{ padding: 32 }}`, `.pricing .card { padding: … }`) makes a one-off version of it. A look-alike class such as `.pricing-card` that sets them is a new card written next to the old one.
 
 `npx tokenrails components` lists them and any without a usage note. Every field is optional: start with `replaces` and `locked` for the two or three components agents rebuild most.
