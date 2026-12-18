@@ -5,7 +5,7 @@ Thanks for helping. Tokenrails is small on purpose: three layers, each a set of 
 - **A new token source** is one file in `src/adapters/` implementing `Adapter` (`accepts`, `read`), added to the list in `src/adapters/index.ts`, with a test in `tests/adapters.test.ts`.
 - **A new rule** is one file in `src/rules/` implementing `Rule` (`id`, `description`, `check`), added to `src/rules/index.ts`, with a fixture and a test in `tests/rules.test.ts`. A rule must say what to use instead whenever it can.
 - **A new agent** is a rule file or hook written by `tokenrails init`, and a section in `plugins/tokenrails/skills/tokenrails/SKILL.md` if the instructions differ.
-- **The Claude Code plugin** is `plugins/tokenrails`, listed in `.claude-plugin/marketplace.json`. Its hook, `hooks/check.sh`, pins the npm release it runs. On a release, set the same version in `package.json`, `plugins/tokenrails/.claude-plugin/plugin.json` and that pin; `tests/plugin.test.ts` fails until they match. `npx @anthropic-ai/claude-code plugin validate --strict .` checks the plugin and the marketplace.
+- **The Claude Code plugin** is `plugins/tokenrails`, listed in `.claude-plugin/marketplace.json`. Its hook, `hooks/check.mjs`, pins the npm release it runs. On a release, set the same version in `package.json`, `plugins/tokenrails/.claude-plugin/plugin.json` and that pin; `tests/plugin.test.ts` fails until they match. `npx @anthropic-ai/claude-code plugin validate --strict .` checks the plugin and the marketplace.
 
 Before a pull request:
 

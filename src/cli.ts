@@ -231,7 +231,9 @@ function init() {
   // Let the agent run the check without a permission prompt: a denied call costs it a turn and leaves the work unchecked
   settings.permissions ??= {}
   settings.permissions.allow ??= []
-  for (const rule of ['Bash(npx tokenrails:*)', 'Bash(tokenrails:*)']) if (!settings.permissions.allow.includes(rule)) settings.permissions.allow.push(rule)
+  // Claude Code runs commands through PowerShell on Windows, so allow them there too
+  for (const rule of ['Bash(npx tokenrails:*)', 'Bash(tokenrails:*)', 'PowerShell(npx tokenrails:*)', 'PowerShell(tokenrails:*)'])
+    if (!settings.permissions.allow.includes(rule)) settings.permissions.allow.push(rule)
   writeFileSync(settingsPath, JSON.stringify(settings, null, 2) + '\n')
   console.log(`Added a Claude Code hook (${command}): every stylesheet and component edit is checked, and the agent fixes what it finds.`)
 }

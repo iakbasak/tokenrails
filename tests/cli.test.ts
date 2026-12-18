@@ -150,7 +150,7 @@ describe('cli', () => {
     run(dir, ['init'])
     run(dir, ['init'])
     const settings = JSON.parse(readFileSync(join(dir, '.claude/settings.json'), 'utf8'))
-    expect(settings.permissions.allow).toEqual(['Bash(npx tokenrails:*)', 'Bash(tokenrails:*)'])
+    expect(settings.permissions.allow).toEqual(['Bash(npx tokenrails:*)', 'Bash(tokenrails:*)', 'PowerShell(npx tokenrails:*)', 'PowerShell(tokenrails:*)'])
   })
 
   it('build compiles the token file to the css file, and the hook rebuilds it when the token file changes', () => {
