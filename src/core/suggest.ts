@@ -18,17 +18,155 @@ const families: [RegExp, string[]][] = [
   [/(color|background|border|fill|stroke|outline)/, ['color-', '']],
 ]
 
+const NAMED: Record<string, string> = {
+  white: '#ffffff',
+  black: '#000000',
+  red: '#ff0000',
+  green: '#008000',
+  blue: '#0000ff',
+  gray: '#808080',
+  grey: '#808080',
+}
+const WEIGHTS: Record<string, string> = { normal: '400', bold: '700' }
+
+/** The RGB of a hex colour, when it is one: `#fff` and `#FFFFFF` are both [255, 255, 255]. Alpha below 1 is not a plain colour. */
+function rgbOf(value: string): [number, number, number] | undefined {
+  let v = value.trim().toLowerCase()
+  v = NAMED[v] ?? v
+  const fn = v.match(/^rgba?\(\s*(\d+)[\s,]+(\d+)[\s,]+(\d+)\s*(?:[,/]\s*([\d.]+%?)\s*)?\)$/)
+  if (fn) {
+    if (fn[4] !== undefined && parseFloat(fn[4]) !== (fn[4].endsWith('%') ? 100 : 1)) return undefined
+    return [+fn[1], +fn[2], +fn[3]]
+  }
+  const hex = v.match(/^#([0-9a-f]{3,8})$/)?.[1]
+  if (!hex || hex.length === 5 || hex.length === 7) return undefined
+  const full = hex.length <= 4 ? [...hex].map((c) => c + c).join('') : hex
+  if (full.length === 8 && !full.endsWith('ff')) return undefined
+  return [0, 2, 4].map((i) => parseInt(full.slice(i, i + 2), 16)) as [number, number, number]
+}
+
+/** A number in a unit that compares: 1rem is 16px, 0.15s is 150ms. */
+function amountOf(value: string): { n: number; unit: string } | undefined {
+  const m = value
+    .trim()
+    .toLowerCase()
+    .match(/^(-?\d*\.?\d+)(px|rem|ms|s|deg)?$/)
+  if (!m) return undefined
+  const n = parseFloat(m[1])
+  if (m[2] === 'rem') return { n: n * 16, unit: 'px' }
+  if (m[2] === 's') return { n: n * 1000, unit: 'ms' }
+  return { n, unit: m[2] ?? '' }
+}
+
+/** One spelling for values that mean the same: `#FFF`, `white` and `rgb(255 255 255)` are `#ffffff`; `1rem` is `16px`. */
+export function normalize(value: string): string {
+  const v = value.trim().toLowerCase().replace(/\s+/g, ' ')
+  const rgb = rgbOf(v)
+  if (rgb) return '#' + rgb.map((c) => c.toString(16).padStart(2, '0')).join('')
+  const amount = amountOf(v)
+  if (amount) return `${+amount.n.toFixed(3)}${amount.unit}`
+  return WEIGHTS[v] ?? v
+}
+
+const valuesOf = (t: Token) => [t.value, ...(t.values ?? [])]
+
+/** The tokens of the family a property takes, or every token when the property has no family. */
+function familyOf(property: string, tokens: TokenSet): Token[] | undefined {
+  const prefixes = families.find(([re]) => re.test(property))?.[1]
+  if (!prefixes) return undefined
+  // Most specific prefix first, as in the table; '' (colours) matches every token, so it only counts for colour values
+  for (const p of prefixes) {
+    const hits = tokens.tokens.filter((t) => (p ? t.name.startsWith(p) : true))
+    if (p && hits.length) return hits
+    if (!p) return hits.filter((t) => valuesOf(t).some((v) => rgbOf(v)))
+  }
+  return []
+}
+
 /**
- * A token whose value is exactly what was written, so the fix is a rename, not a decision.
+ * A token whose value is what was written, so the fix is a rename, not a decision. Spellings that mean the same match:
+ * `#fff` is `#ffffff`, `1rem` is `16px`, `0.15s` is `150ms`, and a token matches in any of its themes.
  * The property decides which family to look in: 16px in `padding` is a space token, in `font-size` a text token.
  * Unitless numbers (weights, z-indexes) are only suggested from their own family, never across families.
  */
 export function suggestToken(found: string, property: string, tokens: TokenSet): Token | undefined {
-  const norm = (v: string) => v.trim().toLowerCase()
-  const same = tokens.tokens.filter((t) => norm(t.value) === norm(found))
+  const want = normalize(found)
+  const same = tokens.tokens.filter((t) => valuesOf(t).some((v) => normalize(v) === want))
   if (!same.length) return undefined
   const prefixes = families.find(([re]) => re.test(property))?.[1]
   // A known property only takes a token from its own family: 16px in font-size is never a space token
   if (prefixes) return prefixes.map((p) => same.find((t) => t.name.startsWith(p))).find(Boolean)
   return /^-?[\d.]+$/.test(found) ? undefined : same[0]
+}
+
+/** How far apart two colours look, roughly: 0 is the same colour, 441 black against white. */
+const distance = (a: number[], b: number[]) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2])
+
+/**
+ * When no token has the value: the token a value was almost certainly meant to be, or the two it falls between.
+ * A colour a shade off a token (#7a3e1e for #7a3e1d) is that token. A length or time within 1px or 1ms of a token is that
+ * token; one between two tokens of its family is either, and the agent chooses by their usage notes. Outside the scale,
+ * or for a colour that is simply different, nothing: guessing there would be inventing.
+ */
+export function nearestTokens(found: string, property: string, tokens: TokenSet): Token[] {
+  const family = familyOf(property, tokens)
+  if (!family?.length) return []
+  const rgb = rgbOf(found)
+  if (rgb) {
+    const close = family
+      .map((t) => ({
+        t,
+        d: Math.min(
+          ...valuesOf(t)
+            .map((v) => rgbOf(v))
+            .filter(Boolean)
+            .map((c) => distance(rgb, c!)),
+        ),
+      }))
+      .filter((x) => x.d <= 6)
+      .sort((a, b) => a.d - b.d)
+    return close.length ? [close[0].t] : []
+  }
+  const amount = amountOf(found)
+  if (!amount || !amount.unit) return []
+  const scale = family
+    .map((t) => ({ t, a: amountOf(t.value) }))
+    .filter((x) => x.a && x.a.unit === amount.unit)
+    .sort((x, y) => x.a!.n - y.a!.n)
+  const below = scale.filter((x) => x.a!.n <= amount.n).pop()
+  const above = scale.find((x) => x.a!.n >= amount.n)
+  if (!below || !above) return []
+  const tolerance = amount.unit === 'px' ? 1 : amount.unit === 'ms' ? 1 : 0
+  const near = [below, above].filter((x) => Math.abs(x.a!.n - amount.n) <= tolerance)
+  if (near.length) return [near.sort((x, y) => Math.abs(x.a!.n - amount.n) - Math.abs(y.a!.n - amount.n))[0].t]
+  return [below.t, above.t]
+}
+
+/**
+ * The fix to show for a raw value: the token with that value, else the nearest one or two, named as such so the agent
+ * knows to check their usage notes. `name` turns a token into what to write: `var(--space-4)`, `p-4`.
+ */
+export function suggestion(found: string, property: string, tokens: TokenSet, name: (t: Token) => string): string | undefined {
+  const exact = suggestToken(found, property, tokens)
+  if (exact) return name(exact)
+  const near = nearestTokens(found, property, tokens)
+  if (near.length === 1) return `${name(near[0])} (the nearest token; check its usage note)`
+  if (near.length === 2) return `${name(near[0])} or ${name(near[1])} (it falls between them; choose by their usage notes)`
+  return undefined
+}
+
+/**
+ * Colour tokens that look the same: an agent can't choose between them by eye, and the system probably meant one.
+ * Exact repeats in different roles (`surface` and `on-brand` both white) are by design, so only near misses count.
+ */
+export function lookAlikes(tokens: TokenSet): [Token, Token][] {
+  const colours = tokens.tokens.map((t) => ({ t, rgb: rgbOf(t.value) })).filter((x) => x.rgb)
+  const out: [Token, Token][] = []
+  colours.forEach((a, i) =>
+    colours.slice(i + 1).forEach((b) => {
+      const d = distance(a.rgb!, b.rgb!)
+      if (d > 0 && d <= 6) out.push([a.t, b.t])
+    }),
+  )
+  return out
 }

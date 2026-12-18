@@ -11,6 +11,7 @@ import type { Finding } from '../src/core/types.js'
  * A marker says what a good check does with that line:
  *   expect: ok                  nothing reported
  *   expect: flag                reported
+ *   expect: flag, no fix        reported, with no token offered (none fits, and guessing would be inventing)
  *   expect: var(--a) | var(--b) reported, and the fix names one of these
  * Lines without a marker must not be reported. The score of every scenario is written to tests/scenarios/RESULTS.md,
  * and the test fails when it changes, so a pull request shows what it made better or worse. `UPDATE=1 npm test` rewrites it.
@@ -50,6 +51,7 @@ function score(name: string): Line[] {
       if (expect === 'ok') outcome = here.length ? 'false alarm' : 'ok'
       else if (!here.length) outcome = 'missed'
       else if (expect === 'flag') outcome = 'right'
+      else if (expect === 'flag, no fix') outcome = here.some((f) => f.suggestion) ? 'caught, wrong fix' : 'right'
       else {
         const wanted = expect.split('|').map((s) => s.trim())
         const fixes = here.map((f) => f.suggestion ?? '').join(' ')

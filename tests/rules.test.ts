@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { readTokens } from '../src/adapters/index.js'
 import { checkFile } from '../src/core/check.js'
+import { lookAlikes, normalize } from '../src/core/suggest.js'
 import { missingUsage } from '../src/rules/index.js'
 
 const dir = 'tests/fixtures/project'
@@ -106,5 +107,67 @@ describe('rules', () => {
 
   it('lists tokens without a usage note', () => {
     expect(missingUsage(tokens).map((f) => f.found)).toEqual(['space-6'])
+  })
+})
+
+describe('values that mean the same, and the nearest token', () => {
+  const t = readTokens(
+    't.css',
+    ':root {\n  --surface: #ffffff;\n  --brand: #7a3e1d;\n  --space-2: 8px;\n  --space-3: 12px;\n  --space-4: 16px;\n  --duration-fast: 150ms;\n}',
+  )
+  const fix = (css: string) => checkFile('a.css', `.a { ${css} }`, t, config).map((x) => x.suggestion)
+
+  it('reads #fff, #FFFFFF, white and rgb(255 255 255) as one colour', () => {
+    expect(normalize('#FFF')).toBe('#ffffff')
+    expect(normalize('white')).toBe('#ffffff')
+    expect(normalize('rgb(255 255 255)')).toBe('#ffffff')
+    expect(normalize('rgba(255, 255, 255, 0.5)')).toBe('rgba(255, 255, 255, 0.5)')
+    expect(fix('background: #fff;')).toEqual(['var(--surface)'])
+  })
+
+  it('reads 1rem as 16px and 0.15s as 150ms', () => {
+    expect(fix('padding: 1rem;')).toEqual(['var(--space-4)'])
+    expect(fix('transition: color 0.15s;')).toEqual(['var(--duration-fast)'])
+  })
+
+  it('names the token a value is a hair off, and the two a value falls between', () => {
+    expect(fix('color: #7a3e1e;')[0]).toMatch(/^var\(--brand\) \(the nearest token/)
+    expect(fix('padding: 15px;')[0]).toMatch(/^var\(--space-4\) \(the nearest token/)
+    expect(fix('padding: 10px;')[0]).toMatch(/^var\(--space-2\) or var\(--space-3\)/)
+  })
+
+  it('offers nothing for a different colour or a value outside the scale', () => {
+    expect(fix('color: #123456;')).toEqual([undefined])
+    expect(fix('padding: 200px;')).toEqual([undefined])
+    expect(fix('padding: 2px;')).toEqual([undefined])
+  })
+})
+
+describe('css-in-js', () => {
+  it('checks the CSS inside styled-components and css templates, at their lines', () => {
+    const t = readTokens('t.css', ':root {\n  --space-4: 16px;\n  --radius-pill: 999px;\n}')
+    const source = [
+      "import styled from 'styled-components'",
+      'const B = styled.button`',
+      '  padding: 16px;',
+      "  border-radius: ${(p) => (p.round ? '999px' : 'var(--radius-pill)')};",
+      '  color: var(--nope);',
+      '`',
+      'const label = `padding: 16px`',
+    ].join('\n')
+    const f = checkFile('B.tsx', source, t, config)
+    expect(f.map((x) => [x.rule, x.line, x.suggestion])).toEqual([
+      ['raw-values', 3, 'var(--space-4)'],
+      ['raw-values', 4, 'var(--radius-pill)'],
+      ['undefined-variable', 5, undefined],
+    ])
+    expect(checkFile('B.tsx', source, t, { ...config, off: ['raw-values'] }).map((x) => x.rule)).toEqual(['undefined-variable'])
+  })
+})
+
+describe('look-alike colours', () => {
+  it('lists colour tokens a shade apart, but not the same colour in two roles', () => {
+    const t = readTokens('t.css', ':root {\n  --surface: #ffffff;\n  --on-brand: #ffffff;\n  --brand: #7a3e1d;\n  --brand-alt: #7b3f1d;\n}')
+    expect(lookAlikes(t).map(([a, b]) => [a.name, b.name])).toEqual([['brand', 'brand-alt']])
   })
 })

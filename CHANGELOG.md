@@ -8,6 +8,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 - Claude Code plugin in `plugins/tokenrails`, with a marketplace in `.claude-plugin/marketplace.json`: `/plugin install tokenrails --marketplace iakbasak/tokenrails`. It brings the skill and a `PostToolUse` hook that checks each edited stylesheet and component, does nothing in projects without `.tokenrails.json`, and steps aside when the project already has the hook from `init`.
 - `tokenrails init --plugin`: adds `.tokenrails.json` only, for projects that use the plugin.
+- `css-in-js` rule: the stylesheet rules run inside styled-components, Emotion and Linaria templates, in `.tsx`, `.jsx`, `.ts` and `.js` files.
+- Suggestions for values no token has exactly: the token a colour is a shade off, a size within 1px of a token, or the two tokens a size falls between, marked as nearest so the agent checks their usage notes. Nothing for a different colour or a size outside the scale.
+- Inline styles with bare numbers (`style={{ padding: 16 }}`, which React reads as 16px) and Tailwind's default palette (`bg-red-500`) when the system doesn't name that colour are reported.
+- `tokenrails tokens` lists colour tokens a shade apart.
+- Scenario tests in `tests/scenarios`: six stacks with planted values, scored in `RESULTS.md` on every run.
 
 ### Changed
 
@@ -15,6 +20,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ### Fixed
 
+- Values that mean the same match their token: `#fff`, `white` and `rgb(255 255 255)` are `#ffffff`, `1rem` is `16px`, `0.15s` is `150ms`, `bold` is `700`, and a token matches in any of its themes (dark mode).
+- A whole value that is a token, such as a box shadow, is one finding with that token, not one per number in it.
+- `z-index` values from 10 to 19 and 100 to 199 were not reported, and `font-weight: bold` was not either.
 - A custom property made up outside the token file is only offered a token from its own family: `--text-lead: 16px` gets `text-md`, never `space-4`, and `--on-brand: #fff` gets `on-brand`, not `surface`. With no clear match, no suggestion.
 - The 1px and -1px of a visually-hidden (`.sr-only`) class are no longer reported, so an agent doesn't delete the screen-reader text to pass the check.
 - The hook now skips the files a full `tokenrails check` skips: files in `exclude` (such as a generated `tokens.css`), files outside `include`, and the token file. Before, an agent that edited an excluded file got dozens of false findings.

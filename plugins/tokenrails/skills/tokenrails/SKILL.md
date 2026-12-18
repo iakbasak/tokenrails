@@ -16,7 +16,7 @@ This project has a design system, and it is the contract for every screen. Your 
 ## While you write
 
 - Use tokens only: `var(--name)` in CSS, the matching utility in Tailwind. If `tokens` is a Tailwind v3 config (`tailwind.config.js`), tokens are not CSS variables: use the theme class (`bg-primary`, `p-4`) in components and `theme('colors.primary.DEFAULT')` in stylesheets, never `var(--...)`. No hex, rgb, named colours, px, rem, ms, deg, raw font weights, opacities or z-indexes.
-- In components, no hand-written values either: not in Tailwind arbitrary classes (`bg-[#3b3fd8]`, `p-[16px]`, `text-[13px]`) and not in inline styles (`style={{ color: '#fff' }}`). Use the theme utility (`bg-system`) or `bg-[var(--system)]`.
+- In components, no hand-written values either: not in Tailwind arbitrary classes (`bg-[#3b3fd8]`, `p-[16px]`, `text-[13px]`), not in inline styles (`style={{ color: '#fff' }}`, `style={{ padding: 16 }}`), not in styled-components or `css` templates, and not Tailwind's default palette (`bg-red-500`) unless the system names that colour. Use the theme utility (`bg-system`) or `bg-[var(--system)]`.
 - Don't hide a value in a custom property of your own (`:root { --motion-fast: 120ms }` in a component stylesheet) and don't mix colours with `color-mix()`. Both are new tokens: add them to the token file.
 - Allowed literals: `0`, percentages, `fr`, viewport units, unitless multipliers inside `calc()`, breakpoints in `@media`/`@container`, anything inside `url()`.
 - Use components as their guideline says: `<Button>` rather than a hand-written `<button>`, only the variants listed (`variant="ghost"`, `card--featured`), and no classes, inline styles or stylesheet rules that set what the component owns (`<Card className="p-8">`, `.pricing .card { padding: … }`). Don't write a look-alike either (`.pricing-card` with its own padding and background).
@@ -37,8 +37,11 @@ Never invent a one-off value to get a screen done.
 A hook runs `tokenrails check` after every stylesheet or component you edit. When it reports findings:
 
 - Where it suggests a token (`use var(--...)`, `use theme(...)` or a utility such as `use bg-system`), use it.
+- Where it says "the nearest token" or "falls between them", no token has that exact value: read the usage notes of the tokens it names and use the one that fits. Don't keep the raw value.
 - Where it suggests none, find the token whose usage note fits; if none fits, add one as above.
 - Component findings (`component-reuse`, `component-variants`, `component-overrides`): use the component, variant or modifier it names. If the design really needs something the component doesn't have, add the variant to the component and its guideline, not a one-off on the page.
+- Never delete working code to make a finding go away, above all accessibility code (focus styles, visually-hidden text, contrast). Fix the value, or add a token.
+- Never edit generated token output (a compiled `tokens.css`) by hand: change the token file it is built from.
 - Fix every finding before you move on, and re-run `npx tokenrails check` to confirm.
 
 ## Before you finish

@@ -6,6 +6,7 @@ import { fileURLToPath } from 'node:url'
 import { checkFile, format, isSourceFile, loadTokens, sourceFiles } from './core/check.js'
 import { COMPONENTS_FILE, loadComponents } from './core/components.js'
 import { CONFIG_FILE, defaults, loadConfig } from './core/config.js'
+import { lookAlikes } from './core/suggest.js'
 import { missingUsage } from './rules/index.js'
 
 const TAILWIND_CONFIGS = ['tailwind.config.js', 'tailwind.config.cjs', 'tailwind.config.mjs', 'tailwind.config.ts']
@@ -74,6 +75,12 @@ function tokensCmd() {
   const missing = missingUsage(set)
   if (missing.length)
     console.log(`${missing.length} without a usage note:\n` + missing.map((m) => `  ${m.message.replace(/ has no usage note$/, '')}`).join('\n'))
+  const alike = lookAlikes(set)
+  if (alike.length)
+    console.log(
+      `${alike.length} pair(s) of colours that look the same; keep one, or say in the usage notes when to use which:\n` +
+        alike.map(([a, b]) => `  ${a.name} ${a.value}  ~  ${b.name} ${b.value}`).join('\n'),
+    )
 }
 
 function componentsCmd() {

@@ -7,7 +7,7 @@ import type { Config } from './config.js'
 import type { Finding, TokenSet } from './types.js'
 
 /** Every file a rule can read: stylesheets, components and markup. */
-export const CHECKED = /\.(css|scss|tsx|jsx|html|vue|svelte|astro)$/
+export const CHECKED = /\.(css|scss|tsx|jsx|ts|js|mjs|cjs|html|vue|svelte|astro)$/
 
 export function loadTokens(cwd: string, config: Config): TokenSet {
   const path = join(cwd, config.tokens)
@@ -42,10 +42,14 @@ export function sourceFiles(cwd: string, config: Config): string[] {
 
 export function checkFile(file: string, css: string, tokens: TokenSet, config: Config, components: Component[] = []): Finding[] {
   const options = { runtime: config.runtime, components }
-  return rules
-    .filter((r) => !config.off.includes(r.id) && r.files.test(file))
-    .flatMap((r) => r.check(file, css, tokens, options))
-    .sort((a, b) => a.line - b.line)
+  return (
+    rules
+      .filter((r) => !config.off.includes(r.id) && r.files.test(file))
+      .flatMap((r) => r.check(file, css, tokens, options))
+      // css-in-js reports under the stylesheet rules it runs, so switching one off holds there too
+      .filter((f) => !config.off.includes(f.rule))
+      .sort((a, b) => a.line - b.line)
+  )
 }
 
 export function format(f: Finding, cwd: string): string {

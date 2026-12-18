@@ -14,7 +14,8 @@ export const claudeDesignSystem: Adapter = {
       const theme = family.themes?.[0]?.id
       for (const t of family.tokens) {
         const value = typeof t.value === 'string' ? t.value : ((theme && t.value[theme]) ?? Object.values(t.value)[0])
-        tokens.push({ name: t.name, value, usage: t.usage })
+        const others = typeof t.value === 'string' ? [] : Object.values(t.value).filter((v) => v !== value)
+        tokens.push({ name: t.name, value, usage: t.usage, ...(others.length ? { values: others } : {}) })
       }
     }
     // Font stacks live under type.families and compile to --font-<key>

@@ -6,7 +6,7 @@ export function Card() {
       <div className="p-[16px]" /> {/* expect: p-4 */}
       <div className="p-[1rem]" /> {/* expect: p-4 */}
       <div className="text-[#FFFFFF]" /> {/* expect: text-surface */}
-      <div className="bg-[var(--color-brand)]" /> {/* expect: bg-brand */}
+      <div className="bg-[var(--color-brand)]" /> {/* expect: ok */}
       <div className="border-[#7a3e1e]" /> {/* expect: border-brand */}
       <div className="bg-blue-600" /> {/* expect: flag */}
     </div>

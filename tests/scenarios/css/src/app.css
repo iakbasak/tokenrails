@@ -34,3 +34,9 @@
 @media (min-width: 768px) { .wide { padding: var(--space-8); } } /* expect: ok */
 .sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); } /* expect: ok */
 .hairline { border-bottom: 1px solid var(--line); } /* expect: flag */
+.far-colour { color: #123456; } /* expect: flag, no fix */
+.off-scale { padding: 200px; } /* expect: flag, no fix */
+.near-danger { color: #b42319; } /* expect: var(--danger) */
+.z-low { z-index: 1; } /* expect: ok */
+.z-between { z-index: 10; } /* expect: flag, no fix */
+.weight-normal { font-weight: normal; } /* expect: var(--weight-regular) */
