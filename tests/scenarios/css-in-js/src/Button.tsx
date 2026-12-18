@@ -14,3 +14,11 @@ export const danger = css`
 export const Box = () => <div style={{ padding: '16px', color: '#2b1d14' }} /> // expect: var(--space-4)
 
 export const styles = { card: { padding: 24, background: '#ffffff' } } // expect: var(--space-6)
+
+export const cardStyle: React.CSSProperties = {
+  borderRadius: 12, // expect: var(--radius-md)
+  lineHeight: 1.4, // expect: ok
+  color: 'var(--ink)', // expect: ok
+}
+
+export const chart = { width: 400, height: 300, color: '#ff00aa' } // expect: ok

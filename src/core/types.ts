@@ -18,6 +18,11 @@ export interface TokenSet {
   /** Which adapter read the tokens, and from where. */
   source: string
   tokens: Token[]
+  /**
+   * The spacing keys a Tailwind v3 config allows, when `theme.spacing` replaces Tailwind's scale rather than extending it:
+   * then `p-5` is a class that doesn't exist in this system.
+   */
+  spacingScale?: string[]
 }
 
 /** Something in a stylesheet that is off the system. */

@@ -171,3 +171,26 @@ describe('look-alike colours', () => {
     expect(lookAlikes(t).map(([a, b]) => [a.name, b.name])).toEqual([['brand', 'brand-alt']])
   })
 })
+
+describe('object-styles', () => {
+  const t = readTokens('t.css', ':root {\n  --space-4: 16px;\n  --surface: #ffffff;\n}')
+  const check = (source: string) => checkFile('S.tsx', source, t, config).map((x) => [x.line, x.found, x.suggestion])
+
+  it('checks React Native StyleSheet.create, sx and styles objects, with bare numbers as pixels', () => {
+    const source = [
+      'const s = StyleSheet.create({',
+      "  card: { padding: 16, backgroundColor: '#fff', flex: 1, opacity: 0.5 },",
+      '})',
+      "const x = <Box sx={{ marginTop: '16px' }} />",
+    ].join('\n')
+    expect(check(source)).toEqual([
+      [2, 'padding: 16', 'var(--space-4)'],
+      [2, "backgroundColor: '#fff'", 'var(--surface)'],
+      [4, "marginTop: '16px'", 'var(--space-4)'],
+    ])
+  })
+
+  it('leaves objects that are not styles alone', () => {
+    expect(check("const chart = { width: 400, color: '#ff00aa' }\nconst user = { name: 'x', top: 3 }")).toEqual([])
+  })
+})

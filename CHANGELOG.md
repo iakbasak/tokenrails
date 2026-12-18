@@ -8,6 +8,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ### Added
 
+- `object-styles` rule: style objects in JavaScript (React Native `StyleSheet.create`, MUI `sx` and `makeStyles`, Emotion and styled-components object syntax, a `styles` or `CSSProperties` object), with bare numbers in sizing properties read as pixels. Other objects are left alone.
+- With a Tailwind v3 config whose `theme.spacing` replaces Tailwind's scale, spacing classes outside it (`p-5`) are reported, with the tokens around them as the fix.
 - Claude Code plugin in `plugins/tokenrails`, with a marketplace in `.claude-plugin/marketplace.json`: `/plugin install tokenrails --marketplace iakbasak/tokenrails`. It brings the skill and a `PostToolUse` hook that checks each edited stylesheet and component, does nothing in projects without `.tokenrails.json`, and steps aside when the project already has the hook from `init`.
 - `tokenrails init --plugin`: adds `.tokenrails.json` only, for projects that use the plugin.
 - `css-in-js` rule: the stylesheet rules run inside styled-components, Emotion and Linaria templates, in `.tsx`, `.jsx`, `.ts` and `.js` files.
