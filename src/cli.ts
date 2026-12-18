@@ -7,6 +7,7 @@ import { fileURLToPath } from 'node:url'
 import { checkFile, format, isSourceFile, loadTokens, sourceFiles } from './core/check.js'
 import { brief } from './core/brief.js'
 import { writeCss } from './core/build.js'
+import { draft } from './core/draft.js'
 import { COMPONENTS_FILE, loadComponents, type Component } from './core/components.js'
 import { CONFIG_FILE, defaults, loadConfig, type Config } from './core/config.js'
 import { githubAnnotations, sarif } from './core/report.js'
@@ -22,6 +23,7 @@ const HELP = `tokenrails: keep AI agents on your design system
   tokenrails init --autopilot  Also let the agent settle values the system lacks without asking ("decisions": "auto")
   tokenrails check [files]  Check stylesheets and components against your tokens (all of them by default)
   tokenrails brief          The whole design system in one short read, for the agent: tokens, components, usage notes
+  tokenrails draft          No token file yet? Draft one from the values your stylesheets already use
   tokenrails build          Compile the token file to the CSS file "css" names in .tokenrails.json
   tokenrails tokens         List your tokens and any without a usage note
   tokenrails components     List your component guidelines and any without a usage note
@@ -197,7 +199,9 @@ function init() {
     // A Tailwind v3 project already has its tokens in tailwind.config.js
     const tailwind = existsSync(join(cwd, defaults.tokens)) ? undefined : TAILWIND_CONFIGS.find((f) => existsSync(join(cwd, f)))
     writeFileSync(join(cwd, CONFIG_FILE), JSON.stringify({ ...defaults, tokens: tailwind ?? defaults.tokens }, null, 2) + '\n')
-    console.log(`Created ${CONFIG_FILE}. ${tailwind ? `Tokens are read from ${tailwind}.` : 'Point "tokens" at your token file.'}`)
+    console.log(
+      `Created ${CONFIG_FILE}. ${tailwind ? `Tokens are read from ${tailwind}.` : 'Point "tokens" at your token file, or run npx tokenrails draft to draft one from your stylesheets.'}`,
+    )
   }
   // --autopilot: the agent settles values the system lacks on its own, and lists what it decided
   if (args.includes('--autopilot')) {
@@ -238,9 +242,39 @@ function init() {
   console.log(`Added a Claude Code hook (${command}): every stylesheet and component edit is checked, and the agent fixes what it finds.`)
 }
 
+function draftTokens() {
+  const config = loadConfig(cwd)
+  const files = sourceFiles(cwd, config)
+    .filter((f) => /\.s?css$/.test(f))
+    .map((f) => ({ path: relative(cwd, f).replaceAll('\\', '/'), css: readFileSync(f, 'utf8') }))
+  if (!files.length) return console.error(`tokenrails: no stylesheets in ${config.include.join(', ')} to draft tokens from.`)
+  const min = args.includes('--min') ? Number(args[args.indexOf('--min') + 1]) || 2 : 2
+  const result = draft(files, min)
+  // Never overwrite a token file: next to it, or at the configured path when there is none yet
+  const target = existsSync(join(cwd, config.tokens)) || !config.tokens.endsWith('.json') ? join(dirname(config.tokens), 'tokens.draft.json') : config.tokens
+  mkdirSync(dirname(join(cwd, target)), { recursive: true })
+  writeFileSync(join(cwd, target), JSON.stringify(result.tokens, null, 2) + '\n')
+  const families = Object.entries(result.counts).map(([group, n]) => `${n} ${group}`)
+  console.log(`Drafted ${target} from ${files.length} stylesheet(s): ${families.join(', ') || 'no repeated values'}.`)
+  if (result.kept.length)
+    console.log(
+      `Kept ${result.kept.length} custom propert${result.kept.length === 1 ? 'y' : 'ies'} your stylesheets define, by name (${result.kept.slice(0, 4).join(', ')}${result.kept.length > 4 ? ', …' : ''}).`,
+    )
+  if (result.oneOffs)
+    console.log(
+      `Left out ${result.oneOffs} value(s) used fewer than ${min} times: one-offs, which a check will ask to replace with a token (--min 1 keeps them).`,
+    )
+  console.log(`
+Next:
+  1. Rename each token for its role (color-3b3fd8 → accent) and rewrite its "Draft:" note as when to use it.
+     Agents choose tokens by these notes. Claude can do it: "Rewrite the Draft notes in ${target} from how the tokens are used."
+  2. ${target === config.tokens ? '' : `Point "tokens" in ${CONFIG_FILE} at it (or merge it into ${config.tokens}), then `}run npx tokenrails check to see what to replace.`)
+}
+
 const packageVersion = (): string => JSON.parse(readFileSync(join(dirname(fileURLToPath(import.meta.url)), '..', 'package.json'), 'utf8')).version
 const version = () => console.log(packageVersion())
 const commands: Record<string, () => unknown> = {
+  draft: draftTokens,
   check,
   build,
   brief: briefCmd,

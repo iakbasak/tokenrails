@@ -60,6 +60,19 @@ describe('cli', () => {
     expect(r.stdout).not.toContain('README')
   })
 
+  it('draft writes a first token file from the stylesheets, and never overwrites one', () => {
+    const dir = mkdtempSync(join(tmpdir(), 'tokenrails-draft-'))
+    mkdirSync(join(dir, 'src'))
+    writeFileSync(join(dir, 'src/a.css'), '.a { padding: 16px; color: #3b3fd8; }\n.b { margin: 16px; background: #3b3fd8; }\n')
+    let r = run(dir, ['draft'])
+    expect(r.stdout).toContain('Drafted design/tokens.json from 1 stylesheet(s): 1 color, 1 space.')
+    expect(JSON.parse(readFileSync(join(dir, 'design/tokens.json'), 'utf8'))['space-16'].$value).toBe('16px')
+    // check now names the drafted tokens
+    expect(run(dir, ['check']).stdout).toContain('use var(--space-16)')
+    r = run(dir, ['draft'])
+    expect(r.stdout).toContain('Drafted design/tokens.draft.json')
+  })
+
   it('check passes a clean file', () => {
     const r = run(fixture, ['check', 'src/good.css'])
     expect(r.status).toBe(0)

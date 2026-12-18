@@ -97,6 +97,7 @@ Tokenrails needs Node.js 20.19 or later. In your project:
 ```bash
 npm install --save-dev tokenrails
 npx tokenrails init     # adds .tokenrails.json, the Claude Code skill and the hook
+npx tokenrails draft    # no token file yet? drafts one from the values your stylesheets already use
 npx tokenrails tokens   # lists your tokens and any without a usage note
 npx tokenrails build    # compiles tokens.json to the CSS file "css" names
 npx tokenrails brief    # the whole design system in one short read (the skill has the agent read this)
@@ -105,6 +106,19 @@ npx tokenrails check    # checks every stylesheet and component; add it to CI
 ```
 
 pnpm, yarn and bun work the same way (`pnpm add -D tokenrails`, `pnpm exec tokenrails init`). To try it without installing, run `npx tokenrails check`.
+
+### No token file yet
+
+Most projects have their design values scattered through CSS rather than in a token file. `npx tokenrails draft` reads your stylesheets and drafts one, `design/tokens.json`:
+
+- every colour, space, radius, font size, weight, shadow, duration, z-index and opacity used at least twice becomes a token named by its family and value (`space-16`, `color-3b3fd8`);
+- `16px` and `1rem`, `#fff` and `#FFFFFF` count as one value;
+- custom properties your stylesheets already define keep their names, so `var(--brand)` goes on working;
+- each token gets a draft note that says where it is used today (`Draft: colour used 12 times (.btn background, .link color, …)`).
+
+Values used once are left out: they are the one-offs `check` then asks you to replace (`--min 1` keeps them). It never overwrites a token file; with one in place it writes `tokens.draft.json` next to it.
+
+The draft is a start, not a design system. Rename the tokens for their roles and rewrite each note as when to use it, since agents choose tokens by those notes. Claude can do the first pass: *"Rewrite the Draft notes in design/tokens.json from how the tokens are used."*
 
 ### As a Claude Code plugin
 
