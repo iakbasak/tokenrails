@@ -4,6 +4,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-18
+
 ### Added
 
 - Claude Code plugin in `plugins/tokenrails`, with a marketplace in `.claude-plugin/marketplace.json`: `/plugin install tokenrails --marketplace iakbasak/tokenrails`. It brings the skill and a `PostToolUse` hook that checks each edited stylesheet and component, does nothing in projects without `.tokenrails.json`, and steps aside when the project already has the hook from `init`.

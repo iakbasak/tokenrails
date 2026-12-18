@@ -35,7 +35,7 @@ Then point `"tokens"` in `.tokenrails.json` at your token file (DTCG `tokens.jso
 
 ## What it runs
 
-The hook runs `hooks/check.sh`, a short shell script in this plugin. It reads only the file Claude just edited and your project's token and component files, and sends nothing anywhere. It uses the Tokenrails CLI installed in your project (`node_modules/.bin/tokenrails`). If the project doesn't have it, it runs the pinned release `tokenrails@0.4.0` with `npx`, which downloads it from the npm registry once. If your project's `.claude/settings.json` already runs `tokenrails check --hook` (from a plain `tokenrails init`), the plugin's hook steps aside so files aren't checked twice.
+The hook runs `hooks/check.sh`, a short shell script in this plugin. It reads only the file Claude just edited and your project's token and component files, and sends nothing anywhere. It uses the Tokenrails CLI installed in your project (`node_modules/.bin/tokenrails`). If the project doesn't have it, it runs the pinned release `tokenrails@0.5.0` with `npx`, which downloads it from the npm registry once. If your project's `.claude/settings.json` already runs `tokenrails check --hook` (from a plain `tokenrails init`), the plugin's hook steps aside so files aren't checked twice.
 
 ## License
 
