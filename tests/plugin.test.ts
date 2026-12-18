@@ -1,7 +1,8 @@
 import { spawnSync } from 'node:child_process'
-import { chmodSync, cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
+import { pathToFileURL } from 'node:url'
 import { describe, expect, it } from 'vitest'
 
 const root = resolve('plugins/tokenrails')
@@ -9,12 +10,12 @@ const json = (path: string) => JSON.parse(readFileSync(path, 'utf8'))
 const pkg = json('package.json')
 const manifest = json(join(root, '.claude-plugin/plugin.json'))
 const marketplace = json('.claude-plugin/marketplace.json')
-const script = join(root, 'hooks/check.sh')
+const script = join(root, 'hooks/check.mjs')
 const fixture = resolve('tests/fixtures/project')
 
 // Runs the plugin's hook as Claude Code does: the event on stdin, the project in CLAUDE_PROJECT_DIR
 function hook(project: string, file: string) {
-  return spawnSync('sh', [script], {
+  return spawnSync(process.execPath, [script], {
     input: JSON.stringify({ tool_name: 'Edit', tool_input: { file_path: join(project, file) } }),
     env: { ...process.env, CLAUDE_PROJECT_DIR: project, CLAUDE_PLUGIN_ROOT: root },
     encoding: 'utf8',
@@ -26,17 +27,17 @@ function project(withConfig = true) {
   cpSync(fixture, dir, { recursive: true })
   if (!withConfig) rmSync(join(dir, '.tokenrails.json'), { force: true })
   // The project's own Tokenrails: this build
-  const bin = join(dir, 'node_modules', '.bin')
-  mkdirSync(bin, { recursive: true })
-  writeFileSync(join(bin, 'tokenrails'), `#!/bin/sh\nexec node "${resolve('dist/cli.js')}" "$@"\n`)
-  chmodSync(join(bin, 'tokenrails'), 0o755)
+  const pkg = join(dir, 'node_modules', 'tokenrails')
+  mkdirSync(join(pkg, 'dist'), { recursive: true })
+  writeFileSync(join(pkg, 'package.json'), '{ "type": "module" }\n')
+  writeFileSync(join(pkg, 'dist', 'cli.js'), `import ${JSON.stringify(pathToFileURL(resolve('dist/cli.js')).href)}\n`)
   return dir
 }
 
 describe('Claude Code plugin', () => {
   it('has one version everywhere: npm, the plugin and the release its hook pins', () => {
     expect(manifest.version).toBe(pkg.version)
-    expect(readFileSync(script, 'utf8')).toContain(`npx --yes tokenrails@${pkg.version} check --hook`)
+    expect(readFileSync(script, 'utf8')).toContain(`const PINNED = 'tokenrails@${pkg.version}'`)
     // The GitHub Action pins the same release
     expect(readFileSync('action.yml', 'utf8')).toContain(`tokenrails@\${VERSION:-${pkg.version}}`)
   })
@@ -54,7 +55,8 @@ describe('Claude Code plugin', () => {
   it('hooks every edit into the check script', () => {
     const hooks = json(join(root, 'hooks/hooks.json')).hooks.PostToolUse
     expect(hooks[0].matcher).toBe('Edit|MultiEdit|Write')
-    expect(hooks[0].hooks[0].command).toBe('"${CLAUDE_PLUGIN_ROOT}"/hooks/check.sh')
+    // Exec form: node runs the script directly, with no shell, so Windows without Git Bash runs it too
+    expect(hooks[0].hooks[0]).toMatchObject({ command: 'node', args: ['${CLAUDE_PLUGIN_ROOT}/hooks/check.mjs'] })
   })
 
   it('reports findings to Claude with exit code 2', () => {

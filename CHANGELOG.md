@@ -4,6 +4,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+### Fixed
+
+- Windows: `init` also allows `PowerShell(npx tokenrails:*)` and `PowerShell(tokenrails:*)`. Claude Code runs commands through PowerShell there, so the agent was refused `tokenrails brief` and `check` and started without reading the system.
+- Windows: the plugin's hook is a Node script that Claude Code starts with `node` directly (`hooks/check.mjs`, exec form). The shell script it replaces needed Git Bash.
+
 ### Added
 
 - `example` in a component's guideline: one line that uses it as intended, shown in `tokenrails brief` and in every finding about the component.
