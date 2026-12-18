@@ -1,0 +1,28 @@
+/* Drawer: Editing or inspecting one item next to a list, from the right edge. */
+.drawer {
+  font-family: inherit;
+  font-size: var(--text-sm);
+  line-height: var(--leading-snug);
+  color: var(--text);
+  border-radius: var(--radius-sm);
+  transition:
+    background-color var(--duration-fast) var(--ease-standard),
+    box-shadow var(--duration-fast) var(--ease-standard);
+}
+.drawer:focus-visible {
+  outline: var(--stroke-focus) solid var(--border-focus);
+  box-shadow: var(--shadow-focus);
+}
+.drawer--md {
+  height: var(--control-md);
+  padding: 0 var(--space-4);
+}
+.drawer--lg {
+  height: var(--control-lg);
+  padding: 0 var(--space-6);
+}
+.drawer[aria-disabled='true'],
+.drawer:disabled {
+  color: var(--text-disabled);
+  cursor: not-allowed;
+}

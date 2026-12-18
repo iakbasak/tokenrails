@@ -1,0 +1,32 @@
+/* Tooltip: A short label for an icon or truncated text, on hover and focus. */
+.tooltip {
+  font-family: inherit;
+  font-size: var(--text-sm);
+  line-height: var(--leading-snug);
+  color: var(--text);
+  border-radius: var(--radius-sm);
+  transition:
+    background-color var(--duration-fast) var(--ease-standard),
+    box-shadow var(--duration-fast) var(--ease-standard);
+}
+.tooltip:focus-visible {
+  outline: var(--stroke-focus) solid var(--border-focus);
+  box-shadow: var(--shadow-focus);
+}
+.tooltip--top {
+  /* layout only */
+}
+.tooltip--bottom {
+  /* layout only */
+}
+.tooltip--left {
+  /* layout only */
+}
+.tooltip--right {
+  /* layout only */
+}
+.tooltip[aria-disabled='true'],
+.tooltip:disabled {
+  color: var(--text-disabled);
+  cursor: not-allowed;
+}

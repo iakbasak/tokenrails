@@ -1,0 +1,28 @@
+/* EmptyState: A list or table with nothing in it yet: an icon, a headline, a sentence and one action. */
+.empty-state {
+  font-family: inherit;
+  font-size: var(--text-sm);
+  line-height: var(--leading-snug);
+  color: var(--text);
+  border-radius: var(--radius-sm);
+  transition:
+    background-color var(--duration-fast) var(--ease-standard),
+    box-shadow var(--duration-fast) var(--ease-standard);
+}
+.empty-state:focus-visible {
+  outline: var(--stroke-focus) solid var(--border-focus);
+  box-shadow: var(--shadow-focus);
+}
+.empty-state--sm {
+  height: var(--control-sm);
+  padding: 0 var(--space-3);
+}
+.empty-state--lg {
+  height: var(--control-lg);
+  padding: 0 var(--space-6);
+}
+.empty-state[aria-disabled='true'],
+.empty-state:disabled {
+  color: var(--text-disabled);
+  cursor: not-allowed;
+}

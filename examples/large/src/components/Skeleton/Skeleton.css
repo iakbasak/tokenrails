@@ -1,0 +1,29 @@
+/* Skeleton: A placeholder shaped like the content while it loads. */
+.skeleton {
+  font-family: inherit;
+  font-size: var(--text-sm);
+  line-height: var(--leading-snug);
+  color: var(--text);
+  border-radius: var(--radius-sm);
+  transition:
+    background-color var(--duration-fast) var(--ease-standard),
+    box-shadow var(--duration-fast) var(--ease-standard);
+}
+.skeleton:focus-visible {
+  outline: var(--stroke-focus) solid var(--border-focus);
+  box-shadow: var(--shadow-focus);
+}
+.skeleton--text {
+  /* layout only */
+}
+.skeleton--rect {
+  /* layout only */
+}
+.skeleton--circle {
+  /* layout only */
+}
+.skeleton[aria-disabled='true'],
+.skeleton:disabled {
+  color: var(--text-disabled);
+  cursor: not-allowed;
+}

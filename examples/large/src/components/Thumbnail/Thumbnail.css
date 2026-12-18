@@ -1,0 +1,34 @@
+/* Thumbnail: An image preview in grids and table rows, with a fixed aspect ratio and a placeholder while loading. */
+.thumbnail {
+  font-family: inherit;
+  font-size: var(--text-sm);
+  line-height: var(--leading-snug);
+  color: var(--text);
+  border-radius: var(--radius-sm);
+  transition:
+    background-color var(--duration-fast) var(--ease-standard),
+    box-shadow var(--duration-fast) var(--ease-standard);
+}
+.thumbnail:focus-visible {
+  outline: var(--stroke-focus) solid var(--border-focus);
+  box-shadow: var(--shadow-focus);
+}
+.thumbnail--sm {
+  height: var(--control-sm);
+  padding: 0 var(--space-3);
+}
+.thumbnail--md {
+  height: var(--control-md);
+  padding: 0 var(--space-4);
+}
+.thumbnail--square {
+  /* layout only */
+}
+.thumbnail--landscape {
+  /* layout only */
+}
+.thumbnail[aria-disabled='true'],
+.thumbnail:disabled {
+  color: var(--text-disabled);
+  cursor: not-allowed;
+}

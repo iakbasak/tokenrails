@@ -93,6 +93,7 @@ npm install --save-dev tokenrails
 npx tokenrails init     # adds .tokenrails.json, the Claude Code skill and the hook
 npx tokenrails tokens   # lists your tokens and any without a usage note
 npx tokenrails build    # compiles tokens.json to the CSS file "css" names
+npx tokenrails brief    # the whole design system in one short read (the skill has the agent read this)
 npx tokenrails components  # lists your component guidelines, if you have design/components.json
 npx tokenrails check    # checks every stylesheet and component; add it to CI
 ```

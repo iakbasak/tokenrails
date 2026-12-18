@@ -1,0 +1,26 @@
+/* Tag: A removable label: filters, keywords, categories. */
+.tag {
+  font-family: inherit;
+  font-size: var(--text-sm);
+  line-height: var(--leading-snug);
+  color: var(--text);
+  border-radius: var(--radius-sm);
+  transition:
+    background-color var(--duration-fast) var(--ease-standard),
+    box-shadow var(--duration-fast) var(--ease-standard);
+}
+.tag:focus-visible {
+  outline: var(--stroke-focus) solid var(--border-focus);
+  box-shadow: var(--shadow-focus);
+}
+.tag--true {
+  /* layout only */
+}
+.tag--false {
+  /* layout only */
+}
+.tag[aria-disabled='true'],
+.tag:disabled {
+  color: var(--text-disabled);
+  cursor: not-allowed;
+}

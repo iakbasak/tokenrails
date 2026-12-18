@@ -38,6 +38,20 @@ describe('component reuse', () => {
     expect(run('export const Button = (p) => <button {...p} />', 'src/components/Button.tsx')).toEqual([])
   })
 
+  it("leaves every component's own files alone: an IconButton is built on a <button>", () => {
+    const system = readComponents(
+      JSON.stringify({
+        Button: { files: ['src/components/Button.tsx'], replaces: ['button'], locked: ['border-radius'] },
+        IconButton: { files: ['src/components/IconButton.tsx', 'src/components/IconButton.css'], locked: ['border-radius'] },
+      }),
+      process.cwd(),
+    )
+    const reuse = (source: string, file: string) => checkFile(file, source, tokens, config, system).filter((f) => f.rule === 'component-reuse')
+    expect(reuse('export const IconButton = (p) => <button {...p} />', 'src/components/IconButton.tsx')).toEqual([])
+    expect(reuse('.icon-button { border-radius: 0; }', 'src/components/IconButton.css')).toEqual([])
+    expect(reuse('<button>Go</button>', 'src/pages/Home.tsx')).toHaveLength(1)
+  })
+
   it('does not read TypeScript generics as tags', () => {
     expect(run('const [plan, setPlan] = useState<button>(null)')).toEqual([])
   })

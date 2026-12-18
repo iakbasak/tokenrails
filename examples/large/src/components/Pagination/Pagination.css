@@ -1,0 +1,20 @@
+/* Pagination: Paging through tables and lists longer than 25 items. */
+.pagination {
+  font-family: inherit;
+  font-size: var(--text-sm);
+  line-height: var(--leading-snug);
+  color: var(--text);
+  border-radius: var(--radius-sm);
+  transition:
+    background-color var(--duration-fast) var(--ease-standard),
+    box-shadow var(--duration-fast) var(--ease-standard);
+}
+.pagination:focus-visible {
+  outline: var(--stroke-focus) solid var(--border-focus);
+  box-shadow: var(--shadow-focus);
+}
+.pagination[aria-disabled='true'],
+.pagination:disabled {
+  color: var(--text-disabled);
+  cursor: not-allowed;
+}

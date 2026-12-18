@@ -1,0 +1,47 @@
+/* Badge: A short status next to a name: Active, Draft, Failed. */
+.badge {
+  font-family: inherit;
+  font-size: var(--text-sm);
+  line-height: var(--leading-snug);
+  color: var(--text);
+  border-radius: var(--radius-sm);
+  transition:
+    background-color var(--duration-fast) var(--ease-standard),
+    box-shadow var(--duration-fast) var(--ease-standard);
+}
+.badge:focus-visible {
+  outline: var(--stroke-focus) solid var(--border-focus);
+  box-shadow: var(--shadow-focus);
+}
+.badge--neutral {
+  background: var(--surface-muted);
+}
+.badge--accent {
+  background: var(--accent-subtle);
+}
+.badge--success {
+  background: var(--success-subtle);
+}
+.badge--warning {
+  background: var(--warning-subtle);
+}
+.badge--danger {
+  background: var(--danger);
+  color: var(--text-inverse);
+}
+.badge--danger:hover {
+  background: var(--danger-hover);
+}
+.badge--sm {
+  height: var(--control-sm);
+  padding: 0 var(--space-3);
+}
+.badge--md {
+  height: var(--control-md);
+  padding: 0 var(--space-4);
+}
+.badge[aria-disabled='true'],
+.badge:disabled {
+  color: var(--text-disabled);
+  cursor: not-allowed;
+}

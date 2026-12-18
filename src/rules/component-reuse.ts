@@ -16,7 +16,9 @@ export const componentReuse: Rule = {
   files: /\.(css|scss|tsx|jsx|html|vue|svelte|astro)$/,
   check(file, source, _tokens, { components = [] }) {
     const findings: Finding[] = []
-    const mine = components.filter((c) => !isOwnFile(c, file))
+    // A component's own files are the system's building blocks: IconButton renders a <button>, Checkbox an <input>
+    if (components.some((c) => isOwnFile(c, file))) return findings
+    const mine = components
     if (/\.s?css$/.test(file)) {
       for (const block of blocks(source))
         for (const [, cls] of block.selector.matchAll(/\.(-?[_a-zA-Z][\w-]*)/g))

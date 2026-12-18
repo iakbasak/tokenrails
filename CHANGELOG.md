@@ -6,6 +6,15 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ### Added
 
+- `tokenrails brief`: every token with its value and usage note and every component with its import, variants and owned properties, in one short read. The skill has the agent read it instead of the token file, the guidelines and each component's source.
+- `examples/large`: a full-size design system (119 tokens, 36 components) and a new-page task, for measuring what an agent reads and spends.
+
+### Fixed
+
+- component-reuse no longer flags a design system's own components for building on the elements other components replace (an IconButton rendering a `<button>`, a Checkbox an `<input>`).
+
+### Added
+
 - `tokenrails build` and `"css"` in `.tokenrails.json`: the token file compiles to CSS custom properties, and the hook rebuilds them when the agent edits the token file, so it no longer edits the compiled CSS by hand.
 - `init` allows `npx tokenrails` in `.claude/settings.json`, so the agent's check isn't stopped at a permission prompt.
 - Autopilot: `"decisions": "auto"` in `.tokenrails.json` (or `tokenrails init --autopilot`) lets the agent settle values, components and variants the system lacks without asking, using what fits by its usage note or adding the missing piece to the system first, and listing each decision at the end. The default, `"ask"`, has it ask the person.

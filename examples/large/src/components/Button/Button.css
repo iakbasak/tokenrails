@@ -1,0 +1,57 @@
+/* Button: Every action: submit, save, open a dialog, confirm. One primary button per view. */
+.button {
+  font-family: inherit;
+  font-size: var(--text-sm);
+  line-height: var(--leading-snug);
+  color: var(--text);
+  border-radius: var(--radius-sm);
+  transition:
+    background-color var(--duration-fast) var(--ease-standard),
+    box-shadow var(--duration-fast) var(--ease-standard);
+}
+.button:focus-visible {
+  outline: var(--stroke-focus) solid var(--border-focus);
+  box-shadow: var(--shadow-focus);
+}
+.button--primary {
+  background: var(--accent);
+  color: var(--text-inverse);
+}
+.button--primary:hover {
+  background: var(--accent-hover);
+}
+.button--primary:active {
+  background: var(--accent-pressed);
+}
+.button--secondary {
+  background: var(--surface);
+  border: var(--stroke) solid var(--border-strong);
+  box-shadow: var(--shadow-xs);
+}
+.button--tertiary {
+  background: transparent;
+}
+.button--danger {
+  background: var(--danger);
+  color: var(--text-inverse);
+}
+.button--danger:hover {
+  background: var(--danger-hover);
+}
+.button--sm {
+  height: var(--control-sm);
+  padding: 0 var(--space-3);
+}
+.button--md {
+  height: var(--control-md);
+  padding: 0 var(--space-4);
+}
+.button--lg {
+  height: var(--control-lg);
+  padding: 0 var(--space-6);
+}
+.button[aria-disabled='true'],
+.button:disabled {
+  color: var(--text-disabled);
+  cursor: not-allowed;
+}
