@@ -17,6 +17,7 @@ Run `npx tokenrails brief` once, on its own: no `head`, no saving it to a file, 
 - No values hidden in custom properties of your own, no `color-mix()`: those are new tokens.
 - Allowed: `0`, percentages, `fr`, viewport units, multipliers in `calc()`, breakpoints in `@media`/`@container`, `url()`.
 - Components as their guideline says: `<Button>`, not a hand-written `<button>`; only the listed variants; no class, inline style or rule that sets what the component owns (`<Card className="p-8">`, `.pricing .card { padding }`), and no look-alikes (`.pricing-card`). Two versions of a control are a new variant, not a local override.
+- Don't change a shared component's own files (its source or stylesheet) for one page: every page using it changes too. Unless the person asked to change that component, add a variant or build on it from outside. The hook tells you when you touch one.
 
 ## When the system lacks something
 
