@@ -265,6 +265,19 @@ The screenshots are the agents' code as written, shown in the Yearly state. The 
 
 Without Tokenrails the agent hand-wrote an `<input>` where the system has `Input`, and used raw sizes such as 200px and 4ch. With Tokenrails every run was clean, and the agent added what was missing to the system (a Dropzone component and a progress token, with guidelines). Token use came out about even. The runs vary a lot, so we don't claim a saving: Tokenrails keeps agents on the system without raising what they spend.
 
+The same task with Claude Sonnet, on Windows, 5 runs each:
+
+|                                | Without Tokenrails | With Tokenrails |
+| ------------------------------ | ------------------ | --------------- |
+| Runs with off-system findings  | 5 of 5             | 0 of 5          |
+| Findings per run, mean         | 7 (4 to 9)         | 0               |
+| Cost per page, mean            | $0.63              | $0.57           |
+| Total tokens, mean             | 967k               | 1.16M           |
+| Component sources opened, mean | 15                 | 11.6            |
+| Time per page, mean            | 2.8 min            | 2.8 min         |
+
+Without Tokenrails every run hand-wrote an `<input>` where `Input` exists, some a `<button>` or a copy of `Link`, with raw sizes such as 240px and 400px; one added an unregistered Dropzone. With Tokenrails every run was clean, and none loosened `.tokenrails.json`. It read more tokens, most of them cheap cache reads, and wrote fewer, so cost came out about even again.
+
 ## Architecture
 
 Three layers, each a set of small modules, so a new source, rule or agent never touches the core:
