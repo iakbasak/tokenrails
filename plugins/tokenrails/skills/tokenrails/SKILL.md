@@ -23,7 +23,7 @@ Run `npx tokenrails brief` once, on its own: no `head`, no saving it to a file, 
 Add it to the system first, in one edit, then use it:
 
 - A token: add it to the token file with a short usage note (where it goes; for text colours, contrast). A new group is fine too (`motion` for durations and easings). Use the Edit tool, all new tokens in one edit, never a script. If `.tokenrails.json` names a `css` file, it is rebuilt from the token file automatically: never edit it. Otherwise don't hand-edit any compiled token CSS.
-- A component or variant: add a short entry to the guidelines file (`usage`, and the value under `props` or `modifiers`), creating `design/components.json` if there is none, and build it inside the component. Write a longer guideline document only if asked.
+- A component or variant: first make sure no existing one fits by its usage note (a dialog is `Modal`, a pill is `Badge`). Then add a short entry to the guidelines file (`usage`, saying why the existing ones don't fit, and the value under `props` or `modifiers`), creating `design/components.json` if there is none, and build it inside the component. An unregistered component is reported. Write a longer guideline document only if asked.
 
 If the person asked for a value or component the system doesn't have, check `decisions` in `.tokenrails.json`:
 
