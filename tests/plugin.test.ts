@@ -37,6 +37,8 @@ describe('Claude Code plugin', () => {
   it('has one version everywhere: npm, the plugin and the release its hook pins', () => {
     expect(manifest.version).toBe(pkg.version)
     expect(readFileSync(script, 'utf8')).toContain(`npx --yes tokenrails@${pkg.version} check --hook`)
+    // The GitHub Action pins the same release
+    expect(readFileSync('action.yml', 'utf8')).toContain(`tokenrails@\${VERSION:-${pkg.version}}`)
   })
 
   it('is listed in the marketplace under its own name', () => {

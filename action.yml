@@ -1,0 +1,51 @@
+name: Tokenrails
+description: Check a pull request's stylesheets and components against your design system's tokens and component guidelines
+author: iakbasak
+branding:
+  icon: check-square
+  color: purple
+
+inputs:
+  all-files:
+    description: Check every stylesheet and component, not only the ones the pull request changes
+    default: 'false'
+  sarif:
+    description: Also upload the findings to GitHub code scanning (needs `security-events: write`)
+    default: 'false'
+  working-directory:
+    description: The folder that holds .tokenrails.json
+    default: '.'
+  version:
+    description: The Tokenrails release to run. Empty runs the project's own, when it has one installed, and otherwise the release this action pins
+    default: ''
+
+runs:
+  using: composite
+  steps:
+    - name: Check against the design system
+      shell: bash
+      working-directory: ${{ inputs.working-directory }}
+      env:
+        ALL_FILES: ${{ inputs.all-files }}
+        SARIF: ${{ inputs.sarif }}
+        VERSION: ${{ inputs.version }}
+        BASE: ${{ github.event.pull_request.base.sha }}
+      run: |
+        args=(check --format github)
+        # On a pull request, check only what it changes: the base commit is all git needs for that
+        if [ "$ALL_FILES" != "true" ] && [ -n "$BASE" ]; then
+          git fetch --no-tags --depth=1 origin "$BASE" >/dev/null 2>&1 || true
+          args+=(--changed "$BASE")
+        fi
+        if [ "$SARIF" = "true" ]; then args+=(--sarif tokenrails.sarif); fi
+        if [ -z "$VERSION" ] && [ -x node_modules/.bin/tokenrails ]; then
+          exec node_modules/.bin/tokenrails "${args[@]}"
+        fi
+        exec npx --yes "tokenrails@${VERSION:-0.7.0}" "${args[@]}"
+
+    - name: Upload to code scanning
+      if: ${{ always() && inputs.sarif == 'true' }}
+      uses: github/codeql-action/upload-sarif@v4
+      with:
+        sarif_file: ${{ inputs.working-directory }}/tokenrails.sarif
+        category: tokenrails
