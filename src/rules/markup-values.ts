@@ -1,4 +1,4 @@
-import { refOf, suggestToken } from '../core/suggest.js'
+import { refOf, suggestion } from '../core/suggest.js'
 import type { Finding, Rule, Token } from '../core/types.js'
 
 /** A design value written by hand: a colour, or a number with a unit. */
@@ -65,6 +65,14 @@ function inlineFix(css: string, token: Token) {
   return `the class ${utilityFor(utility, token)}`
 }
 
+/** Inline-style properties where React adds px to a bare number. */
+const PX =
+  /^(padding|margin)(-(top|right|bottom|left))?$|^(gap|row-gap|column-gap|width|height|min-width|min-height|max-width|max-height|top|right|bottom|left|font-size|border-radius|letter-spacing)$/
+
+/** A colour from Tailwind's default palette: bg-red-500, text-slate-900. */
+const PALETTE =
+  /(?<![\w-])((?:[a-z-]+:)*)(bg|text|border|ring|outline|fill|stroke|from|via|to|divide|decoration|accent|caret|shadow)-(slate|gray|zinc|neutral|stone|red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose)-(50|[1-9]00|950)(?![\w-])/g
+
 export const markupValues: Rule = {
   id: 'markup-values',
   description: 'No hand-written colours or sizes in components: not in Tailwind arbitrary classes, not in inline styles.',
@@ -78,14 +86,25 @@ export const markupValues: Rule = {
         const [whole, , utility, value] = m
         if (value.startsWith('var(') || !RAW.test(value)) continue
         const raw = value.match(RAW)![0]
-        const token = suggestToken(raw, propertyOf(utility, value), tokens)
         findings.push({
           file,
           line,
           rule: this.id,
           message: `hand-written ${raw} in the class \`${whole}\``,
           found: whole,
-          suggestion: token ? utilityFor(utility, token) : undefined,
+          suggestion: suggestion(raw, propertyOf(utility, value), tokens, (t) => utilityFor(utility, t)),
+        })
+      }
+      // Tailwind's own palette, when the system doesn't name that colour: bg-red-500 next to a system with `danger`
+      for (const m of text.matchAll(PALETTE)) {
+        const colour = `${m[3]}-${m[4]}`
+        if (tokens.tokens.some((t) => t.utility === colour || t.name === `color-${colour}` || t.name === colour)) continue
+        findings.push({
+          file,
+          line,
+          rule: this.id,
+          message: `Tailwind's default colour ${colour} in the class \`${m[0]}\` is not in your system`,
+          found: m[0],
         })
       }
       // Inline styles: style={{ color: '#3b3fd8' }} or style="padding: 16px"
@@ -93,17 +112,18 @@ export const markupValues: Rule = {
         const body = m[1] ?? m[2]
         for (const d of body.matchAll(/([a-zA-Z-]+)\s*:\s*['"]?([^,;'"}]+)/g)) {
           const [, prop, value] = d
-          const raw = value.match(RAW)?.[0]
-          if (!raw) continue
           const css = prop.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`)
-          const token = suggestToken(raw, css, tokens)
+          // React reads a bare number as pixels in sizing properties: style={{ padding: 16 }} is 16px
+          const px = m[1] !== undefined && PX.test(css) && /^\s*-?\d*\.?\d+\s*$/.test(value) && parseFloat(value) !== 0 ? `${value.trim()}px` : undefined
+          const raw = px ?? value.match(RAW)?.[0]
+          if (!raw) continue
           findings.push({
             file,
             line,
             rule: this.id,
             message: `hand-written ${raw} in an inline style (${css})`,
             found: `${prop}: ${value.trim()}`,
-            suggestion: token ? inlineFix(css, token) : undefined,
+            suggestion: suggestion(raw, css, tokens, (t) => inlineFix(css, t)),
           })
         }
       }

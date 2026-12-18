@@ -1,5 +1,5 @@
 import { blocks, designLines, isDefinition, withoutVars } from '../core/css.js'
-import { refOf, suggestToken } from '../core/suggest.js'
+import { normalize, refOf, suggestion } from '../core/suggest.js'
 import type { Finding, Rule } from '../core/types.js'
 
 export const checks: [RegExp, string][] = [
@@ -7,9 +7,9 @@ export const checks: [RegExp, string][] = [
   [/\b(rgba?|hsla?|oklch|oklab|lab|lch|color|color-mix)\(/i, 'colour function'],
   [/:\s*[^;]*\b(white|black|red|blue|green|gray|grey)\b/i, 'named colour'],
   [/-?\d*\.?\d+(px|rem|em|pt|ms|s|deg|turn|cqi|cqw|ch)\b/, 'raw length, time or angle'],
-  [/font-weight:\s*\d+/, 'raw font weight'],
+  [/font-weight:\s*(\d+|bold|normal)\b/, 'raw font weight'],
   [/opacity:\s*0?\.\d+/, 'raw opacity'],
-  [/z-index:\s*[2-9]\d*/, 'raw z-index'],
+  [/z-index:\s*(\d{2,}|[2-9])/, 'raw z-index'],
 ]
 
 /**
@@ -36,21 +36,29 @@ export const rawValues: Rule = {
     for (const { line, text } of designLines(css)) {
       if (isDefinition(text)) continue
       // Custom properties are local-tokens' job, so a value is reported once
-      const bare = withoutVars(text).replace(/--[\w-]+\s*:[^;{}]*;?/g, '')
+      let bare = withoutVars(text).replace(/--[\w-]+\s*:[^;{}]*;?/g, '')
+      // A whole value that is a token, such as a shadow, is one finding for the token, not one per number in it
+      for (const d of bare.matchAll(/([a-z-]+)\s*:\s*([^;{}]+)/g)) {
+        const value = d[2].replace(/\s*!important\s*$/, '').trim()
+        if (!/\s|\(/.test(value) || !checks.some(([re]) => re.test(`: ${value}`))) continue
+        const token = tokens.tokens.find((t) => normalize(t.value) === normalize(value))
+        if (!token) continue
+        findings.push({ file, line, rule: this.id, message: `raw value in \`${d[0].trim()}\``, found: value, suggestion: refOf(token) })
+        bare = bare.replace(d[0], ' '.repeat(d[0].length))
+      }
       for (const [re, what] of checks) {
         // Every occurrence on the line, so `padding: 16px; font-size: 16px` reports both
         for (const m of bare.matchAll(new RegExp(re.source, re.flags.includes('g') ? re.flags : re.flags + 'g'))) {
           const found = m[0].replace(/^:\s*|font-weight:\s*|opacity:\s*|z-index:\s*/g, '').trim()
           if (hidden.has(line) && /^-?1px$/.test(found)) continue
           const declaration = bare.slice(0, m.index).split(/[;{]/).pop() + m[0]
-          const token = suggestToken(found, declaration.trim().split(':')[0], tokens)
           findings.push({
             file,
             line,
             rule: this.id,
             message: `${what} ${found} in \`${declaration.trim().replace(/\s+/g, ' ')}\``,
             found,
-            suggestion: token ? refOf(token) : undefined,
+            suggestion: suggestion(found, declaration.trim().split(':')[0], tokens, refOf),
           })
         }
       }

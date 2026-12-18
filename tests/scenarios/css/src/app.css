@@ -1,0 +1,42 @@
+/* Plain CSS. One planted value per line; `expect` says what a good check does. */
+.exact-space { padding: 16px; } /* expect: var(--space-4) */
+.exact-hex { color: #7a3e1d; } /* expect: var(--brand) */
+.upper-hex { background: #FFFFFF; } /* expect: var(--surface) */
+.short-hex { background: #fff; } /* expect: var(--surface) */
+.rgb-equal { background: rgb(255, 255, 255); } /* expect: var(--surface) */
+.named { background: white; } /* expect: var(--surface) */
+.near-hex { color: #7a3e1e; } /* expect: var(--brand) */
+.near-space { padding: 15px; } /* expect: var(--space-4) */
+.between-space { gap: 10px; } /* expect: var(--space-2) | var(--space-3) */
+.rem { padding: 1rem; } /* expect: var(--space-4) */
+.rem-text { font-size: 1rem; } /* expect: var(--text-md) */
+.seconds { transition: color 0.15s; } /* expect: var(--duration-fast) */
+.weight { font-weight: 700; } /* expect: var(--weight-bold) */
+.weight-name { font-weight: bold; } /* expect: var(--weight-bold) */
+.z { z-index: 100; } /* expect: var(--z-overlay) */
+.z-made-up { z-index: 9999; } /* expect: flag */
+.radius { border-radius: 12px; } /* expect: var(--radius-md) */
+.shadow { box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08); } /* expect: var(--shadow-card) */
+.angle { transform: rotate(45deg); } /* expect: flag */
+.gradient { background: linear-gradient(#ffffff, #7a3e1d); } /* expect: flag */
+.not-a-token { color: var(--brand-primary); } /* expect: flag */
+.zero { margin: 0; } /* expect: ok */
+.full { width: 100%; } /* expect: ok */
+.ratio { aspect-ratio: 16 / 9; } /* expect: ok */
+.unitless-leading { line-height: 1.4; } /* expect: ok */
+.flex { flex: 1 1 0; } /* expect: ok */
+.keywords { color: currentColor; background: transparent; border: 0; } /* expect: ok */
+.inherit { font: inherit; } /* expect: ok */
+.grid { grid-template-columns: repeat(3, 1fr); } /* expect: ok */
+.calc { margin-top: calc(var(--space-2) * -1); } /* expect: ok */
+.scale { transform: scale(0.97); } /* expect: ok */
+.tokens { padding: var(--space-4); color: var(--ink); } /* expect: ok */
+@media (min-width: 768px) { .wide { padding: var(--space-8); } } /* expect: ok */
+.sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); } /* expect: ok */
+.hairline { border-bottom: 1px solid var(--line); } /* expect: flag */
+.far-colour { color: #123456; } /* expect: flag, no fix */
+.off-scale { padding: 200px; } /* expect: flag, no fix */
+.near-danger { color: #b42319; } /* expect: var(--danger) */
+.z-low { z-index: 1; } /* expect: ok */
+.z-between { z-index: 10; } /* expect: flag, no fix */
+.weight-normal { font-weight: normal; } /* expect: var(--weight-regular) */

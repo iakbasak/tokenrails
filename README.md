@@ -182,13 +182,25 @@ Tokens keep values on the system; components keep whole controls on it. List you
 | `raw-values` | Hex and colour functions (including `color-mix()`), named colours, px/rem/em/ms/deg and other units, raw font weights, opacities, z-indexes |
 | `local-tokens` | Custom properties outside the token file that hold a raw value, such as `--motion-fast: 120ms` or `--hover: color-mix(…)`: a token made up on the spot. Ones built only from tokens (`--gap: var(--space-2)`) are fine |
 | `undefined-variable` | `var(--x)` where `--x` is neither a token, a custom property the file sets, nor listed in `runtime` |
-| `markup-values` | Hand-written values in components (`.tsx`, `.jsx`, `.html`, `.vue`, `.svelte`, `.astro`): Tailwind arbitrary classes such as `bg-[#3b3fd8]`, `p-[16px]`, `text-[13px]`, and inline styles such as `style={{ color: '#fff' }}` |
+| `markup-values` | Hand-written values in components (`.tsx`, `.jsx`, `.html`, `.vue`, `.svelte`, `.astro`): Tailwind arbitrary classes such as `bg-[#3b3fd8]`, `p-[16px]`, `text-[13px]`, inline styles such as `style={{ color: '#fff' }}` or `style={{ padding: 16 }}`, and Tailwind's default palette (`bg-red-500`) when your system doesn't name that colour |
+| `css-in-js` | The stylesheet rules inside styled-components, Emotion and Linaria templates (`styled.div\`…\``, `css\`…\``), in `.tsx`, `.jsx`, `.ts` and `.js` |
 | `component-reuse` | A hand-written element where a component exists (`<button>` instead of `<Button>`), and look-alike classes (`.pricing-card`) that re-create a component |
 | `component-variants` | Prop values and modifiers the component's guideline doesn't list (`<Button variant="danger">`, `card--pro`) |
 | `component-overrides` | Classes, inline styles and stylesheet rules that set what a component owns, such as a card's padding, outside the component |
-| `missing-usage` (via `tokenrails tokens`) | Tokens without a usage note |
+| `missing-usage` (via `tokenrails tokens`) | Tokens without a usage note, and colour tokens a shade apart that an agent can't tell apart |
 
-Allowed literals: `0`, percentages, `fr`, viewport units, unitless multipliers in `calc()`, breakpoints in `@media` and `@container`, anything inside `url()`.
+Allowed literals: `0`, percentages, `fr`, viewport units, unitless multipliers in `calc()`, breakpoints in `@media` and `@container`, anything inside `url()`, and the 1px of a visually-hidden class.
+
+### Which token it suggests
+
+- **The same value, however it is written.** `#fff`, `#FFFFFF`, `white` and `rgb(255 255 255)` are one colour; `1rem` is `16px`; `0.15s` is `150ms`. A token matches in any of its themes, so a dark-mode `#1c1410` finds `--surface`.
+- **From the family the property needs.** `16px` in `padding` is a space token, in `font-size` a text token.
+- **The nearest, when nothing matches exactly**, and it says so. A colour a shade off a token (`#7a3e1e` for `#7a3e1d`), or a size within 1px of one, gets that token. A size between two tokens gets both (`var(--space-2) or var(--space-3)`), and the agent picks by their usage notes.
+- **Nothing, rather than a guess**, for a colour that is simply different or a size outside the scale. The agent then picks a token by its usage note, or adds one.
+
+### Scenario tests
+
+[`tests/scenarios`](tests/scenarios) holds six small projects (plain CSS, Tailwind v3, Tailwind v4, styled-components, light and dark themes, a legacy SCSS project), each with values planted on marked lines. The test suite scores them on every change and [`RESULTS.md`](tests/scenarios/RESULTS.md) keeps the score: what is reported with the right fix, without one, missed, or reported when it shouldn't be.
 
 ## See the difference
 

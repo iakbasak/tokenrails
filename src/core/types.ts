@@ -4,6 +4,8 @@ import type { Component } from './components.js'
 export interface Token {
   name: string
   value: string
+  /** The token's value in its other themes (dark mode), when it has them. */
+  values?: string[]
   /** Where the token is used and, for text colours, its contrast. Agents choose tokens by this, not by name. */
   usage?: string
   /** The utility suffix when the token comes from a Tailwind v3 config: `primary-500` for `bg-primary-500`, empty for a DEFAULT. */

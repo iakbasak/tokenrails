@@ -1,0 +1,16 @@
+@import 'tailwindcss';
+
+@theme {
+  /* Page and card ground */
+  --color-surface: #ffffff;
+  /* Primary buttons, links and the focus ring */
+  --color-brand: #7a3e1d;
+  /* Body text and headings */
+  --color-ink: #2b1d14;
+  /* Inside compact controls */
+  --spacing-2: 8px;
+  /* Button padding, blocks in a card */
+  --spacing-4: 16px;
+  /* Cards */
+  --radius-md: 12px;
+}

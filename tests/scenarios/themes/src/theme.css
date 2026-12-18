@@ -1,0 +1,8 @@
+.card { background: var(--surface); color: var(--ink); } /* expect: ok */
+@media (prefers-color-scheme: dark) {
+  .card { background: #1c1410; } /* expect: var(--surface) */
+  .card { border-color: #3a2c22; } /* expect: var(--line) */
+}
+[data-theme='dark'] .link { color: #e0a47c; } /* expect: var(--brand) */
+[data-theme='dark'] .card { color: var(--ink); } /* expect: ok */
+.dark .error { color: #f97066; } /* expect: var(--danger) */

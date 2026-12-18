@@ -24,7 +24,12 @@ describe('components and markup', () => {
   })
 
   it('catches inline styles, in JSX and in HTML', () => {
-    expect(run("<b style={{ color: '#ffffff', padding: 8 }} />")).toEqual([['color: #ffffff', 'var(--surface)']])
+    expect(run("<b style={{ color: '#ffffff', padding: 8 }} />")).toEqual([
+      ['color: #ffffff', 'var(--surface)'],
+      ['padding: 8', undefined],
+    ])
+    // React adds px to a bare number in sizing properties, but not to opacity or a zero
+    expect(run('<b style={{ padding: 16, opacity: 1, margin: 0 }} />')).toEqual([['padding: 16', 'var(--space-4)']])
     expect(run('<b style="padding: 16px">', 'page.html')).toEqual([['padding: 16px', 'var(--space-4)']])
   })
 
