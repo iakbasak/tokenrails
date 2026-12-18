@@ -22,6 +22,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ### Fixed
 
+- The hook compares real paths, so it no longer skips every file when the project's path goes through a symlink (on macOS, `/var` is `/private/var`).
 - Values that mean the same match their token: `#fff`, `white` and `rgb(255 255 255)` are `#ffffff`, `1rem` is `16px`, `0.15s` is `150ms`, `bold` is `700`, and a token matches in any of its themes (dark mode).
 - A whole value that is a token, such as a box shadow, is one finding with that token, not one per number in it.
 - `z-index` values from 10 to 19 and 100 to 199 were not reported, and `font-weight: bold` was not either.

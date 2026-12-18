@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 import { spawnSync } from 'node:child_process'
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readFileSync, realpathSync, writeFileSync } from 'node:fs'
 import { delimiter, dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { checkFile, format, isSourceFile, loadTokens, sourceFiles } from './core/check.js'
@@ -43,7 +43,15 @@ async function check() {
     // Claude Code PostToolUse event: check only the file the agent just wrote, if a full check would read it too
     const event = JSON.parse((await stdin()) || '{}') as { tool_input?: { file_path?: string } }
     const path = event.tool_input?.file_path
-    if (!path || !isSourceFile(cwd, config, resolve(cwd, path))) return
+    // Compare real paths: on macOS the event can name /var/… while the working directory is /private/var/…
+    const real = (p: string) => {
+      try {
+        return realpathSync(p)
+      } catch {
+        return p
+      }
+    }
+    if (!path || !isSourceFile(real(cwd), config, real(resolve(cwd, path)))) return
     files = [path]
   }
   if (!files.length) files = sourceFiles(cwd, config)
