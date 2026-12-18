@@ -71,8 +71,8 @@ async function check() {
   // What to do when the person asked for exactly this value, and the system has no token for it
   advice +=
     config.decisions === 'auto'
-      ? '\nAutopilot is on ("decisions": "auto" in .tokenrails.json): do not ask. Use the suggested or nearest token when its usage note fits; otherwise add the value as a token with a usage note and use that. List every such decision in your final message.'
-      : '\nIf the person asked for exactly this value and no token fits, ask them: use the nearest token, or add the value as a new token.'
+      ? '\nAutopilot is on ("decisions": "auto" in .tokenrails.json): do not ask. Use the suggested token, component or variant when its usage note fits; otherwise add what is missing to the system first (a token with a usage note, or a variant or component with its guideline) and use that. List every such decision in your final message.'
+      : '\nIf the person asked for exactly this value or component and nothing in the system fits, ask them: use the nearest token or existing component, or add a new one to the system.'
   // Exit code 2 sends stderr back to the agent, which fixes it in the same turn
   if (hook) {
     process.stderr.write(report + advice + '\n')

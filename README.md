@@ -129,7 +129,7 @@ In projects without `.tokenrails.json` the plugin's hook does nothing. It uses t
 - `runtime`: custom properties set from data at runtime, which aren't tokens.
 - `components`: your component guidelines, `design/components.json` by default. See [Component guidelines](#component-guidelines).
 - `off`: rule ids to switch off.
-- `decisions`: what the agent does when someone asks for a value the system has no token for. `"ask"` (the default) has it ask: use the nearest token, or add a new one. `"auto"` (autopilot) has it decide on its own: the nearest token when its usage note fits, otherwise a new token with a usage note. It lists every such decision at the end, so you can review them. `npx tokenrails init --autopilot` turns it on. Either way the raw value never lands in the code.
+- `decisions`: what the agent does when the work needs a value, component or variant the system doesn't have. `"ask"` (the default) has it ask: use the nearest token or existing component, or add a new one. `"auto"` (autopilot) has it decide on its own: what the system has when its usage note fits, otherwise a new token, variant or component added to the system with its usage note or guideline. It lists every such decision at the end, so you can review them. `npx tokenrails init --autopilot` turns it on. Either way the raw value never lands in the code.
 
 ## Component guidelines
 

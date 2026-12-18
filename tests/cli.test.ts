@@ -95,7 +95,7 @@ describe('cli', () => {
     const dir = mkdtempSync(join(tmpdir(), 'tokenrails-'))
     cpSync(fixture, dir, { recursive: true })
     const event = JSON.stringify({ tool_input: { file_path: join(dir, 'src/bad.css') } })
-    expect(run(dir, ['check', '--hook'], event).stderr).toContain('ask them: use the nearest token, or add the value as a new token')
+    expect(run(dir, ['check', '--hook'], event).stderr).toContain('ask them: use the nearest token or existing component, or add a new one to the system')
     run(dir, ['init', '--autopilot'])
     expect(JSON.parse(readFileSync(join(dir, '.tokenrails.json'), 'utf8')).decisions).toBe('auto')
     const auto = run(dir, ['check', '--hook'], event)
