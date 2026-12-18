@@ -1,4 +1,4 @@
-import { designLines, isDefinition, withoutVars } from '../core/css.js'
+import { blocks, designLines, isDefinition, withoutVars } from '../core/css.js'
 import { refOf, suggestToken } from '../core/suggest.js'
 import type { Finding, Rule } from '../core/types.js'
 
@@ -12,12 +12,27 @@ export const checks: [RegExp, string][] = [
   [/z-index:\s*[2-9]\d*/, 'raw z-index'],
 ]
 
+/**
+ * Lines of the visually-hidden pattern (`.sr-only`): a block that clips itself away and is 1px wide and high, so screen
+ * readers still read it. Its 1px and -1px are part of the technique, not a size to take from the scale.
+ */
+function visuallyHiddenLines(css: string): Set<number> {
+  const lines = new Set<number>()
+  for (const b of blocks(css)) {
+    const has = (p: string) => b.properties.some((x) => x.property === p)
+    if (!(has('clip') || has('clip-path')) || !has('width') || !has('height')) continue
+    for (const x of b.properties) if (/^(width|height|margin|padding|border|border-width|inset|top|left)$/.test(x.property)) lines.add(x.line)
+  }
+  return lines
+}
+
 export const rawValues: Rule = {
   files: /\.(css|scss)$/,
   id: 'raw-values',
   description: 'Colours, sizes, durations, angles, weights, opacities and z-indexes must be tokens.',
   check(file, css, tokens) {
     const findings: Finding[] = []
+    const hidden = visuallyHiddenLines(css)
     for (const { line, text } of designLines(css)) {
       if (isDefinition(text)) continue
       // Custom properties are local-tokens' job, so a value is reported once
@@ -26,6 +41,7 @@ export const rawValues: Rule = {
         // Every occurrence on the line, so `padding: 16px; font-size: 16px` reports both
         for (const m of bare.matchAll(new RegExp(re.source, re.flags.includes('g') ? re.flags : re.flags + 'g'))) {
           const found = m[0].replace(/^:\s*|font-weight:\s*|opacity:\s*|z-index:\s*/g, '').trim()
+          if (hidden.has(line) && /^-?1px$/.test(found)) continue
           const declaration = bare.slice(0, m.index).split(/[;{]/).pop() + m[0]
           const token = suggestToken(found, declaration.trim().split(':')[0], tokens)
           findings.push({
