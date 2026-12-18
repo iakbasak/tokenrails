@@ -143,6 +143,9 @@ export const tailwindV3: Adapter = {
       if (node && typeof node === 'object' && !Array.isArray(node)) for (const [k, v] of Object.entries(node)) walk(section, family, v, [...keys, k])
     }
     for (const [section, family] of Object.entries(SECTIONS)) if (merged[section]) walk(section, family, merged[section], [])
-    return { source: `${this.name}: ${path}`, tokens }
+    // theme.spacing (not theme.extend.spacing) replaces Tailwind's scale: only its keys are classes
+    const own = call(base.spacing)
+    const spacingScale = own && typeof own === 'object' ? Object.keys(merged.spacing as Theme) : undefined
+    return { source: `${this.name}: ${path}`, tokens, ...(spacingScale ? { spacingScale } : {}) }
   },
 }

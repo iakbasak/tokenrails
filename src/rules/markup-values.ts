@@ -73,6 +73,10 @@ const PX =
 const PALETTE =
   /(?<![\w-])((?:[a-z-]+:)*)(bg|text|border|ring|outline|fill|stroke|from|via|to|divide|decoration|accent|caret|shadow)-(slate|gray|zinc|neutral|stone|red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose)-(50|[1-9]00|950)(?![\w-])/g
 
+/** Spacing utilities that take a key of the spacing scale: p-4, -mt-2, gap-x-6. Width and height have scales of their own. */
+const SPACING =
+  /(?<![\w-])((?:[a-z-]+:)*)-?(p|px|py|pt|pr|pb|pl|ps|pe|m|mx|my|mt|mr|mb|ml|ms|me|gap|gap-x|gap-y|space-x|space-y|inset|inset-x|inset-y|top|right|bottom|left)-(\d+(?:\.\d+)?|px)(?![\w./-])/g
+
 export const markupValues: Rule = {
   id: 'markup-values',
   description: 'No hand-written colours or sizes in components: not in Tailwind arbitrary classes, not in inline styles.',
@@ -107,6 +111,22 @@ export const markupValues: Rule = {
           found: m[0],
         })
       }
+      // A spacing class outside a Tailwind v3 scale that replaces Tailwind's own: p-5 when the config's spacing is 2, 4 and 6
+      if (tokens.spacingScale)
+        for (const m of text.matchAll(SPACING)) {
+          const [whole, , utility, key] = m
+          if (tokens.spacingScale.includes(key)) continue
+          // Tailwind's default scale: a key is a quarter rem, px is 1px
+          const px = key === 'px' ? '1px' : `${parseFloat(key) * 4}px`
+          findings.push({
+            file,
+            line,
+            rule: this.id,
+            message: `\`${whole}\` is not on your spacing scale (${tokens.spacingScale.join(', ')})`,
+            found: whole,
+            suggestion: suggestion(px, 'padding', tokens, (t) => utilityFor(utility, t)),
+          })
+        }
       // Inline styles: style={{ color: '#3b3fd8' }} or style="padding: 16px"
       for (const m of text.matchAll(/style=(?:\{\{([^}]*)\}\}|"([^"]*)")/g)) {
         const body = m[1] ?? m[2]

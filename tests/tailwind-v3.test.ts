@@ -75,6 +75,20 @@ describe('Tailwind v3 config', () => {
     expect(esm.tokens).toEqual([{ name: 'color-brand', value: '#b3122e', usage: undefined, utility: 'brand', ref: "theme('colors.brand')" }])
   })
 
+  it("flags spacing classes outside a scale that replaces Tailwind's, and suggests the tokens around them", () => {
+    const own = load('tailwind.config.cjs', "module.exports = { theme: { spacing: { 2: '8px', 4: '16px', 6: '24px' } } }")
+    expect(own.spacingScale).toEqual(['2', '4', '6'])
+    const f = checkFile('A.tsx', '<div className="p-5 -mt-2 md:gap-x-3 m-auto" />', own, config)
+    expect(f.map((x) => [x.found, x.suggestion])).toEqual([
+      ['p-5', 'p-4 or p-6 (it falls between them; choose by their usage notes)'],
+      ['md:gap-x-3', 'gap-x-2 or gap-x-4 (it falls between them; choose by their usage notes)'],
+    ])
+    // theme.extend.spacing keeps Tailwind's scale, so p-5 is a real class
+    const extended = load('tailwind.config.cjs', "module.exports = { theme: { extend: { spacing: { 18: '72px' } } } }")
+    expect(extended.spacingScale).toBeUndefined()
+    expect(checkFile('A.tsx', '<div className="p-5" />', extended, config)).toEqual([])
+  })
+
   // Node strips TypeScript types from 22.18 on; earlier versions get a message saying so
   const [major, minor] = process.versions.node.split('.').map(Number)
   it.runIf(major > 22 || (major === 22 && minor >= 18))('loads TypeScript configs', () => {
