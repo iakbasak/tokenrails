@@ -25,6 +25,8 @@ export interface Component {
   locked: string[]
   /** The props its source declares beyond its variants: `open?: boolean`, `onClose?: () => void`. */
   api?: string[]
+  /** One line that uses it as the system intends: `<Button variant="primary">Save</Button>`. Agents copy it. */
+  example?: string
 }
 
 type Guideline = Partial<Omit<Component, 'name'>>
@@ -45,6 +47,7 @@ export function readComponents(json: string, cwd: string): Component[] {
       props: g.props ?? {},
       modifiers: g.modifiers,
       locked: g.locked ?? [],
+      example: g.example,
     }))
 }
 
@@ -83,7 +86,8 @@ export function aboutComponent(c: Component): string | undefined {
   const variants = Object.entries(c.props).map(([p, v]) => `${p}=${v.join('|')}`)
   const parts = [c.usage?.replace(/\.$/, ''), variants.length ? variants.join('; ') : undefined, c.api?.length ? `props ${c.api.join('; ')}` : undefined]
   const text = parts.filter(Boolean).join('. ')
-  return text ? `${c.name}: ${text}.` : undefined
+  const about = text ? `${c.name}: ${text}.` : undefined
+  return c.example ? [about, `e.g. ${c.example}`].filter(Boolean).join('\n    ') : about
 }
 
 /** Is this file one of the component's own, where it is defined? */

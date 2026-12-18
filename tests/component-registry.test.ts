@@ -16,6 +16,7 @@ const components = readComponents(
       files: ['src/components/Button/Button.tsx'],
       replaces: ['button'],
       props: { variant: ['primary', 'ghost'] },
+      example: '<Button variant="primary">Save</Button>',
     },
     Modal: { usage: 'A focused task on top of the page.', import: '@/components/Modal', files: ['src/components/Modal/Modal.tsx'], replaces: ['dialog'] },
     Table: { usage: 'Rows of records.', import: '@/components/Table', files: ['src/components/Table/Table.tsx'], replaces: ['table'] },
@@ -38,6 +39,13 @@ describe('component registry', () => {
       [1, 'PrimaryButton', '<Button> from @/components/Button'],
     ])
     expect(registry('src/components/CtaLink.tsx', 'export function CtaLink() {}')[0][2]).toBe('<Button> from @/components/Button')
+  })
+
+  it('shows how to use the one it copies: usage, variants and an example to copy', () => {
+    const f = checkFile('src/components/PrimaryButton.tsx', 'export const PrimaryButton = () => <a />', tokens, config, components).find(
+      (x) => x.rule === 'component-registry',
+    )
+    expect(format(f!, process.cwd())).toContain('\n    Button: Every action. variant=primary|ghost.\n    e.g. <Button variant="primary">Save</Button>')
   })
 
   it('names it by the element it renders when the name gives nothing away', () => {
