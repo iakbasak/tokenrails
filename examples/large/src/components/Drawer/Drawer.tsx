@@ -8,9 +8,15 @@ import './Drawer.css'
  * and an accessible name from its label, children or aria-label.
  * See design/components.json for the variants and the properties this component owns.
  */
-export interface DrawerProps extends Omit<ComponentPropsWithoutRef<'div'>, 'children'> {
+export interface DrawerProps extends Omit<ComponentPropsWithoutRef<'div'>, 'children' | 'open' | 'onClose' | 'title'> {
   /** Size of the drawer. Default: md. */
   size?: 'md' | 'lg'
+  /** Whether the drawer shows. */
+  open?: boolean
+  /** Called on Escape and the close button. */
+  onClose?: () => void
+  /** Heading. */
+  title?: string
   /** Content of the drawer. */
   children?: ReactNode
 }

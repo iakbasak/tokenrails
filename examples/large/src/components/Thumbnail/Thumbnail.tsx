@@ -8,11 +8,17 @@ import './Thumbnail.css'
  * and an accessible name from its label, children or aria-label.
  * See design/components.json for the variants and the properties this component owns.
  */
-export interface ThumbnailProps extends Omit<ComponentPropsWithoutRef<'img'>, 'children'> {
+export interface ThumbnailProps extends Omit<ComponentPropsWithoutRef<'img'>, 'children' | 'src' | 'alt' | 'loading'> {
   /** Size of the thumbnail. Default: sm. */
   size?: 'sm' | 'md'
   /** Ratio of the thumbnail. Default: square. */
   ratio?: 'square' | 'landscape'
+  /** Image URL. */
+  src?: string
+  /** Alt text; empty only for decorative images. */
+  alt?: string
+  /** Default lazy. */
+  loading?: 'lazy' | 'eager'
   /** Content of the thumbnail. */
   children?: ReactNode
 }

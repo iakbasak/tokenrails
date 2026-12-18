@@ -8,9 +8,11 @@ import './Card.css'
  * and an accessible name from its label, children or aria-label.
  * See design/components.json for the variants and the properties this component owns.
  */
-export interface CardProps extends Omit<ComponentPropsWithoutRef<'div'>, 'children'> {
+export interface CardProps extends Omit<ComponentPropsWithoutRef<'div'>, 'children' | 'onClick'> {
   /** Variant of the card. Default: default. */
   variant?: 'default' | 'interactive' | 'selected'
+  /** Makes the card interactive: use with variant interactive. */
+  onClick?: () => void
   /** Content of the card. */
   children?: ReactNode
 }

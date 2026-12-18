@@ -8,9 +8,13 @@ import './Toast.css'
  * and an accessible name from its label, children or aria-label.
  * See design/components.json for the variants and the properties this component owns.
  */
-export interface ToastProps extends Omit<ComponentPropsWithoutRef<'div'>, 'children'> {
+export interface ToastProps extends Omit<ComponentPropsWithoutRef<'div'>, 'children' | 'open' | 'onClose'> {
   /** Tone of the toast. Default: neutral. */
   tone?: 'neutral' | 'success' | 'danger'
+  /** Whether the toast shows. */
+  open?: boolean
+  /** Called after 5 seconds or on close. */
+  onClose?: () => void
   /** Content of the toast. */
   children?: ReactNode
 }

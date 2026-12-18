@@ -8,7 +8,9 @@ import './AppShell.css'
  * and an accessible name from its label, children or aria-label.
  * See design/components.json for the variants and the properties this component owns.
  */
-export interface AppShellProps extends Omit<ComponentPropsWithoutRef<'div'>, 'children'> {
+export interface AppShellProps extends Omit<ComponentPropsWithoutRef<'div'>, 'children' | 'active'> {
+  /** The side menu item to highlight. Add a new page to SideMenu items first. */
+  active?: 'projects' | 'media' | 'settings' | 'members'
   /** Content of the appshell. */
   children?: ReactNode
 }

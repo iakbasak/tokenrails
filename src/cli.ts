@@ -91,7 +91,8 @@ async function check() {
 
 function briefCmd() {
   const config = loadConfig(cwd)
-  console.log(brief(loadTokens(cwd, config), loadComponents(cwd, config.components), config))
+  const read = (file: string) => (existsSync(file) ? readFileSync(file, 'utf8') : undefined)
+  console.log(brief(loadTokens(cwd, config), loadComponents(cwd, config.components), config, read))
 }
 
 function build() {

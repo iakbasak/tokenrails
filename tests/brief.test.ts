@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { readTokens } from '../src/adapters/index.js'
-import { brief } from '../src/core/brief.js'
+import { brief, declaredProps } from '../src/core/brief.js'
 import { readComponents } from '../src/core/components.js'
 
 const config = { tokens: 'design/tokens.json', include: ['src'], exclude: [], runtime: [], off: [] }
@@ -43,5 +43,22 @@ describe('brief', () => {
   it('says what the agent must not edit and how autopilot decides', () => {
     expect(text).toContain('src/tokens.css is built from design/tokens.json automatically: never edit it.')
     expect(text).toContain('Autopilot')
+  })
+
+  it('reads the props a component declares in its source, so the agent need not open it', () => {
+    const source = [
+      "export interface ModalProps extends Omit<ComponentPropsWithoutRef<'div'>, 'title'> {",
+      '  /** Size. */',
+      "  size?: 'sm' | 'md'",
+      '  open: boolean',
+      '  onClose?: () => void;',
+      '  children?: ReactNode',
+      '}',
+    ].join('\n')
+    expect(declaredProps(source, ['size'])).toEqual(['open: boolean', 'onClose?: () => void'])
+    const modal = readComponents(JSON.stringify({ Modal: { files: ['src/Modal.tsx'], props: { size: ['sm', 'md'] } } }), '/p')
+    expect(brief(set, modal, config, (f) => (f === '/p/src/Modal.tsx' ? source : undefined))).toContain(
+      '<Modal> size=sm|md. props open: boolean; onClose?: () => void.',
+    )
   })
 })

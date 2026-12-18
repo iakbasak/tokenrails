@@ -8,9 +8,13 @@ import './ProgressBar.css'
  * and an accessible name from its label, children or aria-label.
  * See design/components.json for the variants and the properties this component owns.
  */
-export interface ProgressBarProps extends Omit<ComponentPropsWithoutRef<'div'>, 'children'> {
+export interface ProgressBarProps extends Omit<ComponentPropsWithoutRef<'div'>, 'children' | 'value' | 'label'> {
   /** Tone of the progressbar. Default: accent. */
   tone?: 'accent' | 'success' | 'danger'
+  /** 0 to 100. */
+  value?: number
+  /** Accessible label, for example the file name. */
+  label?: string
   /** Content of the progressbar. */
   children?: ReactNode
 }

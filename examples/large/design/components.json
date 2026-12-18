@@ -2,728 +2,308 @@
   "Button": {
     "usage": "Every action: submit, save, open a dialog, confirm. One primary button per view.",
     "import": "@/components/Button",
-    "files": [
-      "src/components/Button/Button.tsx",
-      "src/components/Button/Button.css"
-    ],
-    "replaces": [
-      "button"
-    ],
+    "files": ["src/components/Button/Button.tsx", "src/components/Button/Button.css"],
+    "replaces": ["button"],
     "props": {
-      "variant": [
-        "primary",
-        "secondary",
-        "tertiary",
-        "danger"
-      ],
-      "size": [
-        "sm",
-        "md",
-        "lg"
-      ]
+      "variant": ["primary", "secondary", "tertiary", "danger"],
+      "size": ["sm", "md", "lg"]
     },
-    "locked": [
-      "background",
-      "padding",
-      "border-radius",
-      "height",
-      "font-weight"
-    ]
+    "locked": ["background", "padding", "border-radius", "height", "font-weight"]
   },
   "IconButton": {
     "usage": "An action shown as an icon only, with an aria-label: close, more, edit in table rows.",
     "import": "@/components/IconButton",
-    "files": [
-      "src/components/IconButton/IconButton.tsx",
-      "src/components/IconButton/IconButton.css"
-    ],
+    "files": ["src/components/IconButton/IconButton.tsx", "src/components/IconButton/IconButton.css"],
     "props": {
-      "variant": [
-        "secondary",
-        "tertiary"
-      ],
-      "size": [
-        "sm",
-        "md"
-      ]
+      "variant": ["secondary", "tertiary"],
+      "size": ["sm", "md"]
     },
-    "locked": [
-      "background",
-      "padding",
-      "border-radius",
-      "height",
-      "width"
-    ]
+    "locked": ["background", "padding", "border-radius", "height", "width"]
   },
   "Link": {
     "usage": "Navigation inside text and tables.",
     "import": "@/components/Link",
-    "files": [
-      "src/components/Link/Link.tsx",
-      "src/components/Link/Link.css"
-    ],
-    "replaces": [
-      "a"
-    ],
+    "files": ["src/components/Link/Link.tsx", "src/components/Link/Link.css"],
+    "replaces": ["a"],
     "props": {
-      "variant": [
-        "default",
-        "subtle"
-      ]
+      "variant": ["default", "subtle"]
     },
-    "locked": [
-      "color",
-      "text-decoration"
-    ]
+    "locked": ["color", "text-decoration"]
   },
   "Input": {
     "usage": "Single-line text entry, always inside a Field.",
     "import": "@/components/Input",
-    "files": [
-      "src/components/Input/Input.tsx",
-      "src/components/Input/Input.css"
-    ],
-    "replaces": [
-      "input"
-    ],
+    "files": ["src/components/Input/Input.tsx", "src/components/Input/Input.css"],
+    "replaces": ["input"],
     "props": {
-      "size": [
-        "sm",
-        "md"
-      ]
+      "size": ["sm", "md"]
     },
-    "locked": [
-      "border",
-      "border-radius",
-      "height",
-      "padding",
-      "background"
-    ]
+    "locked": ["border", "border-radius", "height", "padding", "background"]
   },
   "Textarea": {
     "usage": "Multi-line text entry, always inside a Field.",
     "import": "@/components/Textarea",
-    "files": [
-      "src/components/Textarea/Textarea.tsx",
-      "src/components/Textarea/Textarea.css"
-    ],
-    "replaces": [
-      "textarea"
-    ],
-    "locked": [
-      "border",
-      "border-radius",
-      "padding",
-      "background"
-    ]
+    "files": ["src/components/Textarea/Textarea.tsx", "src/components/Textarea/Textarea.css"],
+    "replaces": ["textarea"],
+    "locked": ["border", "border-radius", "padding", "background"]
   },
   "Select": {
     "usage": "Choosing one of up to 12 known options. More options: Combobox.",
     "import": "@/components/Select",
-    "files": [
-      "src/components/Select/Select.tsx",
-      "src/components/Select/Select.css"
-    ],
-    "replaces": [
-      "select"
-    ],
+    "files": ["src/components/Select/Select.tsx", "src/components/Select/Select.css"],
+    "replaces": ["select"],
     "props": {
-      "size": [
-        "sm",
-        "md"
-      ]
+      "size": ["sm", "md"]
     },
-    "locked": [
-      "border",
-      "border-radius",
-      "height",
-      "padding",
-      "background"
-    ]
+    "locked": ["border", "border-radius", "height", "padding", "background"]
   },
   "Combobox": {
     "usage": "Choosing from many options with search.",
     "import": "@/components/Combobox",
-    "files": [
-      "src/components/Combobox/Combobox.tsx",
-      "src/components/Combobox/Combobox.css"
-    ],
-    "locked": [
-      "border",
-      "border-radius",
-      "height",
-      "padding"
-    ]
+    "files": ["src/components/Combobox/Combobox.tsx", "src/components/Combobox/Combobox.css"],
+    "locked": ["border", "border-radius", "height", "padding"]
   },
   "Checkbox": {
     "usage": "Turning one option on or off inside a form, or selecting table rows.",
     "import": "@/components/Checkbox",
-    "files": [
-      "src/components/Checkbox/Checkbox.tsx",
-      "src/components/Checkbox/Checkbox.css"
-    ],
-    "locked": [
-      "width",
-      "height",
-      "border-radius",
-      "background"
-    ]
+    "files": ["src/components/Checkbox/Checkbox.tsx", "src/components/Checkbox/Checkbox.css"],
+    "locked": ["width", "height", "border-radius", "background"]
   },
   "Radio": {
     "usage": "Choosing one of 2-5 options shown at once.",
     "import": "@/components/Radio",
-    "files": [
-      "src/components/Radio/Radio.tsx",
-      "src/components/Radio/Radio.css"
-    ],
-    "locked": [
-      "width",
-      "height",
-      "border-radius",
-      "background"
-    ]
+    "files": ["src/components/Radio/Radio.tsx", "src/components/Radio/Radio.css"],
+    "locked": ["width", "height", "border-radius", "background"]
   },
   "Switch": {
     "usage": "A setting that applies immediately, without a save button.",
     "import": "@/components/Switch",
-    "files": [
-      "src/components/Switch/Switch.tsx",
-      "src/components/Switch/Switch.css"
-    ],
+    "files": ["src/components/Switch/Switch.tsx", "src/components/Switch/Switch.css"],
     "props": {
-      "size": [
-        "sm",
-        "md"
-      ]
+      "size": ["sm", "md"]
     },
-    "locked": [
-      "width",
-      "height",
-      "border-radius",
-      "background"
-    ]
+    "locked": ["width", "height", "border-radius", "background"]
   },
   "Field": {
     "usage": "The label, help text and error message around every form control.",
     "import": "@/components/Field",
-    "files": [
-      "src/components/Field/Field.tsx",
-      "src/components/Field/Field.css"
-    ],
-    "replaces": [
-      "label"
-    ],
-    "locked": [
-      "gap",
-      "font-size",
-      "color"
-    ]
+    "files": ["src/components/Field/Field.tsx", "src/components/Field/Field.css"],
+    "replaces": ["label"],
+    "locked": ["gap", "font-size", "color"]
   },
   "SearchField": {
     "usage": "Searching and filtering a list or table.",
     "import": "@/components/SearchField",
-    "files": [
-      "src/components/SearchField/SearchField.tsx",
-      "src/components/SearchField/SearchField.css"
-    ],
+    "files": ["src/components/SearchField/SearchField.tsx", "src/components/SearchField/SearchField.css"],
     "props": {
-      "size": [
-        "sm",
-        "md"
-      ]
+      "size": ["sm", "md"]
     },
-    "locked": [
-      "border",
-      "border-radius",
-      "height",
-      "padding"
-    ]
+    "locked": ["border", "border-radius", "height", "padding"]
   },
   "Card": {
     "usage": "A group of related content on a page: summaries, settings sections, grid items.",
     "import": "@/components/Card",
-    "files": [
-      "src/components/Card/Card.tsx",
-      "src/components/Card/Card.css"
-    ],
+    "files": ["src/components/Card/Card.tsx", "src/components/Card/Card.css"],
     "props": {
-      "variant": [
-        "default",
-        "interactive",
-        "selected"
-      ]
+      "variant": ["default", "interactive", "selected"]
     },
-    "locked": [
-      "background",
-      "padding",
-      "border-radius",
-      "border",
-      "box-shadow"
-    ]
+    "locked": ["background", "padding", "border-radius", "border", "box-shadow"]
   },
   "Badge": {
     "usage": "A short status next to a name: Active, Draft, Failed.",
     "import": "@/components/Badge",
-    "files": [
-      "src/components/Badge/Badge.tsx",
-      "src/components/Badge/Badge.css"
-    ],
+    "files": ["src/components/Badge/Badge.tsx", "src/components/Badge/Badge.css"],
     "props": {
-      "tone": [
-        "neutral",
-        "accent",
-        "success",
-        "warning",
-        "danger"
-      ],
-      "size": [
-        "sm",
-        "md"
-      ]
+      "tone": ["neutral", "accent", "success", "warning", "danger"],
+      "size": ["sm", "md"]
     },
-    "locked": [
-      "background",
-      "color",
-      "padding",
-      "border-radius",
-      "font-size"
-    ]
+    "locked": ["background", "color", "padding", "border-radius", "font-size"]
   },
   "Tag": {
     "usage": "A removable label: filters, keywords, categories.",
     "import": "@/components/Tag",
-    "files": [
-      "src/components/Tag/Tag.tsx",
-      "src/components/Tag/Tag.css"
-    ],
+    "files": ["src/components/Tag/Tag.tsx", "src/components/Tag/Tag.css"],
     "props": {
-      "removable": [
-        "true",
-        "false"
-      ]
+      "removable": ["true", "false"]
     },
-    "locked": [
-      "background",
-      "color",
-      "padding",
-      "border-radius"
-    ]
+    "locked": ["background", "color", "padding", "border-radius"]
   },
   "Avatar": {
     "usage": "A person or team, with initials when there is no image.",
     "import": "@/components/Avatar",
-    "files": [
-      "src/components/Avatar/Avatar.tsx",
-      "src/components/Avatar/Avatar.css"
-    ],
-    "replaces": [
-      "img"
-    ],
+    "files": ["src/components/Avatar/Avatar.tsx", "src/components/Avatar/Avatar.css"],
+    "replaces": ["img"],
     "props": {
-      "size": [
-        "sm",
-        "md",
-        "lg"
-      ]
+      "size": ["sm", "md", "lg"]
     },
-    "locked": [
-      "width",
-      "height",
-      "border-radius"
-    ]
+    "locked": ["width", "height", "border-radius"]
   },
   "Thumbnail": {
     "usage": "An image preview in grids and table rows, with a fixed aspect ratio and a placeholder while loading.",
     "import": "@/components/Thumbnail",
-    "files": [
-      "src/components/Thumbnail/Thumbnail.tsx",
-      "src/components/Thumbnail/Thumbnail.css"
-    ],
-    "replaces": [
-      "img"
-    ],
+    "files": ["src/components/Thumbnail/Thumbnail.tsx", "src/components/Thumbnail/Thumbnail.css"],
+    "replaces": ["img"],
     "props": {
-      "size": [
-        "sm",
-        "md"
-      ],
-      "ratio": [
-        "square",
-        "landscape"
-      ]
+      "size": ["sm", "md"],
+      "ratio": ["square", "landscape"]
     },
-    "locked": [
-      "width",
-      "height",
-      "border-radius",
-      "object-fit"
-    ]
+    "locked": ["width", "height", "border-radius", "object-fit"]
   },
   "Tooltip": {
     "usage": "A short label for an icon or truncated text, on hover and focus.",
     "import": "@/components/Tooltip",
-    "files": [
-      "src/components/Tooltip/Tooltip.tsx",
-      "src/components/Tooltip/Tooltip.css"
-    ],
+    "files": ["src/components/Tooltip/Tooltip.tsx", "src/components/Tooltip/Tooltip.css"],
     "props": {
-      "placement": [
-        "top",
-        "bottom",
-        "left",
-        "right"
-      ]
+      "placement": ["top", "bottom", "left", "right"]
     },
-    "locked": [
-      "background",
-      "color",
-      "padding",
-      "border-radius",
-      "font-size"
-    ]
+    "locked": ["background", "color", "padding", "border-radius", "font-size"]
   },
   "Modal": {
     "usage": "A focused task or detail on top of the page: forms, confirmations, a record's details. Has a title, body and footer actions.",
     "import": "@/components/Modal",
-    "files": [
-      "src/components/Modal/Modal.tsx",
-      "src/components/Modal/Modal.css"
-    ],
-    "replaces": [
-      "dialog"
-    ],
+    "files": ["src/components/Modal/Modal.tsx", "src/components/Modal/Modal.css"],
+    "replaces": ["dialog"],
     "props": {
-      "size": [
-        "sm",
-        "md",
-        "lg"
-      ]
+      "size": ["sm", "md", "lg"]
     },
-    "locked": [
-      "background",
-      "padding",
-      "border-radius",
-      "box-shadow",
-      "width"
-    ]
+    "locked": ["background", "padding", "border-radius", "box-shadow", "width"]
   },
   "Drawer": {
     "usage": "Editing or inspecting one item next to a list, from the right edge.",
     "import": "@/components/Drawer",
-    "files": [
-      "src/components/Drawer/Drawer.tsx",
-      "src/components/Drawer/Drawer.css"
-    ],
+    "files": ["src/components/Drawer/Drawer.tsx", "src/components/Drawer/Drawer.css"],
     "props": {
-      "size": [
-        "md",
-        "lg"
-      ]
+      "size": ["md", "lg"]
     },
-    "locked": [
-      "background",
-      "padding",
-      "box-shadow",
-      "width"
-    ]
+    "locked": ["background", "padding", "box-shadow", "width"]
   },
   "Table": {
     "usage": "Rows of records with columns: sortable headers, row selection, row actions. Wrap in a Card for a border.",
     "import": "@/components/Table",
-    "files": [
-      "src/components/Table/Table.tsx",
-      "src/components/Table/Table.css"
-    ],
-    "replaces": [
-      "table"
-    ],
+    "files": ["src/components/Table/Table.tsx", "src/components/Table/Table.css"],
+    "replaces": ["table"],
     "props": {
-      "density": [
-        "compact",
-        "default"
-      ]
+      "density": ["compact", "default"]
     },
-    "locked": [
-      "border-collapse",
-      "font-size",
-      "padding",
-      "background"
-    ]
+    "locked": ["border-collapse", "font-size", "padding", "background"]
   },
   "Pagination": {
     "usage": "Paging through tables and lists longer than 25 items.",
     "import": "@/components/Pagination",
-    "files": [
-      "src/components/Pagination/Pagination.tsx",
-      "src/components/Pagination/Pagination.css"
-    ],
-    "locked": [
-      "gap",
-      "height"
-    ]
+    "files": ["src/components/Pagination/Pagination.tsx", "src/components/Pagination/Pagination.css"],
+    "locked": ["gap", "height"]
   },
   "Tabs": {
     "usage": "Switching between views of the same object.",
     "import": "@/components/Tabs",
-    "files": [
-      "src/components/Tabs/Tabs.tsx",
-      "src/components/Tabs/Tabs.css"
-    ],
+    "files": ["src/components/Tabs/Tabs.tsx", "src/components/Tabs/Tabs.css"],
     "props": {
-      "variant": [
-        "underline",
-        "pill"
-      ]
+      "variant": ["underline", "pill"]
     },
-    "locked": [
-      "border",
-      "gap",
-      "padding",
-      "font-weight"
-    ]
+    "locked": ["border", "gap", "padding", "font-weight"]
   },
   "Breadcrumbs": {
     "usage": "Showing where a page sits; above the page title on nested pages.",
     "import": "@/components/Breadcrumbs",
-    "files": [
-      "src/components/Breadcrumbs/Breadcrumbs.tsx",
-      "src/components/Breadcrumbs/Breadcrumbs.css"
-    ],
-    "locked": [
-      "gap",
-      "font-size",
-      "color"
-    ]
+    "files": ["src/components/Breadcrumbs/Breadcrumbs.tsx", "src/components/Breadcrumbs/Breadcrumbs.css"],
+    "locked": ["gap", "font-size", "color"]
   },
   "EmptyState": {
     "usage": "A list or table with nothing in it yet: an icon, a headline, a sentence and one action.",
     "import": "@/components/EmptyState",
-    "files": [
-      "src/components/EmptyState/EmptyState.tsx",
-      "src/components/EmptyState/EmptyState.css"
-    ],
+    "files": ["src/components/EmptyState/EmptyState.tsx", "src/components/EmptyState/EmptyState.css"],
     "props": {
-      "size": [
-        "sm",
-        "lg"
-      ]
+      "size": ["sm", "lg"]
     },
-    "locked": [
-      "padding",
-      "text-align",
-      "gap"
-    ]
+    "locked": ["padding", "text-align", "gap"]
   },
   "Spinner": {
     "usage": "Loading that takes under 2 seconds. Longer: a skeleton.",
     "import": "@/components/Spinner",
-    "files": [
-      "src/components/Spinner/Spinner.tsx",
-      "src/components/Spinner/Spinner.css"
-    ],
+    "files": ["src/components/Spinner/Spinner.tsx", "src/components/Spinner/Spinner.css"],
     "props": {
-      "size": [
-        "sm",
-        "md",
-        "lg"
-      ]
+      "size": ["sm", "md", "lg"]
     },
-    "locked": [
-      "width",
-      "height",
-      "border-width"
-    ]
+    "locked": ["width", "height", "border-width"]
   },
   "Skeleton": {
     "usage": "A placeholder shaped like the content while it loads.",
     "import": "@/components/Skeleton",
-    "files": [
-      "src/components/Skeleton/Skeleton.tsx",
-      "src/components/Skeleton/Skeleton.css"
-    ],
+    "files": ["src/components/Skeleton/Skeleton.tsx", "src/components/Skeleton/Skeleton.css"],
     "props": {
-      "shape": [
-        "text",
-        "rect",
-        "circle"
-      ]
+      "shape": ["text", "rect", "circle"]
     },
-    "locked": [
-      "background",
-      "border-radius",
-      "animation"
-    ]
+    "locked": ["background", "border-radius", "animation"]
   },
   "Toast": {
     "usage": "Confirming an action finished, bottom right, for 5 seconds.",
     "import": "@/components/Toast",
-    "files": [
-      "src/components/Toast/Toast.tsx",
-      "src/components/Toast/Toast.css"
-    ],
+    "files": ["src/components/Toast/Toast.tsx", "src/components/Toast/Toast.css"],
     "props": {
-      "tone": [
-        "neutral",
-        "success",
-        "danger"
-      ]
+      "tone": ["neutral", "success", "danger"]
     },
-    "locked": [
-      "background",
-      "color",
-      "padding",
-      "border-radius",
-      "box-shadow"
-    ]
+    "locked": ["background", "color", "padding", "border-radius", "box-shadow"]
   },
   "Alert": {
     "usage": "A message about the whole page or section that stays until resolved.",
     "import": "@/components/Alert",
-    "files": [
-      "src/components/Alert/Alert.tsx",
-      "src/components/Alert/Alert.css"
-    ],
+    "files": ["src/components/Alert/Alert.tsx", "src/components/Alert/Alert.css"],
     "props": {
-      "tone": [
-        "info",
-        "success",
-        "warning",
-        "danger"
-      ]
+      "tone": ["info", "success", "warning", "danger"]
     },
-    "locked": [
-      "background",
-      "color",
-      "padding",
-      "border-radius",
-      "border"
-    ]
+    "locked": ["background", "color", "padding", "border-radius", "border"]
   },
   "ProgressBar": {
     "usage": "Progress of an upload or a multi-step task.",
     "import": "@/components/ProgressBar",
-    "files": [
-      "src/components/ProgressBar/ProgressBar.tsx",
-      "src/components/ProgressBar/ProgressBar.css"
-    ],
-    "replaces": [
-      "progress"
-    ],
+    "files": ["src/components/ProgressBar/ProgressBar.tsx", "src/components/ProgressBar/ProgressBar.css"],
+    "replaces": ["progress"],
     "props": {
-      "tone": [
-        "accent",
-        "success",
-        "danger"
-      ]
+      "tone": ["accent", "success", "danger"]
     },
-    "locked": [
-      "height",
-      "border-radius",
-      "background"
-    ]
+    "locked": ["height", "border-radius", "background"]
   },
   "TopNav": {
     "usage": "The bar at the top of every app page: logo, global search, notifications, the user menu.",
     "import": "@/components/TopNav",
-    "files": [
-      "src/components/TopNav/TopNav.tsx",
-      "src/components/TopNav/TopNav.css"
-    ],
-    "replaces": [
-      "header"
-    ],
-    "locked": [
-      "height",
-      "background",
-      "border-bottom",
-      "padding"
-    ]
+    "files": ["src/components/TopNav/TopNav.tsx", "src/components/TopNav/TopNav.css"],
+    "replaces": ["header"],
+    "locked": ["height", "background", "border-bottom", "padding"]
   },
   "SideMenu": {
     "usage": "The app's main navigation on the left of every app page.",
     "import": "@/components/SideMenu",
-    "files": [
-      "src/components/SideMenu/SideMenu.tsx",
-      "src/components/SideMenu/SideMenu.css"
-    ],
-    "replaces": [
-      "aside"
-    ],
-    "locked": [
-      "width",
-      "background",
-      "border-right",
-      "padding"
-    ]
+    "files": ["src/components/SideMenu/SideMenu.tsx", "src/components/SideMenu/SideMenu.css"],
+    "replaces": ["aside"],
+    "locked": ["width", "background", "border-right", "padding"]
   },
   "Footer": {
     "usage": "The bottom of every app page: version, links to help and status.",
     "import": "@/components/Footer",
-    "files": [
-      "src/components/Footer/Footer.tsx",
-      "src/components/Footer/Footer.css"
-    ],
-    "replaces": [
-      "footer"
-    ],
-    "locked": [
-      "padding",
-      "border-top",
-      "color",
-      "font-size"
-    ]
+    "files": ["src/components/Footer/Footer.tsx", "src/components/Footer/Footer.css"],
+    "replaces": ["footer"],
+    "locked": ["padding", "border-top", "color", "font-size"]
   },
   "PageHeader": {
     "usage": "The title of a page with its breadcrumbs, description and primary actions.",
     "import": "@/components/PageHeader",
-    "files": [
-      "src/components/PageHeader/PageHeader.tsx",
-      "src/components/PageHeader/PageHeader.css"
-    ],
-    "locked": [
-      "padding",
-      "gap",
-      "border-bottom"
-    ]
+    "files": ["src/components/PageHeader/PageHeader.tsx", "src/components/PageHeader/PageHeader.css"],
+    "locked": ["padding", "gap", "border-bottom"]
   },
   "AppShell": {
     "usage": "The layout of every app page: TopNav, SideMenu, the page and Footer. Every new page renders inside it.",
     "import": "@/components/AppShell",
-    "files": [
-      "src/components/AppShell/AppShell.tsx",
-      "src/components/AppShell/AppShell.css"
-    ],
-    "locked": [
-      "display",
-      "grid-template-columns",
-      "min-height"
-    ]
+    "files": ["src/components/AppShell/AppShell.tsx", "src/components/AppShell/AppShell.css"],
+    "locked": ["display", "grid-template-columns", "min-height"]
   },
   "Stack": {
     "usage": "Vertical or horizontal spacing between children, by a space token.",
     "import": "@/components/Stack",
-    "files": [
-      "src/components/Stack/Stack.tsx",
-      "src/components/Stack/Stack.css"
-    ],
+    "files": ["src/components/Stack/Stack.tsx", "src/components/Stack/Stack.css"],
     "props": {
-      "direction": [
-        "row",
-        "column"
-      ],
-      "gap": [
-        "1",
-        "2",
-        "3",
-        "4",
-        "6",
-        "8"
-      ]
+      "direction": ["row", "column"],
+      "gap": ["1", "2", "3", "4", "6", "8"]
     },
-    "locked": [
-      "display",
-      "flex-direction",
-      "gap"
-    ]
+    "locked": ["display", "flex-direction", "gap"]
   }
 }

@@ -8,9 +8,13 @@ import './Table.css'
  * and an accessible name from its label, children or aria-label.
  * See design/components.json for the variants and the properties this component owns.
  */
-export interface TableProps extends Omit<ComponentPropsWithoutRef<'table'>, 'children'> {
+export interface TableProps extends Omit<ComponentPropsWithoutRef<'table'>, 'children' | 'caption' | 'stickyHeader'> {
   /** Density of the table. Default: compact. */
   density?: 'compact' | 'default'
+  /** Accessible caption, visually hidden. */
+  caption?: string
+  /** Keep the header row visible on scroll. */
+  stickyHeader?: boolean
   /** Content of the table. */
   children?: ReactNode
 }

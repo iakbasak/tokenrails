@@ -8,7 +8,13 @@ import './Field.css'
  * and an accessible name from its label, children or aria-label.
  * See design/components.json for the variants and the properties this component owns.
  */
-export interface FieldProps extends Omit<ComponentPropsWithoutRef<'div'>, 'children'> {
+export interface FieldProps extends Omit<ComponentPropsWithoutRef<'div'>, 'children' | 'label' | 'help' | 'error'> {
+  /** The label. */
+  label?: string
+  /** Help text under the control. */
+  help?: string
+  /** Error message; turns the control red. */
+  error?: string
   /** Content of the field. */
   children?: ReactNode
 }

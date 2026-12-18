@@ -8,9 +8,17 @@ import './Modal.css'
  * and an accessible name from its label, children or aria-label.
  * See design/components.json for the variants and the properties this component owns.
  */
-export interface ModalProps extends Omit<ComponentPropsWithoutRef<'div'>, 'children'> {
+export interface ModalProps extends Omit<ComponentPropsWithoutRef<'div'>, 'children' | 'open' | 'onClose' | 'title' | 'footer'> {
   /** Size of the modal. Default: sm. */
   size?: 'sm' | 'md' | 'lg'
+  /** Whether the modal shows. */
+  open?: boolean
+  /** Called on Escape, the close button and a click on the scrim. */
+  onClose?: () => void
+  /** Heading, also the accessible name. */
+  title?: string
+  /** Actions, right aligned: secondary first, primary last. */
+  footer?: ReactNode
   /** Content of the modal. */
   children?: ReactNode
 }

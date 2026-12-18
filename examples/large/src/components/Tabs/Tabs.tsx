@@ -8,9 +8,15 @@ import './Tabs.css'
  * and an accessible name from its label, children or aria-label.
  * See design/components.json for the variants and the properties this component owns.
  */
-export interface TabsProps extends Omit<ComponentPropsWithoutRef<'div'>, 'children'> {
+export interface TabsProps extends Omit<ComponentPropsWithoutRef<'div'>, 'children' | 'items' | 'value' | 'onChange'> {
   /** Variant of the tabs. Default: underline. */
   variant?: 'underline' | 'pill'
+  /** The tabs. */
+  items?: { key: string; label: string }[]
+  /** Selected key. */
+  value?: string
+  /** Called when a tab is chosen. */
+  onChange?: (key: string) => void
   /** Content of the tabs. */
   children?: ReactNode
 }
