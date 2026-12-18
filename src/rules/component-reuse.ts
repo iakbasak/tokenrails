@@ -1,4 +1,4 @@
-import { howToUse, isOwnFile, lockedBy, type Component } from '../core/components.js'
+import { aboutComponent, howToUse, isOwnFile, lockedBy, type Component } from '../core/components.js'
 import { blocks } from '../core/css.js'
 import { classes, elements } from '../core/markup.js'
 import type { Finding, Rule } from '../core/types.js'
@@ -34,6 +34,7 @@ export const componentReuse: Rule = {
               message: `.${cls} re-creates ${c.name} (${owned.join(', ')})`,
               found: `.${cls}`,
               suggestion: howToUse(c),
+              detail: aboutComponent(c),
             })
           }
       return findings
@@ -50,6 +51,7 @@ export const componentReuse: Rule = {
           message: c.class ? `<${tag}> without the class ${c.class}` : `hand-written <${tag}> where ${c.name} exists`,
           found: `<${tag}>`,
           suggestion: howToUse(c),
+          detail: aboutComponent(c),
         })
       }
     }

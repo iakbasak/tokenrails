@@ -70,5 +70,6 @@ export function format(f: Finding, cwd: string): string {
   const file = relative(cwd, f.file).replaceAll('\\', '/')
   const where = f.line ? `${file}:${f.line}` : file
   const fix = f.suggestion ? `\n    use ${f.suggestion}` : ''
-  return `${where}  ${f.rule}  ${f.message}${fix}`
+  const detail = f.detail ? `\n    ${f.detail}` : ''
+  return `${where}  ${f.rule}  ${f.message}${fix}${detail}`
 }

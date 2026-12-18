@@ -4,6 +4,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+### Added
+
+- In a hook, editing a shared component's own files (listed under `files` in the guidelines) brings a notice, once per component per session: it names the files that use the component, and says to add a variant or build on it from outside unless the person asked to change that component.
+- `component-registry` rule: a new component in the system's component folder that the guidelines don't list is reported. When it looks like one the system has, by name (`CustomDialog`, `PrimaryButton`, common aliases such as dropdown or snackbar) or by the element it renders, the finding names that one to use instead.
+- Component findings carry the component's usage note, variants and the props its source declares, so the agent can use it without opening its source.
+
 ### Fixed
 
 - On Windows, `exclude`, `tokens` and `css` paths matched nothing, because file paths there use backslashes: the compiled token CSS and excluded files were checked, with dozens of false findings. Paths are now compared with forward slashes, and written as `./src/x.css` or `src\\x.css` they match too. CI runs the tests on Windows.

@@ -23,6 +23,8 @@ export interface Component {
   modifiers?: string[]
   /** CSS properties the component owns, which a page must not override: `padding`, `background`. */
   locked: string[]
+  /** The props its source declares beyond its variants: `open?: boolean`, `onClose?: () => void`. */
+  api?: string[]
 }
 
 type Guideline = Partial<Omit<Component, 'name'>>
@@ -53,7 +55,35 @@ export function loadComponents(cwd: string, path: string | undefined): Component
     if (path) throw new Error(`Component guidelines not found: ${path}`)
     return []
   }
-  return readComponents(readFileSync(file, 'utf8'), cwd)
+  return readComponents(readFileSync(file, 'utf8'), cwd).map((c) => {
+    const source = c.files.find((f) => /\.(tsx|jsx)$/.test(f) && existsSync(f))
+    const api = source ? declaredProps(readFileSync(source, 'utf8'), Object.keys(c.props)) : []
+    return api.length ? { ...c, api } : c
+  })
+}
+
+/**
+ * The props a component declares in its source, beyond the variants its guideline lists: `open: boolean`,
+ * `onClose: () => void`. Read from `interface …Props { … }`, so the agent need not open the file.
+ */
+export function declaredProps(source: string, skip: string[]): string[] {
+  const body = source.match(/interface\s+\w*Props\b[^{]*\{([\s\S]*?)\n\}/)?.[1]
+  if (!body) return []
+  const out: string[] = []
+  for (const m of body.matchAll(/^\s*(?:readonly\s+)?([A-Za-z_$][\w$]*)(\?)?\s*:\s*(.+?)\s*;?\s*$/gm)) {
+    const [, name, optional, type] = m
+    if (name === 'children' || name === 'className' || skip.includes(name)) continue
+    out.push(`${name}${optional ?? ''}: ${type}`)
+  }
+  return out
+}
+
+/** A component's usage note, variants and props in one line, for a finding: the agent uses it without opening its source. */
+export function aboutComponent(c: Component): string | undefined {
+  const variants = Object.entries(c.props).map(([p, v]) => `${p}=${v.join('|')}`)
+  const parts = [c.usage?.replace(/\.$/, ''), variants.length ? variants.join('; ') : undefined, c.api?.length ? `props ${c.api.join('; ')}` : undefined]
+  const text = parts.filter(Boolean).join('. ')
+  return text ? `${c.name}: ${text}.` : undefined
 }
 
 /** Is this file one of the component's own, where it is defined? */

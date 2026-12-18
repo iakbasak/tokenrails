@@ -1,5 +1,6 @@
 import type { Rule } from '../core/types.js'
 import { componentOverrides } from './component-overrides.js'
+import { componentRegistry } from './component-registry.js'
 import { componentReuse } from './component-reuse.js'
 import { componentVariants } from './component-variants.js'
 import { cssInJs } from './css-in-js.js'
@@ -18,6 +19,7 @@ export const rules: Rule[] = [
   objectStyles,
   markupValues,
   componentReuse,
+  componentRegistry,
   componentVariants,
   componentOverrides,
 ]

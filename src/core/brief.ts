@@ -1,24 +1,9 @@
-import type { Component } from './components.js'
+import { declaredProps, type Component } from './components.js'
+export { declaredProps }
 import type { Config } from './config.js'
 import type { Token, TokenSet } from './types.js'
 
 const ref = (t: Token) => t.ref ?? `--${t.name}`
-
-/**
- * The props a component declares in its source, beyond the variants its guideline lists: `open: boolean`,
- * `onClose: () => void`. Read from `interface …Props { … }` in its .tsx/.jsx file, so the agent need not open it.
- */
-export function declaredProps(source: string, skip: string[]): string[] {
-  const body = source.match(/interface\s+\w*Props\b[^{]*\{([\s\S]*?)\n\}/)?.[1]
-  if (!body) return []
-  const out: string[] = []
-  for (const m of body.matchAll(/^\s*(?:readonly\s+)?([A-Za-z_$][\w$]*)(\?)?\s*:\s*(.+?)\s*;?\s*$/gm)) {
-    const [, name, optional, type] = m
-    if (name === 'children' || name === 'className' || skip.includes(name)) continue
-    out.push(`${name}${optional ?? ''}: ${type}`)
-  }
-  return out
-}
 
 /**
  * The whole design system in one short read: every token with its value and usage note, every component with its
@@ -61,7 +46,7 @@ export function brief(set: TokenSet, components: Component[], config: Config, re
         .filter((f) => /\.(tsx|jsx|ts)$/.test(f))
         .map(read)
         .find(Boolean)
-      const declared = source ? declaredProps(source, Object.keys(c.props)) : []
+      const declared = c.api ?? (source ? declaredProps(source, Object.keys(c.props)) : [])
       if (declared.length) parts.push(`props ${declared.join('; ')}`)
       if (c.modifiers?.length) parts.push(`modifiers: ${c.modifiers.map((m) => `${c.class}--${m}`).join(', ')}`)
       if (c.replaces.length) parts.push(`instead of <${c.replaces.join('>, <')}>`)
