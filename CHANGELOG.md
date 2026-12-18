@@ -4,6 +4,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [0.7.0] - 2026-12-18
+
 ### Added
 
 - In a hook, editing a shared component's own files (listed under `files` in the guidelines) brings a notice, once per component per session: it names the files that use the component, and says to add a variant or build on it from outside unless the person asked to change that component.

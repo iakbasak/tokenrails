@@ -14,4 +14,4 @@ if [ -f .claude/settings.json ] && grep -q 'tokenrails check --hook' .claude/set
 if [ -x node_modules/.bin/tokenrails ]; then
   exec node_modules/.bin/tokenrails check --hook
 fi
-exec npx --yes tokenrails@0.6.0 check --hook
+exec npx --yes tokenrails@0.7.0 check --hook
