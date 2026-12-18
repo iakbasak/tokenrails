@@ -1,0 +1,9 @@
+$brand: #7a3e1d; // expect: var(--brand)
+$gap: 16px; // expect: var(--space-4)
+:root {
+  --old-blue: #1d4ed8; /* expect: flag */
+  --gutter: var(--space-4); /* expect: ok */
+}
+.header { color: $brand; padding: $gap; } /* expect: ok */
+.legacy { color: var(--old-blue); } /* expect: ok */
+.important { padding: 16px !important; } /* expect: var(--space-4) */
