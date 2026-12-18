@@ -1,6 +1,6 @@
 # Tokenrails
 
-**Keep AI agents on your design system.**
+**Keep your design system. Make AI work with it.**
 
 [![CI](https://github.com/iakbasak/tokenrails/actions/workflows/ci.yml/badge.svg)](https://github.com/iakbasak/tokenrails/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-lightgrey)](LICENSE)
