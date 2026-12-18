@@ -135,6 +135,22 @@ describe('cli', () => {
     expect(readFileSync(join(dir, 'src/tokens.css'), 'utf8')).toContain('--space-4b: 16px;')
   })
 
+  it('in a hook, tells the agent once per session that a shared component changes every page using it', () => {
+    const dir = mkdtempSync(join(tmpdir(), 'tokenrails-'))
+    cpSync(resolve('examples/large'), dir, { recursive: true })
+    const session = `test-${Date.now()}`
+    const edit = (file: string, session_id?: string) =>
+      run(dir, ['check', '--hook'], JSON.stringify({ session_id, tool_input: { file_path: join(dir, file) } }))
+    const first = edit('src/components/Modal/Modal.css', session)
+    expect(first.status).toBe(2)
+    expect(first.stderr).toContain('Modal is a shared component')
+    expect(first.stderr).toContain('carry on and say so')
+    expect(edit('src/components/Modal/Modal.tsx', session).status).toBe(0)
+    expect(edit('src/components/Button/Button.css', session).stderr).toMatch(/Button is a shared component: \d+ file\(s\) use it \(src\/pages\//)
+    // pages are not shared components
+    expect(edit('src/pages/pages.css', session).status).toBe(0)
+  })
+
   it('init --plugin adds only the config, since the plugin brings the skill and the hook', () => {
     const dir = mkdtempSync(join(tmpdir(), 'tokenrails-'))
     cpSync(resolve('tests/fixtures/components'), dir, { recursive: true })
