@@ -10,7 +10,7 @@ inputs:
     description: Check every stylesheet and component, not only the ones the pull request changes
     default: 'false'
   sarif:
-    description: Also upload the findings to GitHub code scanning (needs `security-events: write`)
+    description: 'Also upload the findings to GitHub code scanning (the job needs the security-events write permission)'
     default: 'false'
   working-directory:
     description: The folder that holds .tokenrails.json
