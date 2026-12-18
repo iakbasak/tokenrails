@@ -220,7 +220,7 @@ Tokens keep values on the system; components keep whole controls on it. List you
 | ------------------------ | ------------------------------------------------------------------------------------------------------ |
 | Claude Design System     | `tokens.json` with `name`, `value` and `usage` per token                                               |
 | W3C Design Tokens (DTCG) | JSON with `$value` and `$description`                                                                  |
-| CSS custom properties    | `--name: value;`, with a `/* usage */` comment on the line above                                       |
+| CSS custom properties    | `--name: value;`, with a `/* usage */` comment on the line above or after it (Primer's format)         |
 | Tailwind v4 theme        | the CSS file with your `@theme { --color-*: …; --spacing-*: … }` block                                 |
 | Tailwind v3 config       | `tailwind.config.js` (`.cjs`, `.mjs`, `.ts`): `theme` and `theme.extend`, with comments as usage notes |
 | Figma variables          | planned                                                                                                |

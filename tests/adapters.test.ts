@@ -24,6 +24,26 @@ describe('adapters', () => {
     ])
   })
 
+  it('reads a usage note after the declaration, keeps the first of a repeated name, and resolves aliases', () => {
+    const css = [
+      ':root {',
+      '  --base-size-16: 1rem;',
+      '  --space-lg: var(--base-size-16); /** Spacious spacing for major layout divisions. */',
+      '  --gap: var(--space-lg); /* Between cards */',
+      '  --ink: var(--not-here);',
+      '}',
+      '@media (prefers-color-scheme: dark) { :root {',
+      '  --space-lg: 2rem;',
+      '} }',
+    ].join('\n')
+    expect(readTokens('primer.css', css).tokens).toEqual([
+      { name: 'base-size-16', value: '1rem', usage: undefined },
+      { name: 'space-lg', value: '1rem', usage: 'Spacious spacing for major layout divisions.' },
+      { name: 'gap', value: '1rem', usage: 'Between cards' },
+      { name: 'ink', value: 'var(--not-here)', usage: undefined },
+    ])
+  })
+
   it('says which sources it supports when none fits', () => {
     expect(() => readTokens('tokens.yaml', 'ink: red')).toThrow(/Supported: claude-design-system, dtcg, tailwind-v3, css-variables/)
   })

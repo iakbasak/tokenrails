@@ -1,0 +1,42 @@
+/* An excerpt of Primer Primitives 11.10.1 (MIT, github.com/primer/primitives), as shipped: trailing usage notes, aliases, a theme repeated under a media query. */
+:root {
+  --base-size-16: 1rem;
+  --base-size-24: 1.5rem;
+  --base-size-4: 0.25rem;
+  --base-size-8: 0.5rem;
+  --base-zIndex-400: 400;
+  --base-duration-200: 200ms;
+  --base-text-size-sm: 0.875rem; /** 14px - Default body text size for UI. */
+  --base-text-weight-semibold: 600;
+}
+:root {
+  --space-lg: 1rem; /** Spacious spacing for major layout divisions and visual separation between content blocks. */
+  --space-sm: 0.5rem; /** Default spacing for most UI elements. Comfortable visual density for standard component layouts. */
+  --borderRadius-medium: 0.375rem; /** Scale token: 6px radius in the border-radius scale. Use when selecting a specific radius intentionally. */
+  --borderRadius-default: var(--borderRadius-medium); /** Semantic token: preferred default border radius for standard UI components. Use this in normal component code unless a specific radius is intentionally required. */
+  --zIndex-modal: 400; /** Modal dialogs and full-screen overlays. */
+  --text-body-size-medium: var(--base-text-size-sm);
+  --text-title-weight-large: var(--base-text-weight-semibold);
+  --text-title-shorthand-large: var(--text-title-weight-large) var(--text-title-size-large) / var(--text-title-lineHeight-large) var(--fontStack-sansSerifDisplay); /** Page headings for user-created objects, such as issues or pull requests. Utilize title (medium) styles on narrow viewports. */
+  --stack-gap-normal: 1rem;
+}
+[data-color-mode="light"][data-light-theme="light"],
+[data-color-mode="auto"][data-light-theme="light"] {
+  --bgColor-muted: #f6f8fa; /** Muted background for secondary content areas and subtle grouping */
+  --borderColor-default: #d1d9e0; /** Default border color for most UI elements */
+  --button-primary-bgColor-rest: var(--bgColor-success-emphasis);
+  --fgColor-muted: #59636e; /** Muted text for secondary content and less important information */
+  --avatar-bgColor: #ffffff;
+  --bgColor-default: #ffffff; /** Default background color for pages and main content areas */
+  --codeMirror-syntax-fgColor-comment: #1f2328;
+  --fgColor-black: #1f2328; /** Pure black text */
+  --fgColor-default: #1f2328; /** Default text color for primary content and headings */
+  --shadow-resting-small: 0 1px 1px 0 #1f23280a, 0 1px 2px 0 #1f232808; /** Small resting shadow for buttons and interactive elements */
+  --ansi-black: #1f2328; /** ANSI black for terminal text and backgrounds */
+  --color-ansi-black: var(--ansi-black); /** Deprecated. Use ansi.black instead. */
+}
+@media (prefers-color-scheme: light) {
+  [data-color-mode="auto"][data-light-theme="light"] {
+    --fgColor-default: #1f2328;
+  }
+}
