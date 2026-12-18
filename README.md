@@ -118,7 +118,7 @@ Most projects have their design values scattered through CSS rather than in a to
 
 Values used once are left out: they are the one-offs `check` then asks you to replace (`--min 1` keeps them). It never overwrites a token file; with one in place it writes `tokens.draft.json` next to it.
 
-The draft is a start, not a design system. Rename the tokens for their roles and rewrite each note as when to use it, since agents choose tokens by those notes. Claude can do the first pass: *"Rewrite the Draft notes in design/tokens.json from how the tokens are used."*
+The draft is a start, not a design system. Rename the tokens for their roles and rewrite each note as when to use it, since agents choose tokens by those notes. Claude can do the first pass: _"Rewrite the Draft notes in design/tokens.json from how the tokens are used."_
 
 ### As a Claude Code plugin
 
@@ -220,7 +220,7 @@ Tokens keep values on the system; components keep whole controls on it. List you
 | ------------------------ | ------------------------------------------------------------------------------------------------------ |
 | Claude Design System     | `tokens.json` with `name`, `value` and `usage` per token                                               |
 | W3C Design Tokens (DTCG) | JSON with `$value` and `$description`                                                                  |
-| CSS custom properties    | `--name: value;`, with a `/* usage */` comment on the line above                                       |
+| CSS custom properties    | `--name: value;`, with a `/* usage */` comment on the line above or after it (Primer's format)         |
 | Tailwind v4 theme        | the CSS file with your `@theme { --color-*: …; --spacing-*: … }` block                                 |
 | Tailwind v3 config       | `tailwind.config.js` (`.cjs`, `.mjs`, `.ts`): `theme` and `theme.extend`, with comments as usage notes |
 | Figma variables          | planned                                                                                                |

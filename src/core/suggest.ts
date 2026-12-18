@@ -3,20 +3,27 @@ import type { Token, TokenSet } from './types.js'
 /** How a stylesheet or inline style refers to a token: `var(--space-4)`, or `theme('spacing.4')` for a Tailwind v3 config. */
 export const refOf = (token: Token) => token.ref ?? `var(--${token.name})`
 
-/** Token name prefixes that fit a CSS property, most specific first. */
-const families: [RegExp, string[]][] = [
-  [/font-size/, ['text-', 'font-size-']],
-  [/line-height/, ['leading-']],
-  [/letter-spacing/, ['tracking-']],
-  [/font-weight/, ['weight-', 'font-weight-']],
-  [/z-index/, ['z-']],
-  [/opacity/, ['opacity-']],
-  [/radius/, ['radius-']],
-  [/shadow/, ['shadow-']],
-  [/transition|animation|duration|delay/, ['duration-', 'delay-']],
-  [/(padding|margin|gap|inset|top|right|bottom|left|width|height)/, ['space-', 'spacing-', 'size-']],
+/**
+ * Token name prefixes that fit a CSS property, most specific first, then words a token name may carry instead, for
+ * systems that name tokens their own way: Primer's `borderRadius-medium`, `zIndex-modal`, `text-body-lineHeight-small`.
+ */
+const families: [RegExp, string[], RegExp?][] = [
+  [/font-size/, ['text-', 'font-size-'], /(text|font).*size|fontsize/],
+  [/line-height/, ['leading-'], /lineheight|leading/],
+  [/letter-spacing/, ['tracking-'], /letterspacing|tracking/],
+  [/font-weight/, ['weight-', 'font-weight-'], /weight/],
+  [/z-index/, ['z-'], /zindex|z-index/],
+  [/opacity/, ['opacity-'], /opacity/],
+  [/radius/, ['radius-'], /radius/],
+  [/shadow/, ['shadow-'], /shadow/],
+  [/transition|animation|duration|delay/, ['duration-', 'delay-'], /duration|delay/],
+  [/(padding|margin|gap|inset|top|right|bottom|left|width|height)/, ['space-', 'spacing-', 'size-'], /space|spacing|gap|padding|margin|(^|-)size-\d/],
   [/(color|background|border|fill|stroke|outline)/, ['color-', '']],
 ]
+
+/** The family entry for a property; tokens fit it by prefix, or by a word in their name when none has the prefix. */
+const familyFor = (property: string) => families.find(([re]) => re.test(property))
+const byWord = (word: RegExp | undefined, list: Token[]) => (word ? list.filter((t) => word.test(t.name.toLowerCase())) : [])
 
 const NAMED: Record<string, string> = {
   white: '#ffffff',
@@ -72,15 +79,17 @@ const valuesOf = (t: Token) => [t.value, ...(t.values ?? [])]
 
 /** The tokens of the family a property takes, or every token when the property has no family. */
 function familyOf(property: string, tokens: TokenSet): Token[] | undefined {
-  const prefixes = families.find(([re]) => re.test(property))?.[1]
-  if (!prefixes) return undefined
+  const family = familyFor(property)
+  if (!family) return undefined
+  const [, prefixes, word] = family
   // Most specific prefix first, as in the table; '' (colours) matches every token, so it only counts for colour values
+  // Colours are every colour-valued token: a system's `color-` tokens may be a side palette (Primer's `color-ansi-*`)
+  if (prefixes.includes('')) return tokens.tokens.filter((t) => valuesOf(t).some((v) => rgbOf(v)))
   for (const p of prefixes) {
-    const hits = tokens.tokens.filter((t) => (p ? t.name.startsWith(p) : true))
-    if (p && hits.length) return hits
-    if (!p) return hits.filter((t) => valuesOf(t).some((v) => rgbOf(v)))
+    const hits = tokens.tokens.filter((t) => t.name.startsWith(p))
+    if (hits.length) return hits
   }
-  return []
+  return byWord(word, tokens.tokens)
 }
 
 /**
@@ -91,12 +100,29 @@ function familyOf(property: string, tokens: TokenSet): Token[] | undefined {
  */
 export function suggestToken(found: string, property: string, tokens: TokenSet): Token | undefined {
   const want = normalize(found)
-  const same = tokens.tokens.filter((t) => valuesOf(t).some((v) => normalize(v) === want))
+  // Tokens with a usage note first: they are the ones the system means people to use (Primer's `zIndex-modal` over `base-zIndex-400`)
+  const same = tokens.tokens.filter((t) => valuesOf(t).some((v) => normalize(v) === want)).sort((a, b) => +!a.usage - +!b.usage)
   if (!same.length) return undefined
-  const prefixes = families.find(([re]) => re.test(property))?.[1]
+  const family = familyFor(property)
+  if (family?.[1].includes('')) return byRole(property, same)
   // A known property only takes a token from its own family: 16px in font-size is never a space token
-  if (prefixes) return prefixes.map((p) => same.find((t) => t.name.startsWith(p))).find(Boolean)
+  if (family) return family[1].map((p) => same.find((t) => t.name.startsWith(p))).find(Boolean) ?? byWord(family[2], same)[0]
   return /^-?[\d.]+$/.test(found) ? undefined : same[0]
+}
+
+/** Words in a colour token's name that say which property it is for: `bgColor-default` is a background. */
+const ROLES: [RegExp, RegExp][] = [
+  [/background|fill/, /bg|background|surface|fill/],
+  [/border|outline|stroke/, /border|outline|stroke/],
+  [/color/, /fg|text|ink|foreground/],
+]
+
+/** Of the colour tokens with the value, the one named for this property (its `default` if it has one), else a `color-` token, else the first. */
+function byRole(property: string, same: Token[]): Token | undefined {
+  const role = ROLES.find(([re]) => re.test(property))?.[1]
+  const named = (t: Token) => t.name.toLowerCase().replace(/color/g, '')
+  const fits = role ? same.filter((t) => role.test(named(t))) : []
+  return fits.find((t) => /default/i.test(t.name)) ?? fits[0] ?? same.find((t) => t.name.startsWith('color-')) ?? same[0]
 }
 
 /** How far apart two colours look, roughly: 0 is the same colour, 441 black against white. */

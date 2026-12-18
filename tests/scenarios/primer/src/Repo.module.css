@@ -1,0 +1,16 @@
+/* A CSS module on Primer, as GitHub-style app code is written. One planted value per line; `expect` says what a good check does. */
+.header { padding: 16px; } /* expect: var(--space-lg) */
+.list { gap: 8px; } /* expect: var(--space-sm) */
+.card { border-radius: 6px; } /* expect: var(--borderRadius-medium) | var(--borderRadius-default) */
+.title { color: #1f2328; } /* expect: var(--fgColor-default) */
+.meta { color: #59636e; } /* expect: var(--fgColor-muted) */
+.page { background: #ffffff; } /* expect: var(--bgColor-default) */
+.box { border: 1px solid #d1d9e0; } /* expect: var(--borderColor-default) */
+.body { font-size: 14px; } /* expect: var(--text-body-size-medium) */
+.strong { font-weight: 600; } /* expect: var(--text-title-weight-large) | var(--base-text-weight-semibold) */
+.dialog { z-index: 400; } /* expect: var(--zIndex-modal) */
+.raised { box-shadow: 0 1px 1px 0 #1f23280a, 0 1px 2px 0 #1f232808; } /* expect: var(--shadow-resting-small) */
+.near { margin-top: 15px; } /* expect: var(--space-lg) | var(--base-size-16) */
+.made-up { color: #8250df; } /* expect: flag, no fix */
+.right { padding: var(--base-size-24); color: var(--fgColor-muted); border-radius: var(--borderRadius-default); } /* expect: ok */
+.typo { color: var(--fgColor-mutd); } /* expect: flag */

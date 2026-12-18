@@ -8,6 +8,15 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 - `tokenrails draft`: for a project with no token file, drafts `design/tokens.json` from the values its stylesheets use at least twice (colours, spaces, radii, font sizes, weights, shadows, durations, z-indexes, opacities), named by family and value, with a draft note on where each is used. Custom properties the project defines keep their names. Never overwrites a token file. `init` points to it when there is no token file.
 
+### Fixed
+
+- Design systems that ship CSS the way Primer does work out of the box (tried on Primer Primitives 11.10.1, scenario `tests/scenarios/primer`, 8 of 14 right before, 14 of 14 after):
+  - a usage note after the declaration on the same line, `--space-sm: 0.5rem; /** Default spacing … */`, is read;
+  - a name declared again (a theme repeated under a media query) keeps its first value;
+  - an alias, `--text-body-size-medium: var(--base-text-size-sm)`, takes the value it resolves to, so 14px finds it;
+  - suggestions find tokens named in a system's own way (`borderRadius-medium`, `zIndex-modal`), prefer tokens with a usage note, and for colours the one named for the property (`fgColor-default` for `color`, `bgColor-default` for `background`), not a side palette such as `color-ansi-*` or a component's own token;
+  - `brief` folds a large system's tokens without usage notes into one line a group (`--button-* 68 more without usage notes`), so Primer's 1,186 tokens make a 9k-token brief, not one with every per-component token.
+
 ## [0.8.0] - 2026-12-18
 
 ### Fixed

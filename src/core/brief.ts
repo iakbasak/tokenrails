@@ -19,21 +19,34 @@ export function brief(set: TokenSet, components: Component[], config: Config, re
   if (config.css) out.push(`${config.css} is built from ${config.tokens} automatically: never edit it.`)
   if (config.decisions === 'auto') out.push('Autopilot: when nothing fits, add the token or variant to the system yourself and list the decision at the end.')
   out.push('', 'TOKENS (name value: usage)')
-  for (let i = 0; i < set.tokens.length;) {
-    const t = set.tokens[i]
+  // A large system's tokens without notes (Primer's per-component `--button-*`) take one line a group: the agent
+  // chooses by notes, and listing hundreds of them would cost every run more than it helps
+  const group = (t: Token) => t.name.split('-')[0]
+  const silent = new Map<string, Token[]>()
+  for (const t of set.tokens) if (!t.usage) silent.set(group(t), [...(silent.get(group(t)) ?? []), t])
+  const folded = new Set(set.tokens.length > 200 ? [...silent].filter(([, list]) => list.length > 5).map(([g]) => g) : [])
+  const tokens = set.tokens.filter((t) => t.usage || !folded.has(group(t)))
+  for (let i = 0; i < tokens.length;) {
+    const t = tokens[i]
     let j = i + 1
-    while (j < set.tokens.length && t.usage && set.tokens[j].usage === t.usage) j++
+    while (j < tokens.length && t.usage && tokens[j].usage === t.usage) j++
     if (j - i > 2)
       out.push(
-        `${set.tokens
+        `${tokens
           .slice(i, j)
           .map((x) => `${ref(x)} ${x.value}`)
           .join(', ')}: ${t.usage}`,
       )
     else
-      for (const x of set.tokens.slice(i, j))
+      for (const x of tokens.slice(i, j))
         out.push(`${ref(x)} ${x.value}${x.values?.length ? ` (other themes: ${x.values.join(', ')})` : ''}: ${x.usage ?? '(no usage note)'}`)
     i = j
+  }
+  for (const g of folded) {
+    const list = silent.get(g)!
+    out.push(
+      `${list[0].ref ? g : `--${g}`}-* ${list.length} more without usage notes (e.g. ${ref(list[0])}); look them up in ${config.tokens} only if the notes above don't cover it`,
+    )
   }
   if (components.length) {
     out.push('', 'COMPONENTS (use as listed; the page must not set what a component owns)')

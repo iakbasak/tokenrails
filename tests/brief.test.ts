@@ -65,4 +65,17 @@ describe('brief', () => {
       '<Modal> size=sm|md. props open: boolean; onClose?: () => void.',
     )
   })
+
+  it("folds a large system's tokens without notes into one line a group, like Primer's per-component tokens", () => {
+    const lines = [':root {', '  --fgColor-default: #1f2328; /** Default text color */']
+    for (let n = 0; n < 210; n++) lines.push(`  --button-x${n}-bgColor: #ffffff;`)
+    lines.push('  --focus-ring: #0969da;', '}')
+    const big = brief(readTokens('primer.css', lines.join('\n')), [], { ...config, tokens: 'design/primer.css' })
+    expect(big).toContain('--fgColor-default #1f2328: Default text color')
+    expect(big).toContain('--focus-ring #0969da: (no usage note)')
+    expect(big).toContain('--button-* 210 more without usage notes (e.g. --button-x0-bgColor); look them up in design/primer.css')
+    expect(big).not.toContain('--button-x1-bgColor')
+    // A small system lists every token, notes or not
+    expect(text).toContain('--odd #123456: (no usage note)')
+  })
 })
