@@ -141,6 +141,13 @@ describe('values that mean the same, and the nearest token', () => {
     expect(fix('padding: 200px;')).toEqual([undefined])
     expect(fix('padding: 2px;')).toEqual([undefined])
   })
+
+  it('leaves out a neighbour of a different kind: 20px is not almost a 999px pill', () => {
+    const r = readTokens('r.css', ':root {\n  --radius-sm: 6px;\n  --radius-md: 12px;\n  --radius-pill: 999px;\n}')
+    const s = checkFile('a.css', '.a { border-radius: 20px; }', r, config).map((x) => x.suggestion)
+    expect(s[0]).toMatch(/^var\(--radius-md\)/)
+    expect(s[0]).not.toContain('radius-pill')
+  })
 })
 
 describe('css-in-js', () => {

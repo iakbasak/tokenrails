@@ -32,6 +32,15 @@ Change the system first, then use it:
 
 Never invent a one-off value to get a screen done.
 
+## When the person asks for a value the system doesn't have
+
+Sometimes the request itself names a value that isn't a token ("make the prices #d32f2f", "round the cards to 20px"). Look at `decisions` in `.tokenrails.json`:
+
+- `"ask"` or not set: don't write the raw value. Tell the person the system has no such token, name the nearest one and its usage note, and ask: use that token, or add the value as a new token with a usage note?
+- `"auto"` (autopilot): don't ask. If the nearest token's usage note fits the place, use it. If not, add the value as a token with a usage note (as above) and use that. At the end, list every such decision in one short section ("Decisions: prices use `--sale`, the nearest red; added `--radius-lg: 20px` for cards"), so the person can review them.
+
+Either way the raw value never lands in a stylesheet or component.
+
 ## When the check reports something
 
 A hook runs `tokenrails check` after every stylesheet or component you edit. When it reports findings:

@@ -14,6 +14,11 @@ export interface Config {
   runtime: string[]
   /** Rule ids to switch off. */
   off: string[]
+  /**
+   * What the agent does when the user asks for a value the system doesn't have: `ask` the user (the default), or
+   * decide on its own (`auto`, autopilot): use the nearest token that fits, or add a token, and list what it decided.
+   */
+  decisions?: 'ask' | 'auto'
 }
 
 export const CONFIG_FILE = '.tokenrails.json'

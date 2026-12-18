@@ -15,6 +15,7 @@ const HELP = `tokenrails: keep AI agents on your design system
 
   tokenrails init           Set up this project: config, Claude Code skill and hook
   tokenrails init --plugin  Set up the config only, for the Claude Code plugin (which brings the skill and hook)
+  tokenrails init --autopilot  Also let the agent settle values the system lacks without asking ("decisions": "auto")
   tokenrails check [files]  Check stylesheets and components against your tokens (all of them by default)
   tokenrails tokens         List your tokens and any without a usage note
   tokenrails components     List your component guidelines and any without a usage note
@@ -67,6 +68,11 @@ async function check() {
   if (values) advice += `\n${values} value(s) off the system. Use the suggested token, or add a token with a usage note to ${config.tokens} first.`
   if (uses)
     advice += `\n${uses} component(s) used off the guidelines. Use the component the system has, as its guideline says; to change one, update ${config.components ?? COMPONENTS_FILE} first.`
+  // What to do when the person asked for exactly this value, and the system has no token for it
+  advice +=
+    config.decisions === 'auto'
+      ? '\nAutopilot is on ("decisions": "auto" in .tokenrails.json): do not ask. Use the suggested or nearest token when its usage note fits; otherwise add the value as a token with a usage note and use that. List every such decision in your final message.'
+      : '\nIf the person asked for exactly this value and no token fits, ask them: use the nearest token, or add the value as a new token.'
   // Exit code 2 sends stderr back to the agent, which fixes it in the same turn
   if (hook) {
     process.stderr.write(report + advice + '\n')
@@ -108,6 +114,12 @@ function init() {
     const tailwind = existsSync(join(cwd, defaults.tokens)) ? undefined : TAILWIND_CONFIGS.find((f) => existsSync(join(cwd, f)))
     writeFileSync(join(cwd, CONFIG_FILE), JSON.stringify({ ...defaults, tokens: tailwind ?? defaults.tokens }, null, 2) + '\n')
     console.log(`Created ${CONFIG_FILE}. ${tailwind ? `Tokens are read from ${tailwind}.` : 'Point "tokens" at your token file.'}`)
+  }
+  // --autopilot: the agent settles values the system lacks on its own, and lists what it decided
+  if (args.includes('--autopilot')) {
+    const path = join(cwd, CONFIG_FILE)
+    writeFileSync(path, JSON.stringify({ ...JSON.parse(readFileSync(path, 'utf8')), decisions: 'auto' }, null, 2) + '\n')
+    console.log('Autopilot on: the agent uses the nearest token or adds one without asking, and lists what it decided.')
   }
   if (args.includes('--plugin')) return console.log('The Tokenrails plugin for Claude Code brings the skill and the hook.')
   const skillSrc = join(dirname(fileURLToPath(import.meta.url)), '..', 'plugins', 'tokenrails', 'skills', 'tokenrails', 'SKILL.md')
