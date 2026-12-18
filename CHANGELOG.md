@@ -15,6 +15,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ### Fixed
 
+- A custom property made up outside the token file is only offered a token from its own family: `--text-lead: 16px` gets `text-md`, never `space-4`, and `--on-brand: #fff` gets `on-brand`, not `surface`. With no clear match, no suggestion.
+- The 1px and -1px of a visually-hidden (`.sr-only`) class are no longer reported, so an agent doesn't delete the screen-reader text to pass the check.
 - The hook now skips the files a full `tokenrails check` skips: files in `exclude` (such as a generated `tokens.css`), files outside `include`, and the token file. Before, an agent that edited an excluded file got dozens of false findings.
 
 ## [0.4.0] - 2026-12-17
