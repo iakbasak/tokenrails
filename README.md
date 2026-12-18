@@ -4,7 +4,7 @@
 
 [![CI](https://github.com/iakbasak/tokenrails/actions/workflows/ci.yml/badge.svg)](https://github.com/iakbasak/tokenrails/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-lightgrey)](LICENSE)
-![Status: early](https://img.shields.io/badge/status-early%20(v0.1)-b3122e)
+![Status: early](https://img.shields.io/badge/status-early%20(v0.5)-b3122e)
 
 Coding agents write UI in the style of the average website, not in yours. They reach for `#3b3fd8` instead of `var(--system)`, `16px` instead of `var(--space-4)`, and build a new button when you already have one.
 

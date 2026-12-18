@@ -1,5 +1,5 @@
 import { spawnSync } from 'node:child_process'
-import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { delimiter, join, resolve } from 'node:path'
 import { beforeAll, describe, expect, it } from 'vitest'
@@ -54,6 +54,21 @@ describe('cli', () => {
     expect(hook('src/bad.css').status).toBe(0)
     expect(hook('other.css').status).toBe(0)
     expect(hook('src/Button.tsx').status).toBe(2)
+  })
+
+  it('in a hook, checks a file named through a symlink to the project (macOS /var is /private/var)', () => {
+    const dir = realpathSync(mkdtempSync(join(tmpdir(), 'tokenrails-')))
+    cpSync(fixture, dir, { recursive: true })
+    const link = `${dir}-link`
+    symlinkSync(dir, link)
+    try {
+      const r = run(dir, ['check', '--hook'], JSON.stringify({ tool_input: { file_path: join(link, 'src/bad.css') } }))
+      expect(r.status).toBe(2)
+      // and the other way round: the hook started in the link, the event naming the real path
+      expect(run(link, ['check', '--hook'], JSON.stringify({ tool_input: { file_path: join(dir, 'src/bad.css') } })).status).toBe(2)
+    } finally {
+      rmSync(link)
+    }
   })
 
   it('init adds the config, the skill and the hook, and is safe to run twice', () => {
