@@ -1,4 +1,4 @@
-import { readdirSync, readFileSync, statSync } from 'node:fs'
+import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs'
 import { isAbsolute, join, relative } from 'node:path'
 import { readTokens } from '../adapters/index.js'
 import { rules } from '../rules/index.js'
@@ -11,6 +11,10 @@ export const CHECKED = /\.(css|scss|tsx|jsx|ts|js|mjs|cjs|html|vue|svelte|astro)
 
 export function loadTokens(cwd: string, config: Config): TokenSet {
   const path = join(cwd, config.tokens)
+  if (!existsSync(path))
+    throw new Error(
+      `No token file at ${config.tokens}. Point "tokens" in .tokenrails.json at your tokens (tokens.json, a CSS file of custom properties or tailwind.config.js), or run tokenrails init.`,
+    )
   return readTokens(path, readFileSync(path, 'utf8'))
 }
 

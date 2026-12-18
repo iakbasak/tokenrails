@@ -4,6 +4,13 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [0.5.1] - 2026-12-18
+
+### Fixed
+
+- `css-in-js` reads styled components with TypeScript type arguments (`styled.article<{ $error: boolean }>`, `styled(Button)<Props>`, `.attrs<Props>()`), which it skipped entirely, and string constants a template interpolates (`const LIFT = 'translateY(-2px)'` used as `${LIFT}`). Found in an agent trial: every card the agents wrote used the first pattern.
+- A missing token file is a one-line message that says what to do, not a stack trace.
+
 ## [0.5.0] - 2026-12-18
 
 ### Added

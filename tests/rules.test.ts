@@ -194,3 +194,26 @@ describe('object-styles', () => {
     expect(check("const chart = { width: 400, color: '#ff00aa' }\nconst user = { name: 'x', top: 3 }")).toEqual([])
   })
 })
+
+describe('css-in-js with type arguments and constants', () => {
+  const t = readTokens('t.css', ':root {\n  --space-4: 16px;\n}')
+  it('reads styled.x<Props>, styled(X)<Props> and .attrs<Props>(), and constants a template uses', () => {
+    const source = [
+      "const LIFT = 'translateY(-2px)'",
+      "const note = 'not css 24px'",
+      'const A = styled.article<{ $on: boolean }>`',
+      '  padding: 16px;',
+      '  transform: ${LIFT};',
+      '`',
+      'const B = styled(Base)<Props>`padding: 16px;`',
+      "const C = styled.a.attrs<{ x: number }>({ target: '_blank' })`padding: 16px;`",
+      'console.log(`${note}`)',
+    ].join('\n')
+    expect(checkFile('A.tsx', source, t, config).map((x) => [x.line, x.found])).toEqual([
+      [1, '-2px'],
+      [4, '16px'],
+      [7, '16px'],
+      [8, '16px'],
+    ])
+  })
+})

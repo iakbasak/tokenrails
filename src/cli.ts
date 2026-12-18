@@ -146,4 +146,10 @@ const commands: Record<string, () => unknown> = {
   '--version': version,
   '-v': version,
 }
-await (commands[cmd] ?? commands.help)()
+try {
+  await (commands[cmd] ?? commands.help)()
+} catch (e) {
+  // A message for the person, not a stack trace
+  console.error(`tokenrails: ${e instanceof Error ? e.message : String(e)}`)
+  process.exit(1)
+}
