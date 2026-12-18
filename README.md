@@ -4,11 +4,17 @@
 
 [![CI](https://github.com/iakbasak/tokenrails/actions/workflows/ci.yml/badge.svg)](https://github.com/iakbasak/tokenrails/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-lightgrey)](LICENSE)
-![Status: early](<https://img.shields.io/badge/status-early%20(v0.5)-b3122e>)
+![Status: early](https://img.shields.io/badge/status-early-b3122e)
 
 Coding agents write UI in the style of the average website, not in yours. They reach for `#3b3fd8` instead of `var(--system)`, `16px` instead of `var(--space-4)`, and build a new button when you already have one.
 
 Tokenrails makes your design system the contract. It reads **your** tokens and their usage notes, gives the agent the rules, checks every stylesheet it edits, and sends what's off the system straight back so the agent fixes it in the same turn. The same check runs in CI, so nothing off the system is merged.
+
+![The agent writes raw CSS values; the hook names the token for each, and the agent fixes them in the same turn](docs/images/tokenrails-values.gif)
+
+![The agent builds a CustomButton; the hook says the system has Button and how to use it, and the agent uses Button instead](docs/images/tokenrails-components.gif)
+
+<sub>Tokenrails' output in these clips is real (0.7.0, on [`examples/large`](examples/large)); the agent's steps are replayed.</sub>
 
 ## How it works
 
@@ -276,7 +282,7 @@ The same task with Claude Sonnet, on Windows, 5 runs each:
 | Component sources opened, mean | 15                 | 11.6            |
 | Time per page, mean            | 2.8 min            | 2.8 min         |
 
-Without Tokenrails every run hand-wrote an `<input>` where `Input` exists, some a `<button>` or a copy of `Link`, with raw sizes such as 240px and 400px; one added an unregistered Dropzone. With Tokenrails every run was clean, and none loosened `.tokenrails.json`. It read more tokens, most of them cheap cache reads, and wrote fewer, so cost came out about even again.
+Without Tokenrails every run hand-wrote an `<input>` where `Input` exists, some a `<button>` or a copy of `Link`, with raw sizes such as 240px and 400px; one added an unregistered Dropzone. With Tokenrails every run was clean, and none loosened `.tokenrails.json`. Details: [`examples/large/RESULTS-sonnet-windows.md`](examples/large/RESULTS-sonnet-windows.md). It read more tokens, most of them cheap cache reads, and wrote fewer, so cost came out about even again.
 
 ## Architecture
 
