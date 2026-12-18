@@ -20,13 +20,22 @@ export function loadTokens(cwd: string, config: Config): TokenSet {
 
 /** Whether `tokenrails check` reads this file: a stylesheet or component under an included folder, not excluded and not the token file. */
 export function isSourceFile(cwd: string, config: Config, path: string): boolean {
-  const rel = relative(cwd, path)
+  // Compare as forward-slash paths: on Windows relative() gives src\styles\tokens.css, the config src/styles/tokens.css
+  const posix = (p: string) => p.replaceAll('\\', '/').replace(/^\.\//, '')
+  const rel = posix(relative(cwd, path))
   const inside = (dir: string) => {
     const r = relative(join(cwd, dir), path)
     return r !== '' && !r.startsWith('..') && !isAbsolute(r)
   }
   const skipped = rel.split(/[\\/]/).some((part) => part === 'node_modules' || part === 'dist' || part.startsWith('.'))
-  return CHECKED.test(path) && !skipped && rel !== config.tokens && rel !== config.css && !config.exclude.includes(rel) && config.include.some(inside)
+  return (
+    CHECKED.test(path) &&
+    !skipped &&
+    rel !== posix(config.tokens) &&
+    rel !== (config.css && posix(config.css)) &&
+    !config.exclude.map(posix).includes(rel) &&
+    config.include.some(inside)
+  )
 }
 
 /** Every stylesheet and component under the included folders, skipping node_modules, build output and the compiled token file. */
@@ -57,7 +66,9 @@ export function checkFile(file: string, css: string, tokens: TokenSet, config: C
 }
 
 export function format(f: Finding, cwd: string): string {
-  const where = f.line ? `${relative(cwd, f.file)}:${f.line}` : relative(cwd, f.file)
+  // Forward slashes on every system, as the config and the agent write paths
+  const file = relative(cwd, f.file).replaceAll('\\', '/')
+  const where = f.line ? `${file}:${f.line}` : file
   const fix = f.suggestion ? `\n    use ${f.suggestion}` : ''
   const detail = f.detail ? `\n    ${f.detail}` : ''
   return `${where}  ${f.rule}  ${f.message}${fix}${detail}`
