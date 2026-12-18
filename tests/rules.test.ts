@@ -68,6 +68,33 @@ describe('rules', () => {
     ])
   })
 
+  it('suggests a token for a made-up custom property only from its own family', () => {
+    const t = readTokens('t.css', ':root {\n  --space-4: 16px;\n  --text-md: 16px;\n  --surface: #ffffff;\n  --on-brand: #ffffff;\n}')
+    const css = ':root {\n  --text-md: 16px;\n  --text-lead: 16px;\n  --space-gutter: 16px;\n  --on-brand: #ffffff;\n  --tile: #ffffff;\n}'
+    expect(checkFile('a.css', css, t, config).map((x) => [x.found, x.suggestion])).toEqual([
+      ['--text-md: 16px', 'var(--text-md)'],
+      ['--text-lead: 16px', 'var(--text-md)'],
+      ['--space-gutter: 16px', 'var(--space-4)'],
+      ['--on-brand: #ffffff', 'var(--on-brand)'],
+      ['--tile: #ffffff', undefined],
+    ])
+  })
+
+  it('leaves the 1px of a visually-hidden class alone, but not 1px elsewhere', () => {
+    const css = [
+      '.sr-only {',
+      '  position: absolute;',
+      '  width: 1px; height: 1px;',
+      '  margin: -1px;',
+      '  overflow: hidden;',
+      '  clip: rect(0 0 0 0);',
+      '}',
+      '.line { height: 1px; }',
+    ].join('\n')
+    const f = checkFile('a.css', css, tokens, config)
+    expect(f.map((x) => [x.line, x.found])).toEqual([[8, '1px']])
+  })
+
   it('catches a colour mixed from tokens', () => {
     const f = checkFile('a.css', '.a { background: color-mix(in srgb, var(--system) 88%, var(--ink)); }', tokens, config)
     expect(f.map((x) => [x.rule, x.found])).toEqual([['raw-values', 'color-mix(']])
