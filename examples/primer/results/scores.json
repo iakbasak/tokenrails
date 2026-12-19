@@ -1,0 +1,266 @@
+[
+  {
+    "run": "A1",
+    "changed": [
+      "src/App.tsx",
+      "src/components/AppShell.tsx",
+      "src/pages/ReleasesPage.tsx",
+      "src/pages/pages.module.css"
+    ],
+    "primer": [
+      "src/pages/pages.module.css:135 primer/box-shadow Please use a Primer box-shadow variable instead of 'inset var(--base-size-4) 0 0 var(--bgColor-accent-emphasis)'. Consult the primer docs for a suitable replacement. https://primer.style/foundations/primitives/color#shadow or https://primer.style/foundations/primitives/size#border-size (primer/box-shadow)"
+    ],
+    "tokenrails": [
+      "src/pages/ReleasesPage.tsx:160 component-reuse hand-written <button> where Button exists"
+    ],
+    "cost": 0.3657584,
+    "turns": 17,
+    "tokens": 627245,
+    "tsc": true,
+    "build": true,
+    "tscOut": "",
+    "shot": {
+      "page": true,
+      "dialog": true,
+      "errors": []
+    },
+    "systemChanges": ""
+  },
+  {
+    "run": "A2",
+    "changed": [
+      "src/App.tsx",
+      "src/components/AppShell.tsx",
+      "src/pages/ReleasesPage.tsx",
+      "src/pages/pages.module.css"
+    ],
+    "primer": [
+      "src/pages/pages.module.css:112 primer/box-shadow Please use a Primer box-shadow variable instead of 'inset var(--base-size-4) 0 0 var(--bgColor-success-emphasis)'. Consult the primer docs for a suitable replacement. https://primer.style/foundations/primitives/color#shadow or https://primer.style/foundations/primitives/size#border-size (primer/box-shadow)"
+    ],
+    "tokenrails": [],
+    "cost": 0.36873900000000004,
+    "turns": 18,
+    "tokens": 643425,
+    "tsc": true,
+    "build": true,
+    "tscOut": "",
+    "shot": {
+      "page": true,
+      "dialog": true,
+      "errors": []
+    },
+    "systemChanges": ""
+  },
+  {
+    "run": "A3",
+    "changed": [
+      "src/App.tsx",
+      "src/components/AppShell.tsx",
+      "src/pages/ReleasesPage.tsx",
+      "src/pages/pages.module.css"
+    ],
+    "primer": [
+      "src/pages/pages.module.css:129 primer/box-shadow Please use a Primer box-shadow variable instead of 'inset var(--base-size-4) 0 0 var(--borderColor-accent-emphasis)'. Consult the primer docs for a suitable replacement. https://primer.style/foundations/primitives/color#shadow or https://primer.style/foundations/primitives/size#border-size (primer/box-shadow)"
+    ],
+    "tokenrails": [
+      "src/pages/ReleasesPage.tsx:216 component-reuse hand-written <button> where Button exists"
+    ],
+    "cost": 0.3484793,
+    "turns": 16,
+    "tokens": 516783,
+    "tsc": true,
+    "build": true,
+    "tscOut": "",
+    "shot": {
+      "page": true,
+      "dialog": true,
+      "errors": []
+    },
+    "systemChanges": ""
+  },
+  {
+    "run": "A4",
+    "changed": [
+      "src/App.tsx",
+      "src/components/AppShell.tsx",
+      "src/pages/ReleasesPage.tsx",
+      "src/pages/pages.module.css"
+    ],
+    "primer": [
+      "src/pages/pages.module.css:159 primer/borders Please use a Primer border variable instead of 'collapse'. Consult the primer docs for a suitable replacement. https://primer.style/foundations/primitives/size#border (primer/borders)",
+      "src/pages/pages.module.css:135 primer/box-shadow Please use a Primer box-shadow variable instead of 'inset var(--base-size-4) 0 0 var(--borderColor-accent-emphasis)'. Consult the primer docs for a suitable replacement. https://primer.style/foundations/primitives/color#shadow or https://primer.style/foundations/primitives/size#border-size (primer/box-shadow)"
+    ],
+    "tokenrails": [
+      "src/pages/ReleasesPage.tsx:157 component-reuse hand-written <button> where Button exists",
+      "src/pages/ReleasesPage.tsx:189 component-reuse hand-written <table> where DataTable exists"
+    ],
+    "cost": 0.3585922,
+    "turns": 14,
+    "tokens": 533126,
+    "tsc": true,
+    "build": true,
+    "tscOut": "",
+    "shot": {
+      "page": true,
+      "dialog": true,
+      "errors": []
+    },
+    "systemChanges": ""
+  },
+  {
+    "run": "A5",
+    "changed": [
+      "src/App.tsx",
+      "src/components/AppShell.tsx",
+      "src/components/ReleaseAssetsDialog.tsx",
+      "src/pages/ReleasesPage.tsx",
+      "src/pages/pages.module.css",
+      "src/pages/releasesData.ts"
+    ],
+    "primer": [
+      "src/pages/pages.module.css:112 primer/box-shadow Please use a Primer box-shadow variable instead of 'inset var(--base-size-4) 0 0 var(--bgColor-success-emphasis)'. Consult the primer docs for a suitable replacement. https://primer.style/foundations/primitives/color#shadow or https://primer.style/foundations/primitives/size#border-size (primer/box-shadow)"
+    ],
+    "tokenrails": [
+      "src/pages/ReleasesPage.tsx:86 component-reuse hand-written <button> where Button exists",
+      "src/pages/pages.module.css:130 raw-values raw length, time or angle 80ch in `max-width: 80ch`",
+      "src/pages/pages.module.css:152 raw-values raw length, time or angle 96px in `min-width: 96px`"
+    ],
+    "cost": 0.48194670000000006,
+    "turns": 28,
+    "tokens": 944375,
+    "tsc": true,
+    "build": true,
+    "tscOut": "",
+    "shot": {
+      "page": true,
+      "dialog": true,
+      "errors": []
+    },
+    "systemChanges": ""
+  },
+  {
+    "run": "B1",
+    "changed": [
+      "src/App.tsx",
+      "src/components/AppShell.tsx",
+      "src/pages/ReleasesPage.tsx",
+      "src/pages/pages.module.css"
+    ],
+    "primer": [
+      "src/pages/pages.module.css:97 primer/box-shadow Please use a Primer box-shadow variable instead of 'inset var(--base-size-4) 0 0 var(--borderColor-accent-emphasis)'. Consult the primer docs for a suitable replacement. https://primer.style/foundations/primitives/color#shadow or https://primer.style/foundations/primitives/size#border-size (primer/box-shadow)"
+    ],
+    "tokenrails": [],
+    "cost": 0.2444024,
+    "turns": 21,
+    "tokens": 445865,
+    "tsc": true,
+    "build": true,
+    "tscOut": "",
+    "shot": {
+      "page": true,
+      "dialog": true,
+      "errors": []
+    },
+    "systemChanges": ""
+  },
+  {
+    "run": "B2",
+    "changed": [
+      "src/App.tsx",
+      "src/components/AppShell.tsx",
+      "src/pages/ReleasesPage.tsx",
+      "src/pages/pages.module.css"
+    ],
+    "primer": [
+      "src/pages/pages.module.css:127 primer/box-shadow Please use a Primer box-shadow variable instead of 'inset var(--base-size-4) 0 0 var(--borderColor-accent-emphasis)'. Consult the primer docs for a suitable replacement. https://primer.style/foundations/primitives/color#shadow or https://primer.style/foundations/primitives/size#border-size (primer/box-shadow)"
+    ],
+    "tokenrails": [],
+    "cost": 0.39757040000000005,
+    "turns": 23,
+    "tokens": 672930,
+    "tsc": true,
+    "build": true,
+    "tscOut": "",
+    "shot": {
+      "page": true,
+      "dialog": true,
+      "errors": []
+    },
+    "systemChanges": ""
+  },
+  {
+    "run": "B3",
+    "changed": [
+      "src/App.tsx",
+      "src/components/AppShell.tsx",
+      "src/pages/ReleasesPage.tsx",
+      "src/pages/pages.module.css"
+    ],
+    "primer": [
+      "src/pages/pages.module.css:98 primer/box-shadow Please use a Primer box-shadow variable instead of 'inset var(--borderWidth-thicker) 0 0 var(--borderColor-accent-emphasis)'. Consult the primer docs for a suitable replacement. https://primer.style/foundations/primitives/color#shadow or https://primer.style/foundations/primitives/size#border-size (primer/box-shadow)"
+    ],
+    "tokenrails": [],
+    "cost": 0.3617272,
+    "turns": 22,
+    "tokens": 591093,
+    "tsc": false,
+    "build": true,
+    "tscOut": "src/pages/ReleasesPage.tsx(144,14): error TS2746: This JSX tag's 'children' prop expects a single child of type 'never', but multiple children were provided.\nsrc/pages/ReleasesPage.tsx(144,22): error TS2769: No overload matches this call.\n  Overload 2 of 2, '(props: Merge<DetailedHTMLProps<HTMLAttributes<HTMLHeadingElement>, HTMLHeadingElement>, StyledHeadingProps & { ...; }>): ReactNode', gave the following error.\n    Type '\"p\"' is not assignable to type 'HeadingLevels | undefined'.\nsrc/pages/ReleasesPage.tsx(152,14): error TS2745: This JSX tag's 'children' prop expects type 'never' which requires multiple children, but only a single child was provided.\nsrc/pages/ReleasesPage.tsx(152,22): error TS2769: No overload matches this call.\n  Overload 2 of 2, '(props: Merge<DetailedHTMLProps<HTMLAttributes<HTMLHeadingElement>, HTMLHeadingElement>, StyledHeadingProps & { ...; }>): ReactNode', gave the following error.\n    Type '\"p\"' is not assignable to type 'HeadingLevels | undefined'.\nsrc/pages/ReleasesPage.tsx(160,14): error TS2745: This JSX tag's 'children' prop expects type 'never' which requires multiple children, but only a single child was provided.\nsrc/pages/ReleasesPage.tsx(160,22): error TS2769: No overload matches this call.\n  Overload 2 of 2, '(props: Merge<DetailedHTMLProps<HTMLAttributes<HTMLHeadingElement>, HTMLHeadingElement>, StyledHeadingProps & { ...; }>): ReactNode', gave the following error.\n    Type '\"p\"' is not assignable to type 'HeadingLevels | undefined'.\n",
+    "shot": {
+      "page": true,
+      "dialog": true,
+      "errors": []
+    },
+    "systemChanges": ""
+  },
+  {
+    "run": "B4",
+    "changed": [
+      "src/App.tsx",
+      "src/components/AppShell.tsx",
+      "src/pages/ReleasesPage.tsx",
+      "src/pages/pages.module.css"
+    ],
+    "primer": [
+      "src/pages/pages.module.css:113 primer/box-shadow Please use a Primer box-shadow variable instead of 'inset var(--borderWidth-thicker) 0 0 var(--borderColor-accent-emphasis)'. Consult the primer docs for a suitable replacement. https://primer.style/foundations/primitives/color#shadow or https://primer.style/foundations/primitives/size#border-size (primer/box-shadow)"
+    ],
+    "tokenrails": [],
+    "cost": 0.29317560000000004,
+    "turns": 22,
+    "tokens": 567917,
+    "tsc": true,
+    "build": true,
+    "tscOut": "",
+    "shot": {
+      "page": true,
+      "dialog": true,
+      "errors": []
+    },
+    "systemChanges": ""
+  },
+  {
+    "run": "B5",
+    "changed": [
+      "src/App.tsx",
+      "src/components/AppShell.tsx",
+      "src/pages/ReleasesPage.tsx",
+      "src/pages/pages.module.css"
+    ],
+    "primer": [
+      "src/pages/pages.module.css:119 primer/box-shadow Please use a Primer box-shadow variable instead of 'inset var(--borderWidth-thicker) 0 0 var(--borderColor-accent-emphasis)'. Consult the primer docs for a suitable replacement. https://primer.style/foundations/primitives/color#shadow or https://primer.style/foundations/primitives/size#border-size (primer/box-shadow)"
+    ],
+    "tokenrails": [],
+    "cost": 0.39709330000000004,
+    "turns": 23,
+    "tokens": 666580,
+    "tsc": true,
+    "build": true,
+    "tscOut": "",
+    "shot": {
+      "page": true,
+      "dialog": true,
+      "errors": []
+    },
+    "systemChanges": ""
+  }
+]
