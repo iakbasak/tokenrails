@@ -101,6 +101,7 @@ npx tokenrails draft    # no token file yet? drafts one from the values your sty
 npx tokenrails tokens   # lists your tokens and any without a usage note
 npx tokenrails build    # compiles tokens.json to the CSS file "css" names
 npx tokenrails brief    # the whole design system in one short read (the skill has the agent read this)
+npx tokenrails add motion-fast 180ms "Hover and small state changes."   # adds a token the system lacks, with its usage note
 npx tokenrails components  # lists your component guidelines, if you have design/components.json
 npx tokenrails check    # checks every stylesheet and component; add it to CI
 ```
@@ -147,10 +148,10 @@ In projects without `.tokenrails.json` the plugin's hook does nothing. It uses t
 ### With Codex
 
 ```bash
-npx tokenrails init --codex   # adds .tokenrails.json, the skill in .agents/skills, a note in AGENTS.md and the hook in .codex/hooks.json
+npx tokenrails init --codex   # adds .tokenrails.json, the skill in .agents/skills, a note in AGENTS.md and the hooks in .codex/hooks.json
 ```
 
-Codex reads the same skill (the AGENTS.md note tells it to read the system with `tokenrails brief` before UI work), and after every edit (`apply_patch`) the hook checks the files the patch wrote and sends findings back to the agent, as in Claude Code. Codex runs a project's hooks only once you trust the project and approve the hook: start `codex` in the project and run `/hooks`. Using both? Run `init` and `init --codex`.
+Codex reads the same skill (the AGENTS.md note tells it to read the system with `tokenrails brief` before UI work), and after every edit (`apply_patch`) the hook checks the files the patch wrote and sends findings back to the agent, as in Claude Code. Before Codex ends its turn, a Stop hook checks the files it wrote once more and sends it back if any is still off the system. Codex runs a project's hooks only once you trust the project and approve them: start `codex` in the project and run `/hooks`. Using both? Run `init` and `init --codex`.
 
 **Status: experimental.** Tried in five real Codex runs (ChatGPT's codex-cli 0.179, one pricing-section task, default settings). Codex reads the system with `tokenrails brief` first, the hook catches every off-system value it writes (38 in the first run, 10 in the last) and Codex sees the findings and keeps going. But it doesn't yet fix them on its own: it adds no missing tokens and ends its reply listing what's left. With Claude Code the same task ends with zero findings.
 

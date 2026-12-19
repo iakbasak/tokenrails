@@ -1,0 +1,48 @@
+import { describe, expect, it } from 'vitest'
+import { readTokens } from '../src/adapters/index.js'
+import { addToken } from '../src/core/add.js'
+
+const ok = (r: { content: string } | { error: string }) => {
+  if ('error' in r) throw new Error(r.error)
+  return r.content
+}
+
+describe('add', () => {
+  const family = JSON.stringify(
+    {
+      color: { tokens: [{ name: 'accent', value: '#4338ca', usage: 'Buttons.' }] },
+      spacing: { tokens: [{ name: 'space-1', value: '4px', usage: 'Tight gaps.' }] },
+    },
+    null,
+    2,
+  )
+
+  it('adds to the family whose tokens share the first name part, or a new family, in a Claude Design System file', () => {
+    const one = ok(addToken('tokens.json', family, 'space-12', '48px', 'Section padding.'))
+    const json = JSON.parse(one)
+    expect(json.spacing.tokens.at(-1)).toEqual({ name: 'space-12', value: '48px', usage: 'Section padding.' })
+    const two = ok(addToken('tokens.json', one, 'motion-fast', '180ms', 'Hover and small state changes.'))
+    expect(JSON.parse(two).motion.tokens).toEqual([{ name: 'motion-fast', value: '180ms', usage: 'Hover and small state changes.' }])
+    expect(readTokens('tokens.json', two).tokens.find((t) => t.name === 'motion-fast')?.usage).toBe('Hover and small state changes.')
+  })
+
+  it('adds to a DTCG file under the deepest group that exists', () => {
+    const dtcg = JSON.stringify({ space: { '1': { $value: '4px', $description: 'Tight.' } } }, null, 2)
+    const out = ok(addToken('tokens.json', dtcg, 'space-12', '48px', 'Sections.'))
+    expect(JSON.parse(out).space['12']).toEqual({ $value: '48px', $description: 'Sections.' })
+    expect(readTokens('tokens.json', out).tokens.map((t) => t.name)).toContain('space-12')
+  })
+
+  it('adds a custom property after the last one, with its note on the same line', () => {
+    const css = ':root {\n  --space-1: 4px; /* Tight. */\n  --accent: #4338ca;\n}\n.dark { --accent: #818cf8; }\n'
+    const out = ok(addToken('tokens.css', css, '--motion-fast', '180ms', 'Hover.'))
+    expect(out).toContain('  --accent: #4338ca;\n  --motion-fast: 180ms; /* Hover. */\n}')
+    expect(readTokens('tokens.css', out).tokens.find((t) => t.name === 'motion-fast')).toMatchObject({ value: '180ms', usage: 'Hover.' })
+  })
+
+  it('refuses a name already in the system, a bad name, or no usage note', () => {
+    expect(addToken('tokens.json', family, 'accent', '#000', 'x')).toEqual({ error: 'accent is already in the system.' })
+    expect('error' in addToken('tokens.json', family, 'has space', '1px', 'x')).toBe(true)
+    expect('error' in addToken('tokens.json', family, 'motion-fast', '180ms', ' ')).toBe(true)
+  })
+})
