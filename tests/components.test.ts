@@ -45,6 +45,29 @@ describe('component reuse', () => {
     expect(run('<input type="text" hidden={collapsed} />')).toEqual([['component-reuse', 1, '<input>', '<Input> from @/components/Input']])
   })
 
+  it("leaves another component's own buttons alone: a segmented control's or a menu's items", () => {
+    const system = readComponents(
+      JSON.stringify({
+        Button: { class: 'btn', replaces: ['button'] },
+        SegmentedControl: { class: 'seg', parts: ['button'] },
+        SideNav: { class: 'admin__nav', parts: ['button'] },
+        Panel: { class: 'panel' },
+      }),
+      process.cwd(),
+    )
+    const reuse = (source: string) =>
+      checkFile('page.html', source, tokens, config, system)
+        .filter((f) => f.rule === 'component-reuse')
+        .map((f) => f.line)
+    // Right inside the component, or carrying a part of its class
+    expect(reuse('<div class="seg">\n  <button class="on">Day</button>\n  <button>Week</button>\n</div>')).toEqual([])
+    expect(reuse('<nav class="admin__nav"><button>Orders</button></nav>')).toEqual([])
+    expect(reuse('<button class="seg__item">Day</button>')).toEqual([])
+    // A button in a component that doesn't list it as a part, or after the control has closed, is still the Button's
+    expect(reuse('<section class="panel">\n  <button>Save</button>\n</section>')).toEqual([2])
+    expect(reuse('<div class="seg"><button>Day</button></div>\n<button>Save</button>')).toEqual([2])
+  })
+
   it("leaves the component's own file alone", () => {
     expect(run('export const Button = (p) => <button {...p} />', 'src/components/Button.tsx')).toEqual([])
   })

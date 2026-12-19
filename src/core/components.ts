@@ -17,6 +17,11 @@ export interface Component {
   files: string[]
   /** HTML elements the component replaces: a `<button>` written by hand where `<Button>` exists. */
   replaces: string[]
+  /**
+   * HTML elements that are this component's own parts inside it: a segmented control's or a menu's `<button>`s. Inside
+   * it they are not hand-written copies of the component that `replaces` them.
+   */
+  parts: string[]
   /** The values each prop may take: `{ "variant": ["primary", "secondary"] }`. */
   props: Record<string, string[]>
   /** The modifiers a CSS component has: `featured` for `card--featured`. Unset means any. */
@@ -44,6 +49,7 @@ export function readComponents(json: string, cwd: string): Component[] {
       import: g.import,
       files: (g.files ?? []).map((f) => resolve(cwd, f)),
       replaces: (g.replaces ?? []).map((t) => t.toLowerCase()),
+      parts: (g.parts ?? []).map((t) => t.toLowerCase()),
       props: g.props ?? {},
       modifiers: g.modifiers,
       locked: g.locked ?? [],

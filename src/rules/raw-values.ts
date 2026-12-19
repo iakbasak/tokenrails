@@ -1,6 +1,6 @@
 import { blocks, designLines, isDefinition, withoutVars } from '../core/css.js'
 import { gapNote, normalize, refOf, suggestion } from '../core/suggest.js'
-import type { Finding, Rule } from '../core/types.js'
+import type { Finding, Rule, Token } from '../core/types.js'
 
 export const checks: [RegExp, string][] = [
   [/#[0-9a-f]{3,8}\b/i, 'hex colour'],
@@ -26,6 +26,20 @@ function visuallyHiddenLines(css: string): Set<number> {
   return lines
 }
 
+/** A font stack, compared without quotes, case or spaces: `"Inter", sans-serif` is `inter,sans-serif`. */
+const stack = (v: string) =>
+  v
+    .replace(/['"]/g, '')
+    .replace(/\s*,\s*/g, ',')
+    .trim()
+    .toLowerCase()
+
+/** The system's font family tokens: named for fonts and holding a font name, not a size or weight. */
+const fontTokens = (tokens: Token[]) =>
+  tokens.filter(
+    (t) => /font|family|typeface/i.test(t.name) && !/size|weight|leading|line|tracking/i.test(t.name) && /[a-z]/i.test(t.value) && !/^\d/.test(t.value),
+  )
+
 export const rawValues: Rule = {
   files: /\.(css|scss)$/,
   id: 'raw-values',
@@ -33,6 +47,7 @@ export const rawValues: Rule = {
   check(file, css, tokens) {
     const findings: Finding[] = []
     const hidden = visuallyHiddenLines(css)
+    const fonts = fontTokens(tokens.tokens)
     for (const { line, text } of designLines(css)) {
       if (isDefinition(text)) continue
       // Custom properties are local-tokens' job, so a value is reported once
@@ -45,6 +60,23 @@ export const rawValues: Rule = {
         if (!token) continue
         findings.push({ file, line, rule: this.id, message: `raw value in \`${d[0].trim()}\``, found: value, suggestion: refOf(token) })
         bare = bare.replace(d[0], ' '.repeat(d[0].length))
+      }
+      // A font named by hand where the system has font tokens: only when it has them, so a system without type tokens stays quiet
+      const family = fonts.length ? bare.match(/font-family\s*:\s*([^;{}]+)/) : null
+      if (family && !/^(inherit|initial|unset|revert)$|var\(/.test(family[1].trim())) {
+        const value = family[1].replace(/\s*!important\s*$/, '').trim()
+        const token = fonts.find((t) => stack(t.value) === stack(value))
+        findings.push({
+          file,
+          line,
+          rule: this.id,
+          message: `font ${value} in \`font-family: ${value}\``,
+          found: value,
+          suggestion: token ? refOf(token) : undefined,
+          ...(token
+            ? {}
+            : { detail: `The system's fonts: ${fonts.map((t) => `${refOf(t)}${t.usage ? ` (${t.usage})` : ''}`).join(', ')}. Use the one whose note fits.` }),
+        })
       }
       for (const [re, what] of checks) {
         // Every occurrence on the line, so `padding: 16px; font-size: 16px` reports both

@@ -4,6 +4,11 @@ export interface Element {
   /** Everything between the tag name and the closing `>`. */
   attrs: string
   line: number
+  /** Where the opening tag starts and ends in the source. */
+  start: number
+  end: number
+  /** Written `<x />`, so nothing is inside it. */
+  selfClosing: boolean
 }
 
 /**
@@ -26,7 +31,15 @@ export function elements(source: string): Element[] {
       else if (c === '}') depth--
       else if (c === '>' && depth <= 0) break
     }
-    out.push({ tag: m[1], attrs: source.slice(m.index + m[0].length, i).replace(/\/$/, ''), line: source.slice(0, m.index).split('\n').length })
+    const raw = source.slice(m.index + m[0].length, i)
+    out.push({
+      tag: m[1],
+      attrs: raw.replace(/\/$/, ''),
+      line: source.slice(0, m.index).split('\n').length,
+      start: m.index,
+      end: i,
+      selfClosing: /\/\s*$/.test(raw),
+    })
   }
   return out
 }
@@ -64,4 +77,28 @@ export function styleProperties(attrs: string): string[] {
   const m = attrs.match(/style=(?:\{\{([^}]*)\}\}|"([^"]*)")/)
   if (!m) return []
   return [...(m[1] ?? m[2]).matchAll(/([a-zA-Z-]+)\s*:/g)].map(([, p]) => p.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`))
+}
+
+/** Elements with nothing inside them in HTML, which never get a closing tag. */
+const VOID = /^(area|base|br|col|embed|hr|img|input|link|meta|source|track|wbr)$/i
+
+/**
+ * Each element with the elements it sits inside, outermost first. Read from opening and closing tags, so it is a good
+ * guess for HTML, JSX and templates, not a full parse.
+ */
+export function withAncestors(source: string): { el: Element; ancestors: Element[] }[] {
+  const els = elements(source)
+  const closes = [...source.matchAll(/<\/([A-Za-z][\w.:-]*)\s*>/g)].map((m) => ({ tag: m[1], at: m.index }))
+  const out: { el: Element; ancestors: Element[] }[] = []
+  const stack: Element[] = []
+  let c = 0
+  for (const el of els) {
+    for (; c < closes.length && closes[c].at < el.start; c++) {
+      const i = stack.map((s) => s.tag).lastIndexOf(closes[c].tag)
+      if (i >= 0) stack.length = i
+    }
+    out.push({ el, ancestors: [...stack] })
+    if (!el.selfClosing && !VOID.test(el.tag)) stack.push(el)
+  }
+  return out
 }
