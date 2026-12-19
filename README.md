@@ -147,10 +147,10 @@ In projects without `.tokenrails.json` the plugin's hook does nothing. It uses t
 ### With Codex
 
 ```bash
-npx tokenrails init --codex   # adds .tokenrails.json, the skill in .agents/skills, a note in AGENTS.md and the hook in .codex/hooks.json
+npx tokenrails init --codex   # adds .tokenrails.json, the skill in .agents/skills, a note in AGENTS.md and the hooks in .codex/hooks.json
 ```
 
-Codex reads the same skill (the AGENTS.md note tells it to read the system with `tokenrails brief` before UI work), and after every edit (`apply_patch`) the hook checks the files the patch wrote and sends findings back to the agent, as in Claude Code. Codex runs a project's hooks only once you trust the project and approve the hook: start `codex` in the project and run `/hooks`. Using both? Run `init` and `init --codex`.
+Codex reads the same skill (the AGENTS.md note tells it to read the system with `tokenrails brief` before UI work), and after every edit (`apply_patch`) the hook checks the files the patch wrote and sends findings back to the agent, as in Claude Code. Before Codex ends its turn, a Stop hook checks the files it wrote once more and sends it back if any is still off the system. Codex runs a project's hooks only once you trust the project and approve them: start `codex` in the project and run `/hooks`. Using both? Run `init` and `init --codex`.
 
 ### In pull requests: GitHub Action
 

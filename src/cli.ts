@@ -33,6 +33,7 @@ const HELP = `tokenrails: keep AI agents on your design system
 
 Options
   --hook             Read a Claude Code or Codex hook event on stdin and check only the edited files
+  --stop             Read a Stop event: if a file the agent wrote this session is still off the system, send it back once
   --changed <ref>    Check only the files changed since a git ref (a pull request's base)
   --format github    Also print each finding as a GitHub Actions annotation, on its line of the diff
   --sarif <file>     Also write the findings as SARIF, for GitHub code scanning
@@ -78,6 +79,25 @@ async function check() {
       return console.log(`tokenrails: no stylesheet or component changed since ${changed}.`)
     }
   }
+  // A Stop event: the agent wants to end its turn. If a file it wrote this session is still off the system, send it
+  // back to work once ({"decision":"block"} continues the turn in Codex and Claude Code). stop_hook_active says it
+  // already went back once, so it may end and report what's left.
+  if (args.includes('--stop')) {
+    const event = JSON.parse((await stdin()) || '{}') as HookEvent & { stop_hook_active?: boolean }
+    if (event.stop_hook_active) return
+    const written = seen(event.session_id)
+      .filter((n) => n.startsWith('file:'))
+      .map((n) => n.slice(5))
+      .filter((p) => existsSync(p))
+    const left = written.flatMap((f) => checkFile(f, readFileSync(f, 'utf8'), tokens, config, components))
+    if (!left.length) return
+    const reason =
+      `tokenrails: before you finish, ${left.length} line(s) you wrote this session are still off the design system:\n` +
+      left.map((f) => format(f, cwd)).join('\n') +
+      `\n\nFix them now: use the suggested token, or add the missing token to ${config.tokens} with a usage note (open the file and follow its layout) and use it. Then finish.`
+    console.log(JSON.stringify({ decision: 'block', reason }))
+    return
+  }
   const hook = args.includes('--hook')
   let shared = ''
   let codex = false
@@ -110,6 +130,8 @@ async function check() {
     if (config.css && paths.some((p) => real(p) === real(join(cwd, config.tokens)))) writeCss(cwd, config, tokens)
     files = paths.filter((p) => existsSync(p) && isSourceFile(real(cwd), config, real(p)))
     if (!files.length) return
+    // Remembered for the stop check (--stop), which looks at every file the agent wrote this session
+    for (const path of files) firstTime(event.session_id, `file:${path}`)
     // The agent edited a shared component's own file: every page that uses it changes too
     for (const path of files) {
       const owner = components.find((c) => c.files.some((f) => real(f) === real(path)))
@@ -136,7 +158,7 @@ async function check() {
   advice +=
     config.decisions === 'auto'
       ? '\nAutopilot is on ("decisions": "auto" in .tokenrails.json): do not ask. Use the suggested token, component or variant when its usage note fits; otherwise add what is missing to the system first (a token with a usage note, or a variant or component with its guideline) and use that. List every such decision in your final message.'
-      : '\nIf the person asked for exactly this value or component and nothing in the system fits, ask them: use the nearest token or existing component, or add a new one to the system.'
+      : '\nYou chose these values, so settle them yourself now: the suggested token, or a new token with a usage note. Ask the person only about a value they asked for by name ("make it 180ms") that the system has nothing for.'
   // Exit code 2 sends stderr back to the agent, which fixes it in the same turn
   if (hook) {
     // Codex read exit 2 as "the edit was rejected" and stopped: say the edit is in the file and what to do now
@@ -149,12 +171,20 @@ async function check() {
 }
 
 /** Whether this session hasn't been told about this component yet: one notice per component per session, not one per edit. */
+const stateFile = (session: string) => join(tmpdir(), `tokenrails-${session.replace(/[^\w-]/g, '')}.json`)
+
+/** What this session has already noted: shared components it was told about, and files it wrote (`file:<path>`). */
+function seen(session: string | undefined): string[] {
+  if (!session) return []
+  const file = stateFile(session)
+  return existsSync(file) ? JSON.parse(readFileSync(file, 'utf8')) : []
+}
+
 function firstTime(session: string | undefined, name: string): boolean {
   if (!session) return true
-  const file = join(tmpdir(), `tokenrails-${session.replace(/[^\w-]/g, '')}.json`)
-  const seen: string[] = existsSync(file) ? JSON.parse(readFileSync(file, 'utf8')) : []
-  if (seen.includes(name)) return false
-  writeFileSync(file, JSON.stringify([...seen, name]))
+  const before = seen(session)
+  if (before.includes(name)) return false
+  writeFileSync(stateFile(session), JSON.stringify([...before, name]))
   return true
 }
 
@@ -293,10 +323,16 @@ function codexHook(command: string) {
       matcher: 'apply_patch|Edit|Write',
       hooks: [{ type: 'command', command, timeout: 120, statusMessage: 'Tokenrails: checking against the design system' }],
     })
+  // Codex saw the findings and still ended its turn with them unfixed: check once more before it finishes
+  file.hooks.Stop ??= []
+  if (!JSON.stringify(file.hooks.Stop).includes('tokenrails'))
+    file.hooks.Stop.push({
+      hooks: [{ type: 'command', command: command.replace('--hook', '--stop'), timeout: 120, statusMessage: 'Tokenrails: last check before finishing' }],
+    })
   mkdirSync(dirname(path), { recursive: true })
   writeFileSync(path, JSON.stringify(file, null, 2) + '\n')
-  console.log(`Added a Codex hook (${command}) to .codex/hooks.json: every stylesheet and component edit is checked, and the agent fixes what it finds.
-Codex runs it once you trust this project and approve the hook: start codex here and run /hooks.`)
+  console.log(`Added a Codex hook (${command}) to .codex/hooks.json: every stylesheet and component edit is checked, the agent fixes what it finds, and before it finishes the files it wrote are checked once more.
+Codex runs it once you trust this project and approve the hooks: start codex here and run /hooks.`)
 }
 
 /**
