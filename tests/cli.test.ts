@@ -161,6 +161,21 @@ describe('cli', () => {
     expect(run(dir, ['add', 'motion-slow', '400ms']).status).toBe(2)
   })
 
+  it('before the agent finishes, also checks files it changed without the edit tools (git status), and init adds the Stop hook for Claude Code', () => {
+    const dir = mkdtempSync(join(tmpdir(), 'tokenrails-'))
+    cpSync(fixture, dir, { recursive: true })
+    spawnSync('git', ['init', '-q'], { cwd: dir })
+    spawnSync('git', ['-c', 'user.email=t@t', '-c', 'user.name=t', 'add', '-A'], { cwd: dir })
+    spawnSync('git', ['-c', 'user.email=t@t', '-c', 'user.name=t', 'commit', '-qm', 'start'], { cwd: dir })
+    // Written by a shell command: no Edit event, no record of the session
+    writeFileSync(join(dir, 'src/shell.css'), '.x {\n  color: #123456;\n}\n')
+    const r = run(dir, ['check', '--stop'], JSON.stringify({ session_id: `shell-${Date.now()}` }))
+    expect(JSON.parse(r.stdout).reason).toContain('src/shell.css:2')
+    run(dir, ['init'])
+    const settings = JSON.parse(readFileSync(join(dir, '.claude/settings.json'), 'utf8'))
+    expect(settings.hooks.Stop[0].hooks[0].command).toMatch(/tokenrails check --stop$/)
+  })
+
   it('in a hook, checks components too', () => {
     const r = run(fixture, ['check', '--hook'], JSON.stringify({ tool_input: { file_path: join(fixture, 'src/Button.tsx') } }))
     expect(r.status).toBe(2)

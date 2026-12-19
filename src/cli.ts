@@ -87,14 +87,24 @@ async function check() {
   if (args.includes('--stop')) {
     const event = JSON.parse((await stdin()) || '{}') as HookEvent & { stop_hook_active?: boolean }
     if (event.stop_hook_active) return
-    const written = seen(event.session_id)
+    // The files the hook saw it write, and, in a git project, every stylesheet or component changed since the last
+    // commit: an agent that writes with a shell command (`cat >> app.css`) passes no Edit hook
+    const git = spawnSync('git', ['status', '--porcelain', '-uall', '--', '.'], { cwd, encoding: 'utf8' })
+    const changed =
+      git.status === 0
+        ? git.stdout
+            .split('\n')
+            .filter(Boolean)
+            .map((l) => resolve(cwd, l.slice(3).split(' -> ').pop()!))
+        : []
+    const recorded = seen(event.session_id)
       .filter((n) => n.startsWith('file:'))
       .map((n) => n.slice(5))
-      .filter((p) => existsSync(p))
+    const written = [...new Set([...recorded, ...changed])].filter((p) => existsSync(p) && isSourceFile(cwd, config, p))
     const left = written.flatMap((f) => checkFile(f, readFileSync(f, 'utf8'), tokens, config, components))
     if (!left.length) return
     const reason =
-      `tokenrails: before you finish, ${left.length} line(s) you wrote this session are still off the design system:\n` +
+      `tokenrails: before you finish, ${left.length} line(s) in files you changed are still off the design system:\n` +
       left.map((f) => format(f, cwd)).join('\n') +
       `\n\nFix them now: the suggested token, or an existing one whose usage note fits. Where the system has no token for one, add it with npx tokenrails add <name> <value> "<usage note>", use it, and list it in your final message. Then finish.`
     console.log(JSON.stringify({ decision: 'block', reason }))
@@ -231,6 +241,9 @@ function addCmd() {
   const set = loadTokens(cwd, config)
   const added = set.tokens.find((t) => t.name === name.replace(/^--/, ''))
   if (config.css) writeCss(cwd, config, set)
+  // A JSON token file reaches the page through a compiled stylesheet: without "css", tokenrails can't rebuild it
+  else if (config.tokens.endsWith('.json'))
+    console.log(`Rebuild the stylesheet compiled from ${config.tokens}, or set "css" in ${CONFIG_FILE} to its path and tokenrails rebuilds it on every change.`)
   console.log(
     `Added ${added?.name ?? name} (${value}) to ${config.tokens}${config.css ? ` and rebuilt ${config.css}` : ''}. Use it as the brief shows its family.`,
   )
@@ -322,6 +335,10 @@ function init() {
   settings.hooks ??= {}
   settings.hooks.PostToolUse ??= []
   if (!JSON.stringify(settings.hooks.PostToolUse).includes('tokenrails')) settings.hooks.PostToolUse.push(hook)
+  // Before the agent finishes, the files it changed are checked once more, also ones it wrote with a shell command
+  settings.hooks.Stop ??= []
+  if (!JSON.stringify(settings.hooks.Stop).includes('tokenrails'))
+    settings.hooks.Stop.push({ hooks: [{ type: 'command', command: command.replace('--hook', '--stop') }] })
   // Let the agent run the check without a permission prompt: a denied call costs it a turn and leaves the work unchecked
   settings.permissions ??= {}
   settings.permissions.allow ??= []

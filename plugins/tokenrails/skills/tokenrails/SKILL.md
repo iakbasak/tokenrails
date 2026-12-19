@@ -35,6 +35,8 @@ Only if the person named an exact value or component the system doesn't have ("m
 
 ## Checking
 
+Write stylesheets and components with the edit tools, not shell commands (`cat >>`, scripts): the hook checks edits as you make them.
+
 A hook checks every stylesheet and component you edit and reports findings to you right away; with no report, the file is clean. Don't run the check after each edit yourself. When it reports:
 
 - Use the token, component or variant it suggests. "Nearest token" or "falls between": pick by usage note, never keep the raw value. No suggestion: find the token whose note fits, or add one.

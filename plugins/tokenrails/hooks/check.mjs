@@ -1,5 +1,6 @@
 // Tokenrails plugin hook: after Claude edits a file, check it against the project's design system.
 // Exit code 2 sends the findings back to Claude, which fixes them in the same turn.
+// With --stop (the Stop hook), check the files changed before Claude finishes, and send it back once if any is off.
 //
 // It does nothing in a project without .tokenrails.json, and nothing when the project's own
 // .claude/settings.json already runs the same check (added by `tokenrails init`).
@@ -17,14 +18,15 @@ const project = process.env.CLAUDE_PROJECT_DIR || process.cwd()
 const has = (...path) => existsSync(join(project, ...path))
 if (!has('.tokenrails.json')) process.exit(0)
 const settings = join(project, '.claude', 'settings.json')
-if (existsSync(settings) && readFileSync(settings, 'utf8').includes('tokenrails check --hook')) process.exit(0)
+const mode = process.argv.includes('--stop') ? '--stop' : '--hook'
+if (existsSync(settings) && readFileSync(settings, 'utf8').includes(`tokenrails check ${mode}`)) process.exit(0)
 
 // The event Claude Code sent, passed on as it came
 const event = readFileSync(0)
 const io = { cwd: project, input: event, stdio: ['pipe', 'inherit', 'inherit'] }
 const local = join(project, 'node_modules', 'tokenrails', 'dist', 'cli.js')
 const run = existsSync(local)
-  ? spawnSync(process.execPath, [local, 'check', '--hook'], io)
+  ? spawnSync(process.execPath, [local, 'check', mode], io)
   : // npx is a .cmd file on Windows, which only a shell can start
-    spawnSync('npx', ['--yes', PINNED, 'check', '--hook'], { ...io, shell: process.platform === 'win32' })
+    spawnSync('npx', ['--yes', PINNED, 'check', mode], { ...io, shell: process.platform === 'win32' })
 process.exit(run.status ?? 0)
