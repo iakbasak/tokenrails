@@ -46,7 +46,13 @@ describe('brief', () => {
 
   it('says what the agent must not edit and how autopilot decides', () => {
     expect(text).toContain('src/tokens.css is built from design/tokens.json automatically: never edit it.')
-    expect(text).toContain('Autopilot')
+    expect(text).toContain('Decisions: auto.')
+  })
+
+  it('says how decisions go in ask mode too, so an agent that misses .tokenrails.json adds what the task needs', () => {
+    const ask = brief(set, components, config)
+    expect(ask).toContain('Decisions: ask (the default)')
+    expect(ask).toContain('add it with a usage note and go on')
   })
 
   it('reads the props a component declares in its source, so the agent need not open it', () => {
