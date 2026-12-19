@@ -4,6 +4,16 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+### Added
+
+- Claude Code gets the Stop hook too (`init` and the plugin): before Claude finishes, the files it changed are checked once more. In a real recording Claude wrote CSS with `cat >>`, which no Edit hook sees.
+- `check --stop` also checks every stylesheet and component that `git status` shows changed, not only the ones the edit hook saw.
+
+### Fixed
+
+- `tokenrails add` says to rebuild the compiled stylesheet when `.tokenrails.json` names no `css`; the demo now names it. In the recording the new tokens never reached `tokens.css`, so the hover lift did nothing.
+- The skill asks the agent to write styles with the edit tools, not shell commands.
+
 ## [0.10.0] - 2026-12-19
 
 ### Added
