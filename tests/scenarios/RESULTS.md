@@ -8,9 +8,10 @@ Written by `tests/scenarios.test.ts`. Planted: values a good check reports. Righ
 | css-in-js | 13 | 13 | 0 | 0 | 0 | 0 |
 | legacy | 5 | 5 | 0 | 0 | 0 | 0 |
 | primer | 14 | 14 | 0 | 0 | 0 | 0 |
+| shadcn | 13 | 13 | 0 | 0 | 0 | 0 |
 | tailwind-v3 | 12 | 12 | 0 | 0 | 0 | 0 |
 | tailwind-v4 | 6 | 6 | 0 | 0 | 0 | 0 |
 | themes | 4 | 4 | 0 | 0 | 0 | 0 |
-| **Total** | 82 | 82 | 0 | 0 | 0 | 0 |
+| **Total** | 95 | 95 | 0 | 0 | 0 | 0 |
 
 ## Not right yet

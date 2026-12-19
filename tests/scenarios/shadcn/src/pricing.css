@@ -1,0 +1,5 @@
+/* A stylesheet next to it. */
+.hero { background: oklch(1 0 0); } /* expect: var(--background) | var(--color-background) */
+.hero-title { color: #0a0a0a; } /* expect: var(--foreground) | var(--color-foreground) */
+.hero-card { border-radius: 10px; } /* expect: var(--radius-lg) | var(--radius) */
+.hero-ok { color: var(--muted-foreground); } /* expect: ok */

@@ -10,7 +10,7 @@ export interface Config {
   css?: string
   /** Folders to check, relative to the project. */
   include: string[]
-  /** Files to skip, relative to the project: generated token output, vendor CSS. */
+  /** Files or folders to skip, relative to the project: generated token output, vendor CSS, shadcn/ui's components. */
   exclude: string[]
   /** Custom properties set at runtime (inline, from data), not tokens. */
   runtime: string[]

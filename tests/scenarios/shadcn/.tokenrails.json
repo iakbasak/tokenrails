@@ -1,0 +1,12 @@
+{
+  "tokens": "src/index.css",
+  "include": [
+    "src"
+  ],
+  "exclude": [
+    "src/components/ui"
+  ],
+  "runtime": [],
+  "off": [],
+  "components": "design/components.json"
+}

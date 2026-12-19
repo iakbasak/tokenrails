@@ -1,0 +1,77 @@
+{
+  "$about": "Drafted by tokenrails from the shadcn/ui components in src/components/ui. Rewrite each usage as when to use it in this app.",
+  "Badge": {
+    "usage": "A short status or tag.",
+    "import": "@/components/ui/badge",
+    "files": [
+      "src/components/ui/badge.tsx"
+    ],
+    "props": {
+      "variant": [
+        "default",
+        "secondary",
+        "destructive",
+        "outline",
+        "ghost",
+        "link"
+      ]
+    }
+  },
+  "Button": {
+    "usage": "Every action: submit, save, open, confirm. One default (primary) button per view.",
+    "import": "@/components/ui/button",
+    "files": [
+      "src/components/ui/button.tsx"
+    ],
+    "replaces": [
+      "button"
+    ],
+    "props": {
+      "variant": [
+        "default",
+        "destructive",
+        "outline",
+        "secondary",
+        "ghost",
+        "link"
+      ],
+      "size": [
+        "default",
+        "xs",
+        "sm",
+        "lg",
+        "icon",
+        "icon-xs",
+        "icon-sm",
+        "icon-lg"
+      ]
+    }
+  },
+  "Card": {
+    "usage": "A bordered surface that groups related content: CardHeader, CardTitle, CardContent, CardFooter.",
+    "import": "@/components/ui/card",
+    "files": [
+      "src/components/ui/card.tsx"
+    ]
+  },
+  "Input": {
+    "usage": "A single-line text field, with a Label.",
+    "import": "@/components/ui/input",
+    "files": [
+      "src/components/ui/input.tsx"
+    ],
+    "replaces": [
+      "input"
+    ]
+  },
+  "Table": {
+    "usage": "Tabular data: TableHeader, TableRow, TableHead, TableCell.",
+    "import": "@/components/ui/table",
+    "files": [
+      "src/components/ui/table.tsx"
+    ],
+    "replaces": [
+      "table"
+    ]
+  }
+}
