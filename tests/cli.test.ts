@@ -91,6 +91,7 @@ describe('cli', () => {
     const event = { hook_event_name: 'PostToolUse', cwd: fixture, tool_name: 'apply_patch', tool_input: { command: patch } }
     const r = run(fixture, ['check', '--hook'], JSON.stringify(event))
     expect(r.status).toBe(2)
+    expect(r.stderr).toContain('your edit was saved')
     expect(r.stderr).toContain('src/bad.css:2')
     // A patch that only touches clean files, or files the check doesn't read, passes
     const clean = { ...event, tool_input: { command: '*** Begin Patch\n*** Update File: src/good.css\n*** Add File: README.md\n*** End Patch' } }
@@ -109,6 +110,9 @@ describe('cli', () => {
     expect(hooks.hooks.PostToolUse[0].matcher).toBe('apply_patch|Edit|Write')
     expect(hooks.hooks.PostToolUse[0].hooks[0].command).toMatch(/^(npx )?tokenrails check --hook$/)
     expect(existsSync(join(dir, '.claude'))).toBe(false)
+    const agents = readFileSync(join(dir, 'AGENTS.md'), 'utf8')
+    expect(agents).toContain('npx tokenrails brief')
+    expect(agents.match(/Tokenrails/g)).toHaveLength(1)
   })
 
   it('in a hook, checks components too', () => {
