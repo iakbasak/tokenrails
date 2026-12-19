@@ -54,12 +54,37 @@ export function sourceFiles(cwd: string, config: Config): string[] {
   return out
 }
 
+/** Markup files that can hold `<style>` blocks: HTML pages, Vue, Svelte and Astro components. */
+const MARKUP = /\.(html|vue|svelte|astro)$/
+
+/**
+ * The CSS inside a markup file's `<style>` blocks, at its own line numbers: everything outside the blocks is blanked,
+ * line breaks kept, so a finding points at the line in the file.
+ */
+export function styleBlocks(source: string): string {
+  let out = ''
+  let last = 0
+  const blank = (s: string) => s.replace(/[^\n]/g, ' ')
+  for (const m of source.matchAll(/(<style\b[^>]*>)([\s\S]*?)<\/style\s*>/gi)) {
+    const start = m.index + m[1].length
+    out += blank(source.slice(last, start)) + m[2]
+    last = start + m[2].length
+  }
+  return out + blank(source.slice(last))
+}
+
 export function checkFile(file: string, css: string, tokens: TokenSet, config: Config, components: Component[] = []): Finding[] {
   const options = { runtime: config.runtime, components }
+  const on = rules.filter((r) => !config.off.includes(r.id))
+  // A page or component's <style> blocks get the stylesheet rules, which do not read markup themselves
+  const styles = MARKUP.test(file) && /<style\b/i.test(css) ? styleBlocks(css) : undefined
   return (
-    rules
-      .filter((r) => !config.off.includes(r.id) && r.files.test(file))
-      .flatMap((r) => r.check(file, css, tokens, options))
+    [
+      ...on.filter((r) => r.files.test(file)).flatMap((r) => r.check(file, css, tokens, options)),
+      ...(styles === undefined
+        ? []
+        : on.filter((r) => !r.files.test(file) && r.files.test('style.css')).flatMap((r) => r.check(file, styles, tokens, options))),
+    ]
       // css-in-js reports under the stylesheet rules it runs, so switching one off holds there too
       .filter((f) => !config.off.includes(f.rule))
       .sort((a, b) => a.line - b.line)
