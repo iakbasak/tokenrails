@@ -230,6 +230,27 @@ describe('cli', () => {
     expect(edit('src/pages/pages.css', session).status).toBe(0)
   })
 
+  it('init in a shadcn/ui project reads its theme CSS, drafts its component guidelines and leaves its components unchecked', () => {
+    const dir = mkdtempSync(join(tmpdir(), 'tokenrails-'))
+    cpSync(resolve('tests/scenarios/shadcn'), dir, { recursive: true })
+    rmSync(join(dir, '.tokenrails.json'))
+    rmSync(join(dir, 'design'), { recursive: true })
+    rmSync(join(dir, 'src/Pricing.tsx'))
+    rmSync(join(dir, 'src/pricing.css'))
+    const r = run(dir, ['init'])
+    expect(r.stdout).toContain('shadcn/ui')
+    const config = JSON.parse(readFileSync(join(dir, '.tokenrails.json'), 'utf8'))
+    expect(config).toMatchObject({ tokens: 'src/index.css', components: 'design/components.json', exclude: ['src/components/ui'] })
+    expect(Object.keys(JSON.parse(readFileSync(join(dir, 'design/components.json'), 'utf8')))).toContain('Button')
+    // shadcn's own components are not the app's code: a fresh project checks clean
+    expect(run(dir, ['check']).status).toBe(0)
+    writeFileSync(join(dir, 'src/Page.tsx'), 'export const Page = () => <div className="bg-white"><button>Go</button></div>\n')
+    const page = run(dir, ['check'])
+    expect(page.status).toBe(1)
+    expect(page.stdout).toContain('use bg-background')
+    expect(page.stdout).toContain('hand-written <button> where Button exists')
+  })
+
   it('init --plugin adds only the config, since the plugin brings the skill and the hook', () => {
     const dir = mkdtempSync(join(tmpdir(), 'tokenrails-'))
     cpSync(resolve('tests/fixtures/components'), dir, { recursive: true })

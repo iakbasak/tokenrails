@@ -9,6 +9,7 @@ import { editedFiles, type HookEvent } from './core/hook.js'
 import { brief } from './core/brief.js'
 import { writeCss } from './core/build.js'
 import { draft } from './core/draft.js'
+import { detectShadcn, draftShadcnComponents } from './core/shadcn.js'
 import { COMPONENTS_FILE, loadComponents, type Component } from './core/components.js'
 import { CONFIG_FILE, defaults, loadConfig, type Config } from './core/config.js'
 import { githubAnnotations, sarif } from './core/report.js'
@@ -199,6 +200,22 @@ function componentsCmd() {
 }
 
 function init() {
+  const shadcn = existsSync(join(cwd, CONFIG_FILE)) ? undefined : detectShadcn(cwd)
+  if (shadcn) {
+    // A shadcn/ui project: its theme CSS is the token file, and its components are drafted as guidelines
+    const config = { ...defaults, tokens: shadcn.css, components: COMPONENTS_FILE, include: shadcn.include, exclude: [shadcn.ui] }
+    writeFileSync(join(cwd, CONFIG_FILE), JSON.stringify(config, null, 2) + '\n')
+    console.log(`Created ${CONFIG_FILE} for shadcn/ui: tokens from ${shadcn.css}; ${shadcn.ui} is shadcn's own code and isn't checked.`)
+    if (!existsSync(join(cwd, COMPONENTS_FILE))) {
+      const guidelines = draftShadcnComponents(cwd, shadcn)
+      const count = Object.keys(guidelines).filter((k) => !k.startsWith('$')).length
+      if (count) {
+        mkdirSync(dirname(join(cwd, COMPONENTS_FILE)), { recursive: true })
+        writeFileSync(join(cwd, COMPONENTS_FILE), JSON.stringify(guidelines, null, 2) + '\n')
+        console.log(`Drafted ${COMPONENTS_FILE} from ${count} shadcn/ui component(s), with their variants. Rewrite each usage as when to use it here.`)
+      }
+    }
+  }
   if (!existsSync(join(cwd, CONFIG_FILE))) {
     // A Tailwind v3 project already has its tokens in tailwind.config.js
     const tailwind = existsSync(join(cwd, defaults.tokens)) ? undefined : TAILWIND_CONFIGS.find((f) => existsSync(join(cwd, f)))

@@ -40,6 +40,13 @@ const WEIGHTS: Record<string, string> = { normal: '400', bold: '700' }
 function rgbOf(value: string): [number, number, number] | undefined {
   let v = value.trim().toLowerCase()
   v = NAMED[v] ?? v
+  const ok = v.match(/^oklch\(\s*([\d.]+%?)\s+([\d.]+%?)\s+([\d.]+)(?:deg)?\s*(?:\/\s*([\d.]+%?)\s*)?\)$/)
+  if (ok) {
+    if (ok[4] !== undefined && parseFloat(ok[4]) !== (ok[4].endsWith('%') ? 100 : 1)) return undefined
+    const L = ok[1].endsWith('%') ? parseFloat(ok[1]) / 100 : parseFloat(ok[1])
+    const C = ok[2].endsWith('%') ? (parseFloat(ok[2]) / 100) * 0.4 : parseFloat(ok[2])
+    return oklchToRgb(L, C, parseFloat(ok[3]))
+  }
   const fn = v.match(/^rgba?\(\s*(\d+)[\s,]+(\d+)[\s,]+(\d+)\s*(?:[,/]\s*([\d.]+%?)\s*)?\)$/)
   if (fn) {
     if (fn[4] !== undefined && parseFloat(fn[4]) !== (fn[4].endsWith('%') ? 100 : 1)) return undefined
@@ -50,6 +57,22 @@ function rgbOf(value: string): [number, number, number] | undefined {
   const full = hex.length <= 4 ? [...hex].map((c) => c + c).join('') : hex
   if (full.length === 8 && !full.endsWith('ff')) return undefined
   return [0, 2, 4].map((i) => parseInt(full.slice(i, i + 2), 16)) as [number, number, number]
+}
+
+/** OKLCH (Tailwind v4's and shadcn/ui's colours) to sRGB, 0–255, by the CSS Color 4 formulas. */
+function oklchToRgb(L: number, C: number, hue: number): [number, number, number] {
+  const a = C * Math.cos((hue * Math.PI) / 180)
+  const b = C * Math.sin((hue * Math.PI) / 180)
+  const l = (L + 0.3963377774 * a + 0.2158037573 * b) ** 3
+  const m = (L - 0.1055613458 * a - 0.0638541728 * b) ** 3
+  const s = (L - 0.0894841775 * a - 1.291485548 * b) ** 3
+  const linear = [
+    4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s,
+    -1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s,
+    -0.0041960863 * l - 0.7034186147 * m + 1.707614701 * s,
+  ]
+  const gamma = (x: number) => (x <= 0.0031308 ? 12.92 * x : 1.055 * x ** (1 / 2.4) - 0.055)
+  return linear.map((x) => Math.round(Math.min(1, Math.max(0, gamma(x))) * 255)) as [number, number, number]
 }
 
 /** A number in a unit that compares: 1rem is 16px, 0.15s is 150ms. */

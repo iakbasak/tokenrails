@@ -33,7 +33,8 @@ export function isSourceFile(cwd: string, config: Config, path: string): boolean
     !skipped &&
     rel !== posix(config.tokens) &&
     rel !== (config.css && posix(config.css)) &&
-    !config.exclude.map(posix).includes(rel) &&
+    // An entry is a file or a folder (`src/components/ui`, also written `src/components/ui/**`)
+    !config.exclude.map((e) => posix(e).replace(/\/(\*\*)?$/, '')).some((e) => rel === e || rel.startsWith(`${e}/`)) &&
     config.include.some(inside)
   )
 }

@@ -120,6 +120,16 @@ Values used once are left out: they are the one-offs `check` then asks you to re
 
 The draft is a start, not a design system. Rename the tokens for their roles and rewrite each note as when to use it, since agents choose tokens by those notes. Claude can do the first pass: _"Rewrite the Draft notes in design/tokens.json from how the tokens are used."_
 
+### shadcn/ui
+
+In a project set up with shadcn/ui, `init` reads shadcn's own `components.json`:
+
+- the theme stylesheet it names (`src/index.css`, `app/globals.css`) is the token file, OKLCH colours and `.dark` included;
+- a guideline is drafted for each component shadcn added (`design/components.json`): its import, its `cva()` variants and the element it replaces, so a hand-written `<button>` is reported where `Button` exists;
+- the components folder is shadcn's own code, so it isn't checked.
+
+`bg-white` becomes `bg-background`, `text-[#737373]` becomes `text-muted-foreground`. Rewrite the drafted usage notes for your app when you can: agents choose by them.
+
 ### As a Claude Code plugin
 
 The plugin brings the skill and the hook to every project you open in Claude Code, so `init` only has to add the config:
@@ -180,7 +190,7 @@ The same works anywhere: `npx tokenrails check --changed origin/main` checks onl
 ```
 
 - `tokens`: your token file.
-- `include` / `exclude`: folders to check, and files to skip (generated token CSS, vendor styles).
+- `include` / `exclude`: folders to check, and files or folders to skip (generated token CSS, vendor styles, shadcn/ui's components).
 - `runtime`: custom properties set from data at runtime, which aren't tokens.
 - `components`: your component guidelines, `design/components.json` by default. See [Component guidelines](#component-guidelines).
 - `off`: rule ids to switch off.
@@ -229,7 +239,8 @@ Tokens keep values on the system; components keep whole controls on it. List you
 | Claude Design System     | `tokens.json` with `name`, `value` and `usage` per token                                               |
 | W3C Design Tokens (DTCG) | JSON with `$value` and `$description`                                                                  |
 | CSS custom properties    | `--name: value;`, with a `/* usage */` comment on the line above or after it (Primer's format)         |
-| Tailwind v4 theme        | the CSS file with your `@theme { --color-*: …; --spacing-*: … }` block                                 |
+| Tailwind v4 theme        | the CSS file with your `@theme { --color-*: …; --spacing-*: … }` block, OKLCH colours included         |
+| shadcn/ui                | the theme CSS its `components.json` names, and its components as drafted guidelines                    |
 | Tailwind v3 config       | `tailwind.config.js` (`.cjs`, `.mjs`, `.ts`): `theme` and `theme.extend`, with comments as usage notes |
 | Figma variables          | planned                                                                                                |
 
@@ -260,7 +271,7 @@ Allowed literals: `0`, percentages, `fr`, viewport units, unitless multipliers i
 
 ### Scenario tests
 
-[`tests/scenarios`](tests/scenarios) holds seven small projects (plain CSS, Tailwind v3, Tailwind v4, styled-components, light and dark themes, a legacy SCSS project, and Primer's tokens as they ship), each with values planted on marked lines. The test suite scores them on every change and [`RESULTS.md`](tests/scenarios/RESULTS.md) keeps the score: what is reported with the right fix, without one, missed, or reported when it shouldn't be.
+[`tests/scenarios`](tests/scenarios) holds eight small projects (plain CSS, Tailwind v3, Tailwind v4, styled-components, light and dark themes, a legacy SCSS project, Primer's tokens and a shadcn/ui app as they ship), each with values planted on marked lines. The test suite scores them on every change and [`RESULTS.md`](tests/scenarios/RESULTS.md) keeps the score: what is reported with the right fix, without one, missed, or reported when it shouldn't be.
 
 ## See the difference
 

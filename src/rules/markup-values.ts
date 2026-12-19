@@ -40,6 +40,19 @@ function utilityFor(utility: string, token: Token) {
   return `${utility}-[var(--${token.name})]`
 }
 
+/**
+ * shadcn/ui and other Tailwind v4 setups define a colour twice: `--background` in :root (switched by .dark) and
+ * `--color-background: var(--background)` in @theme, which is what makes `bg-background`. Name the utility, not the
+ * arbitrary var().
+ */
+const themed = (tokens: Token[], token: Token) =>
+  token.utility !== undefined || /^(color|spacing|radius|text|font-weight|shadow|leading|tracking)-/.test(token.name)
+    ? token
+    : (tokens.find((t) => t.name === `color-${token.name}` || t.name === `radius-${token.name}`) ?? token)
+
+/** Black and white in a class: `bg-white`, `text-black/80`. Off a system that has its own colours, and wrong in dark mode. */
+const MONO = /(?<![\w-])((?:[a-z-]+:)*)(bg|text|border|ring|outline|fill|stroke|from|via|to|divide)-(white|black)(?:\/\d+)?(?![\w-])/g
+
 /** The class an inline style becomes with a Tailwind v3 token, which has no CSS variable to point at: padding-top → `pt`. */
 const INLINE: [RegExp, string][] = [
   [/^background(-color)?$/, 'bg'],
@@ -89,14 +102,15 @@ export const markupValues: Rule = {
       for (const m of text.matchAll(/(?<![\w-])((?:[a-z-]+:)*)(-?[a-z][a-z-]*?)-\[([^\]\s]+)\]/g)) {
         const [whole, , utility, value] = m
         if (value.startsWith('var(') || !RAW.test(value)) continue
-        const raw = value.match(RAW)![0]
+        // Tailwind writes spaces in an arbitrary value as underscores: bg-[oklch(0.97_0_0)]
+        const raw = value.match(RAW)![0].replaceAll('_', ' ')
         findings.push({
           file,
           line,
           rule: this.id,
           message: `hand-written ${raw} in the class \`${whole}\``,
           found: whole,
-          suggestion: suggestion(raw, propertyOf(utility, value), tokens, (t) => utilityFor(utility, t)),
+          suggestion: suggestion(raw, propertyOf(utility, value), tokens, (t) => utilityFor(utility, themed(tokens.tokens, t))),
         })
       }
       // Tailwind's own palette, when the system doesn't name that colour: bg-red-500 next to a system with `danger`
@@ -111,6 +125,21 @@ export const markupValues: Rule = {
           found: m[0],
         })
       }
+      // Black and white, when the system has colours of its own and names neither
+      const colours = tokens.tokens.some((t) => /^#|^rgb|^oklch|^hsl/.test(t.value))
+      if (colours)
+        for (const m of text.matchAll(MONO)) {
+          const [whole, , utility, colour] = m
+          if (tokens.tokens.some((t) => t.utility === colour || t.name === colour || t.name === `color-${colour}`)) continue
+          findings.push({
+            file,
+            line,
+            rule: this.id,
+            message: `Tailwind's ${colour} in the class \`${whole}\` is not in your system`,
+            found: whole,
+            suggestion: suggestion(colour, propertyOf(utility, colour), tokens, (t) => utilityFor(utility, themed(tokens.tokens, t))),
+          })
+        }
       // A spacing class outside a Tailwind v3 scale that replaces Tailwind's own: p-5 when the config's spacing is 2, 4 and 6
       if (tokens.spacingScale)
         for (const m of text.matchAll(SPACING)) {
