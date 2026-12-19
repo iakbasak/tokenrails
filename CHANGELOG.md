@@ -6,6 +6,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ### Fixed
 
+- The skill and `brief` say to open the token file before adding a token: in a real Codex run the agent wrote its patch from the shortened lines `brief` prints, the patch didn't match the file, and it stopped.
 - `brief` says how decisions go in both modes. In ask mode (the default) it says to add what the task needs with a usage note and go on, and to ask only about an exact value the person asked for. In a real Codex run the agent didn't find `.tokenrails.json` (its file search skips dot files) and stopped to ask before writing anything.
 - Codex, found in a real Codex run: the hook's report now opens by saying the edit was saved and its lines should be fixed in the same turn (Codex took exit code 2 for a rejected edit and stopped), and `init --codex` adds a short note to `AGENTS.md` so Codex runs `tokenrails brief` before UI work (it had styled a page without reading the system).
 
