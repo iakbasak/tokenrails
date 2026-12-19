@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os'
 import { delimiter, dirname, join, posix, relative, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { checkFile, format, isSourceFile, loadTokens, sourceFiles } from './core/check.js'
-import { editedFiles, type HookEvent } from './core/hook.js'
+import { codexFeedback, editedFiles, isCodex, type HookEvent } from './core/hook.js'
 import { brief } from './core/brief.js'
 import { writeCss } from './core/build.js'
 import { draft } from './core/draft.js'
@@ -80,10 +80,21 @@ async function check() {
   }
   const hook = args.includes('--hook')
   let shared = ''
+  let codex = false
+  // Findings go back to the agent the way its tool reads them: see codexFeedback
+  const tell = (text: string): never => {
+    if (codex) {
+      console.log(codexFeedback(text))
+      process.exit(0)
+    }
+    process.stderr.write(text + '\n')
+    process.exit(2)
+  }
   if (hook) {
     // A PostToolUse event: check only the files the agent just wrote, if a full check would read them too.
     // Claude Code names the file; Codex sends the patch it applied, whose headers name every file it touched.
     const event = JSON.parse((await stdin()) || '{}') as HookEvent
+    codex = isCodex(event)
     // Compare real paths: on macOS the event can name /var/… while the working directory is /private/var/…,
     // and on Windows one can use a short 8.3 name (RUNNER~1) where the other has the long one. Only the native
     // realpath expands those.
@@ -109,10 +120,7 @@ async function check() {
   const findings = files.flatMap((f) => checkFile(f, readFileSync(f, 'utf8'), tokens, config, components))
   // Written even when there are no findings, so code scanning sees the earlier ones fixed
   if (sarifFile) writeFileSync(resolve(cwd, sarifFile), sarif(findings, cwd, packageVersion()))
-  if (!findings.length && shared) {
-    process.stderr.write(shared + '\n')
-    process.exit(2)
-  }
+  if (!findings.length && shared) tell(shared)
   if (!findings.length) {
     if (!hook) console.log(`tokenrails: ${files.length === 1 ? '1 file uses' : `${files.length} files use`} design-system tokens only.`)
     return
@@ -133,8 +141,7 @@ async function check() {
   if (hook) {
     // Codex read exit 2 as "the edit was rejected" and stopped: say the edit is in the file and what to do now
     const lead = 'tokenrails: your edit was saved, but these lines in it are off the design system. Fix them now, in this turn:\n'
-    process.stderr.write((shared ? shared + '\n\n' : '') + lead + report + advice + '\n')
-    process.exit(2)
+    tell((shared ? shared + '\n\n' : '') + lead + report + advice)
   }
   if (option('--format') === 'github') console.log(githubAnnotations(findings, cwd))
   console.log(report + advice)

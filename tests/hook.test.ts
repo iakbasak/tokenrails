@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { editedFiles } from '../src/core/hook.js'
+import { editedFiles, isCodex } from '../src/core/hook.js'
 
 describe('hook events', () => {
   it('takes the file from a Claude Code edit', () => {
@@ -26,5 +26,11 @@ describe('hook events', () => {
   it('finds nothing in an event without an edit', () => {
     expect(editedFiles({})).toEqual([])
     expect(editedFiles({ tool_name: 'Bash', tool_input: { command: 'ls' } })).toEqual([])
+  })
+
+  it('tells a Codex event from a Claude Code one', () => {
+    expect(isCodex({ tool_name: 'apply_patch' })).toBe(true)
+    expect(isCodex({ tool_name: 'Write', turn_id: 't1' })).toBe(true)
+    expect(isCodex({ tool_name: 'Write', tool_input: { file_path: 'a.css' } })).toBe(false)
   })
 })

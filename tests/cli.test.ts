@@ -86,16 +86,21 @@ describe('cli', () => {
     expect(r.stderr).toContain('use var(--space-4)')
   })
 
-  it('in a Codex hook, reads the files from the patch it applied and reports with exit code 2', () => {
+  it('in a Codex hook, reads the files from the patch it applied and reports as additionalContext, not a failed edit', () => {
     const patch = ['*** Begin Patch', '*** Update File: src/good.css', '@@', '-a', '+b', '*** Update File: src/bad.css', '@@', '*** End Patch'].join('\n')
     const event = { hook_event_name: 'PostToolUse', cwd: fixture, tool_name: 'apply_patch', tool_input: { command: patch } }
     const r = run(fixture, ['check', '--hook'], JSON.stringify(event))
-    expect(r.status).toBe(2)
-    expect(r.stderr).toContain('your edit was saved')
-    expect(r.stderr).toContain('src/bad.css:2')
+    // Codex turns exit code 2 into a failed tool call; exit 0 with additionalContext keeps the edit and tells the model
+    expect(r.status).toBe(0)
+    const out = JSON.parse(r.stdout)
+    expect(out.hookSpecificOutput.hookEventName).toBe('PostToolUse')
+    expect(out.hookSpecificOutput.additionalContext).toContain('your edit was saved')
+    expect(out.hookSpecificOutput.additionalContext).toContain('src/bad.css:2')
     // A patch that only touches clean files, or files the check doesn't read, passes
     const clean = { ...event, tool_input: { command: '*** Begin Patch\n*** Update File: src/good.css\n*** Add File: README.md\n*** End Patch' } }
-    expect(run(fixture, ['check', '--hook'], JSON.stringify(clean)).status).toBe(0)
+    const ok = run(fixture, ['check', '--hook'], JSON.stringify(clean))
+    expect(ok.status).toBe(0)
+    expect(ok.stdout).toBe('')
   })
 
   it('init --codex adds the config, the skill in .agents/skills and the hook in .codex/hooks.json, and is safe to run twice', () => {
