@@ -33,6 +33,20 @@ describe('components and markup', () => {
     expect(run('<b style="padding: 16px">', 'page.html')).toEqual([['padding: 16px', 'var(--space-4)']])
   })
 
+  it('checks <style> blocks in HTML pages and Vue, Svelte and Astro components, at their own lines', () => {
+    const page =
+      '<html>\n<head>\n<style>\n  .card { padding: 16px; color: #e11d48; }\n  .ok { color: var(--system); }\n</style>\n</head>\n<body style="padding: 16px"></body>\n</html>'
+    const found = checkFile('page.html', page, plain, config).map((f) => [f.line, f.found, f.suggestion])
+    expect(found).toContainEqual([4, '16px', 'var(--space-4)'])
+    expect(found).toContainEqual([4, '#e11d48', undefined])
+    expect(found).toContainEqual([8, 'padding: 16px', 'var(--space-4)'])
+    expect(found).toHaveLength(3)
+    const vue = '<template><b /></template>\n<style scoped>\n.b { margin: 16px }\n</style>'
+    expect(checkFile('B.vue', vue, plain, config).map((f) => [f.line, f.found])).toEqual([[3, '16px']])
+    // Markup with no style block gets no stylesheet findings
+    expect(run('<p>16px and #e11d48 in text</p>', 'page.html')).toEqual([])
+  })
+
   it('suggests Tailwind v4 utilities when tokens are theme variables', () => {
     const theme = readTokens('app.css', '@theme {\n  --color-system: #3b3fd8;\n  --spacing-4: 16px;\n}')
     expect(run('<b className="bg-[#3b3fd8] p-[16px]" />', 'Button.tsx', theme)).toEqual([

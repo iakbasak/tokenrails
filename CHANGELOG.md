@@ -12,6 +12,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 ### Fixed
 
 - A `<button>` that is part of another component (it carries its class, as `seg__item`, or sits in a component that lists it in `parts`) is no longer reported as a hand-written Button. In a real trial this false alarm cost the agent 15 extra turns.
+- `<style>` blocks in HTML pages and Vue, Svelte and Astro components are checked like stylesheets. Before, only inline `style=""` values were seen, so a page such as a Claude Design artifact could hold raw colours and sizes unreported.
 
 ## [0.10.1] - 2026-12-19
 
