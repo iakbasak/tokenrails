@@ -6,6 +6,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ### Added
 
+- Codex support: `tokenrails init --codex` adds the skill to `.agents/skills` and a PostToolUse hook to `.codex/hooks.json`. `check --hook` reads Codex's `apply_patch` events and checks every file the patch added, changed or moved.
 - shadcn/ui: in a shadcn project `init` takes the token file from shadcn's `components.json`, drafts `design/components.json` from the components shadcn added (import, `cva()` variants, the element each replaces) and leaves that folder unchecked. Scenario `tests/scenarios/shadcn` (real shadcn theme and components): 6 of 13 right before, 13 of 13 after.
 - OKLCH colours (Tailwind v4, shadcn/ui) are compared as the sRGB they are, so `#fff` and `bg-white` find `oklch(1 0 0)`.
 - `bg-white`, `text-black` and the like are reported in a system with colours of its own, with the token to use.

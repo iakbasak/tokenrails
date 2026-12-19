@@ -86,6 +86,31 @@ describe('cli', () => {
     expect(r.stderr).toContain('use var(--space-4)')
   })
 
+  it('in a Codex hook, reads the files from the patch it applied and reports with exit code 2', () => {
+    const patch = ['*** Begin Patch', '*** Update File: src/good.css', '@@', '-a', '+b', '*** Update File: src/bad.css', '@@', '*** End Patch'].join('\n')
+    const event = { hook_event_name: 'PostToolUse', cwd: fixture, tool_name: 'apply_patch', tool_input: { command: patch } }
+    const r = run(fixture, ['check', '--hook'], JSON.stringify(event))
+    expect(r.status).toBe(2)
+    expect(r.stderr).toContain('src/bad.css:2')
+    // A patch that only touches clean files, or files the check doesn't read, passes
+    const clean = { ...event, tool_input: { command: '*** Begin Patch\n*** Update File: src/good.css\n*** Add File: README.md\n*** End Patch' } }
+    expect(run(fixture, ['check', '--hook'], JSON.stringify(clean)).status).toBe(0)
+  })
+
+  it('init --codex adds the config, the skill in .agents/skills and the hook in .codex/hooks.json, and is safe to run twice', () => {
+    const dir = mkdtempSync(join(tmpdir(), 'tokenrails-'))
+    cpSync(fixture, dir, { recursive: true })
+    run(dir, ['init', '--codex'])
+    const r = run(dir, ['init', '--codex'])
+    expect(r.stdout).toContain('/hooks')
+    expect(readFileSync(join(dir, '.agents/skills/tokenrails/SKILL.md'), 'utf8')).toContain('name: tokenrails')
+    const hooks = JSON.parse(readFileSync(join(dir, '.codex/hooks.json'), 'utf8'))
+    expect(hooks.hooks.PostToolUse).toHaveLength(1)
+    expect(hooks.hooks.PostToolUse[0].matcher).toBe('apply_patch|Edit|Write')
+    expect(hooks.hooks.PostToolUse[0].hooks[0].command).toMatch(/^(npx )?tokenrails check --hook$/)
+    expect(existsSync(join(dir, '.claude'))).toBe(false)
+  })
+
   it('in a hook, checks components too', () => {
     const r = run(fixture, ['check', '--hook'], JSON.stringify({ tool_input: { file_path: join(fixture, 'src/Button.tsx') } }))
     expect(r.status).toBe(2)
