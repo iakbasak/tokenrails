@@ -366,11 +366,20 @@ Codex runs it once you trust this project and approve the hooks: start codex her
 function agentsNote() {
   const path = join(cwd, 'AGENTS.md')
   const text = existsSync(path) ? readFileSync(path, 'utf8') : ''
-  if (text.includes('tokenrails')) return
-  const note = `## Design system (Tokenrails)
+  const heading = '## Design system (Tokenrails)'
+  const note = `${heading}
 
-Before you write or change any UI, styles or components, run \`npx tokenrails brief\` and follow .agents/skills/tokenrails/SKILL.md: use only the tokens and components it lists, and add what is missing to the system first. A hook checks every edit; when it reports lines, your edit is already in the file: fix those lines in the same turn.
+Before you write or change any UI, styles or components, run \`npx tokenrails brief\` and follow .agents/skills/tokenrails/SKILL.md: use the tokens and components it lists first; where the task needs something the system lacks (a state, an animation), add it with \`npx tokenrails add\`, go on without asking, and list what you added at the end. A hook checks every edit; when it reports lines, your edit is already in the file: fix those lines in the same turn.
 `
+  // An earlier note is replaced, so running init again brings it up to date
+  const at = text.indexOf(heading)
+  if (at >= 0) {
+    const end = text.indexOf('\n## ', at + heading.length)
+    const updated = text.slice(0, at) + note + (end >= 0 ? '\n' + text.slice(end + 1) : '')
+    if (updated !== text) writeFileSync(path, updated)
+    return
+  }
+  if (text.includes('tokenrails')) return
   writeFileSync(path, text ? text.replace(/\n*$/, '\n\n') + note : note)
   console.log('Added a Tokenrails note to AGENTS.md, so Codex reads the system before UI work.')
 }

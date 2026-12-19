@@ -12,6 +12,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ### Changed
 
+- The skill and the `AGENTS.md` note say that a task asking for a feature (hover states, an animation) is not asking for a value: the agent uses existing tokens, adds what's missing, lists it and goes on. Only a value the person named goes to them. In a real Codex run the agent read the task's "smooth animation" as a named value and stopped to ask before writing anything. `init --codex` now updates an earlier Tokenrails note in `AGENTS.md`.
 - The hook's advice in the default ask mode: existing tokens first; where the system has no token for a value the agent chose, it adds one with a usage note and lists it at the end; it asks only about a value the person named. Codex had read "ask them" as the thing to do.
 
 ### Fixed

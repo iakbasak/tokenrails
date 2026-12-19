@@ -120,6 +120,15 @@ describe('cli', () => {
     const agents = readFileSync(join(dir, 'AGENTS.md'), 'utf8')
     expect(agents).toContain('npx tokenrails brief')
     expect(agents.match(/Tokenrails/g)).toHaveLength(1)
+    expect(agents).toContain('go on without asking')
+    // An older note is brought up to date, and what follows it is kept
+    writeFileSync(join(dir, 'AGENTS.md'), '# Repo\n\n## Design system (Tokenrails)\n\nold text\n\n## Testing\n\nnpm test\n')
+    run(dir, ['init', '--codex'])
+    const again = readFileSync(join(dir, 'AGENTS.md'), 'utf8')
+    expect(again).not.toContain('old text')
+    expect(again).toContain('go on without asking')
+    expect(again).toContain('# Repo\n')
+    expect(again).toContain('## Testing\n\nnpm test')
   })
 
   it('before the agent finishes, sends it back once if a file it wrote this session is still off the system', () => {
