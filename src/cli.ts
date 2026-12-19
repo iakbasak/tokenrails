@@ -5,6 +5,7 @@ import { tmpdir } from 'node:os'
 import { delimiter, dirname, join, posix, relative, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { checkFile, format, isSourceFile, loadTokens, sourceFiles } from './core/check.js'
+import { editedFiles, type HookEvent } from './core/hook.js'
 import { brief } from './core/brief.js'
 import { writeCss } from './core/build.js'
 import { draft } from './core/draft.js'
@@ -20,6 +21,7 @@ const HELP = `tokenrails: keep AI agents on your design system
 
   tokenrails init           Set up this project: config, Claude Code skill and hook
   tokenrails init --plugin  Set up the config only, for the Claude Code plugin (which brings the skill and hook)
+  tokenrails init --codex   Set up this project for Codex: config, skill in .agents/skills and hook in .codex/hooks.json
   tokenrails init --autopilot  Also let the agent settle values the system lacks without asking ("decisions": "auto")
   tokenrails check [files]  Check stylesheets and components against your tokens (all of them by default)
   tokenrails brief          The whole design system in one short read, for the agent: tokens, components, usage notes
@@ -29,7 +31,7 @@ const HELP = `tokenrails: keep AI agents on your design system
   tokenrails components     List your component guidelines and any without a usage note
 
 Options
-  --hook             Read a Claude Code hook event on stdin and check only the edited file
+  --hook             Read a Claude Code or Codex hook event on stdin and check only the edited files
   --changed <ref>    Check only the files changed since a git ref (a pull request's base)
   --format github    Also print each finding as a GitHub Actions annotation, on its line of the diff
   --sarif <file>     Also write the findings as SARIF, for GitHub code scanning
@@ -78,9 +80,9 @@ async function check() {
   const hook = args.includes('--hook')
   let shared = ''
   if (hook) {
-    // Claude Code PostToolUse event: check only the file the agent just wrote, if a full check would read it too
-    const event = JSON.parse((await stdin()) || '{}') as { session_id?: string; tool_input?: { file_path?: string } }
-    const path = event.tool_input?.file_path
+    // A PostToolUse event: check only the files the agent just wrote, if a full check would read them too.
+    // Claude Code names the file; Codex sends the patch it applied, whose headers name every file it touched.
+    const event = JSON.parse((await stdin()) || '{}') as HookEvent
     // Compare real paths: on macOS the event can name /var/… while the working directory is /private/var/…,
     // and on Windows one can use a short 8.3 name (RUNNER~1) where the other has the long one. Only the native
     // realpath expands those.
@@ -91,14 +93,16 @@ async function check() {
         return p
       }
     }
-    if (!path) return
+    const paths = editedFiles(event).map((p) => resolve(event.cwd ?? cwd, p))
     // The agent changed the token file: rebuild the compiled CSS, so it doesn't edit that by hand
-    if (config.css && real(resolve(cwd, path)) === real(join(cwd, config.tokens))) return void writeCss(cwd, config, tokens)
-    if (!isSourceFile(real(cwd), config, real(resolve(cwd, path)))) return
-    files = [path]
+    if (config.css && paths.some((p) => real(p) === real(join(cwd, config.tokens)))) writeCss(cwd, config, tokens)
+    files = paths.filter((p) => existsSync(p) && isSourceFile(real(cwd), config, real(p)))
+    if (!files.length) return
     // The agent edited a shared component's own file: every page that uses it changes too
-    const owner = components.find((c) => c.files.some((f) => real(f) === real(resolve(cwd, path))))
-    if (owner && firstTime(event.session_id, owner.name)) shared = sharedNotice(owner, config, components)
+    for (const path of files) {
+      const owner = components.find((c) => c.files.some((f) => real(f) === real(path)))
+      if (owner && firstTime(event.session_id, owner.name)) shared = [shared, sharedNotice(owner, config, components)].filter(Boolean).join('\n')
+    }
   }
   if (!files.length) files = sourceFiles(cwd, config)
   const findings = files.flatMap((f) => checkFile(f, readFileSync(f, 'utf8'), tokens, config, components))
@@ -210,11 +214,13 @@ function init() {
     console.log('Autopilot on: the agent uses the nearest token or adds one without asking, and lists what it decided.')
   }
   if (args.includes('--plugin')) return console.log('The Tokenrails plugin for Claude Code brings the skill and the hook.')
+  const codex = args.includes('--codex')
+  // Codex reads the same SKILL.md, from .agents/skills
   const skillSrc = join(dirname(fileURLToPath(import.meta.url)), '..', 'plugins', 'tokenrails', 'skills', 'tokenrails', 'SKILL.md')
-  const skillDir = join(cwd, '.claude', 'skills', 'tokenrails')
+  const skillDir = join(cwd, codex ? '.agents' : '.claude', 'skills', 'tokenrails')
   mkdirSync(skillDir, { recursive: true })
   writeFileSync(join(skillDir, 'SKILL.md'), readFileSync(skillSrc, 'utf8'))
-  console.log('Added the skill to .claude/skills/tokenrails.')
+  console.log(`Added the skill to ${relative(cwd, skillDir).replaceAll('\\', '/')}.`)
 
   const settingsPath = join(cwd, '.claude', 'settings.json')
   const settings = existsSync(settingsPath) ? JSON.parse(readFileSync(settingsPath, 'utf8')) : {}
@@ -228,6 +234,7 @@ function init() {
   const global =
     !local && spawnSync('tokenrails', ['help'], { stdio: 'ignore', shell: process.platform === 'win32', env: { ...process.env, PATH } }).status === 0
   const command = `${global ? 'tokenrails' : 'npx tokenrails'} check --hook`
+  if (codex) return codexHook(command)
   const hook = { matcher: 'Edit|MultiEdit|Write', hooks: [{ type: 'command', command }] }
   settings.hooks ??= {}
   settings.hooks.PostToolUse ??= []
@@ -240,6 +247,27 @@ function init() {
     if (!settings.permissions.allow.includes(rule)) settings.permissions.allow.push(rule)
   writeFileSync(settingsPath, JSON.stringify(settings, null, 2) + '\n')
   console.log(`Added a Claude Code hook (${command}): every stylesheet and component edit is checked, and the agent fixes what it finds.`)
+}
+
+/**
+ * The same check as a Codex hook, in .codex/hooks.json: after every apply_patch, the files it wrote are checked and
+ * findings go back to the agent (exit code 2). Codex runs a project's hooks once the project is trusted and the hook
+ * reviewed with /hooks, so say so.
+ */
+function codexHook(command: string) {
+  const path = join(cwd, '.codex', 'hooks.json')
+  const file = existsSync(path) ? JSON.parse(readFileSync(path, 'utf8')) : {}
+  file.hooks ??= {}
+  file.hooks.PostToolUse ??= []
+  if (!JSON.stringify(file.hooks.PostToolUse).includes('tokenrails'))
+    file.hooks.PostToolUse.push({
+      matcher: 'apply_patch|Edit|Write',
+      hooks: [{ type: 'command', command, timeout: 120, statusMessage: 'Tokenrails: checking against the design system' }],
+    })
+  mkdirSync(dirname(path), { recursive: true })
+  writeFileSync(path, JSON.stringify(file, null, 2) + '\n')
+  console.log(`Added a Codex hook (${command}) to .codex/hooks.json: every stylesheet and component edit is checked, and the agent fixes what it finds.
+Codex runs it once you trust this project and approve the hook: start codex here and run /hooks.`)
 }
 
 function draftTokens() {

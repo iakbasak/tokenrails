@@ -134,9 +134,17 @@ npx tokenrails init --plugin   # adds .tokenrails.json only
 
 In projects without `.tokenrails.json` the plugin's hook does nothing. It uses the project's own Tokenrails, or the release it pins through `npx`. See [plugins/tokenrails](plugins/tokenrails/README.md).
 
+### With Codex
+
+```bash
+npx tokenrails init --codex   # adds .tokenrails.json, the skill in .agents/skills and the hook in .codex/hooks.json
+```
+
+Codex reads the same skill, and after every edit (`apply_patch`) the hook checks the files the patch wrote and sends findings back to the agent, as in Claude Code. Codex runs a project's hooks only once you trust the project and approve the hook: start `codex` in the project and run `/hooks`. Using both? Run `init` and `init --codex`.
+
 ### In pull requests: GitHub Action
 
-The hook keeps Claude on the system while it writes. The Action checks every pull request, whoever or whatever wrote it: a person, Claude, Cursor or Copilot. Each finding shows as an error on its line of the diff, and the check fails until it is fixed.
+The hook keeps Claude on the system while it writes. The Action checks every pull request, whoever or whatever wrote it: a person, Claude, Codex, Cursor or Copilot. Each finding shows as an error on its line of the diff, and the check fails until it is fixed.
 
 ```yaml
 # .github/workflows/tokenrails.yml
