@@ -17,7 +17,12 @@ export function brief(set: TokenSet, components: Component[], config: Config, re
   )
   out.push("Choose by usage note. Open a component's source only to change it.")
   if (config.css) out.push(`${config.css} is built from ${config.tokens} automatically: never edit it.`)
-  if (config.decisions === 'auto') out.push('Autopilot: when nothing fits, add the token or variant to the system yourself and list the decision at the end.')
+  // Said in both modes: an agent that can't find .tokenrails.json (rg skips dot files) stopped to ask about every gap
+  out.push(
+    config.decisions === 'auto'
+      ? 'Decisions: auto. When nothing fits, add the token or variant to the system yourself and list the decision at the end.'
+      : 'Decisions: ask (the default). The task needs something the system lacks: add it with a usage note and go on. Ask only when the person asked for an exact value or component the system lacks.',
+  )
   out.push('', 'TOKENS (name value: usage)')
   // A large system's tokens without notes (Primer's per-component `--button-*`) take one line a group: the agent
   // chooses by notes, and listing hundreds of them would cost every run more than it helps
