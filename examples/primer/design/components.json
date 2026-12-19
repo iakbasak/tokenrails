@@ -1,0 +1,308 @@
+{
+  "$about": "Primer React 38.50.0 components this app uses, with usage notes taken from Primer's own docs (node_modules/@primer/react/dist/docs). Props listed are the allowed values from each props.md.",
+  "Button": {
+    "usage": "Every action. One primary button per view; invisible for low-emphasis actions; danger only for destructive actions. Use loading for an action in progress, not a separate spinner.",
+    "import": "@primer/react",
+    "replaces": [
+      "button"
+    ],
+    "props": {
+      "variant": [
+        "default",
+        "primary",
+        "invisible",
+        "danger",
+        "link"
+      ],
+      "size": [
+        "small",
+        "medium",
+        "large"
+      ]
+    },
+    "locked": [
+      "background",
+      "background-color",
+      "padding",
+      "border-radius",
+      "height",
+      "font-weight"
+    ],
+    "example": "<Button variant=\"primary\" leadingVisual={UploadIcon}>Upload</Button>"
+  },
+  "IconButton": {
+    "usage": "An action shown as an icon only. aria-label is required and is shown as its tooltip.",
+    "import": "@primer/react",
+    "props": {
+      "variant": [
+        "default",
+        "primary",
+        "invisible",
+        "danger"
+      ],
+      "size": [
+        "small",
+        "medium",
+        "large"
+      ]
+    },
+    "locked": [
+      "background",
+      "background-color",
+      "padding",
+      "border-radius",
+      "height",
+      "width"
+    ],
+    "example": "<IconButton icon={KebabHorizontalIcon} aria-label=\"More options\" variant=\"invisible\" />"
+  },
+  "Link": {
+    "usage": "Navigation in text, lists and tables. Not for actions: use Button.",
+    "import": "@primer/react",
+    "replaces": [
+      "a"
+    ],
+    "example": "<Link href=\"#packages\">Packages</Link>"
+  },
+  "TextInput": {
+    "usage": "A single-line text field, always inside a FormControl with a label (or with aria-label in a toolbar). leadingVisual for a search icon.",
+    "import": "@primer/react",
+    "replaces": [
+      "input"
+    ],
+    "props": {
+      "size": [
+        "small",
+        "medium",
+        "large"
+      ]
+    },
+    "example": "<TextInput leadingVisual={SearchIcon} aria-label=\"Find a package\" />"
+  },
+  "Textarea": {
+    "usage": "Multi-line text, inside a FormControl.",
+    "import": "@primer/react",
+    "replaces": [
+      "textarea"
+    ]
+  },
+  "Select": {
+    "usage": "Choosing one of a short, fixed list in a form, inside a FormControl.",
+    "import": "@primer/react",
+    "replaces": [
+      "select"
+    ],
+    "props": {
+      "size": [
+        "small",
+        "medium",
+        "large"
+      ]
+    }
+  },
+  "Checkbox": {
+    "usage": "An on/off choice in a form, inside a FormControl with its label.",
+    "import": "@primer/react"
+  },
+  "FormControl": {
+    "usage": "Wraps every form field: FormControl.Label, the input, FormControl.Caption for help, FormControl.Validation for errors.",
+    "import": "@primer/react",
+    "replaces": [
+      "label"
+    ],
+    "example": "<FormControl><FormControl.Label>Name</FormControl.Label><TextInput block /></FormControl>"
+  },
+  "PageHeader": {
+    "usage": "The top of every page: PageHeader.TitleArea with PageHeader.Title, and PageHeader.Actions for the page's main actions.",
+    "import": "@primer/react"
+  },
+  "Heading": {
+    "usage": "Section headings inside a page. Pick the level by structure (as=\"h2\") and the size with variant.",
+    "import": "@primer/react",
+    "replaces": [
+      "h1",
+      "h2",
+      "h3",
+      "h4"
+    ],
+    "props": {
+      "variant": [
+        "large",
+        "medium",
+        "small"
+      ]
+    },
+    "locked": [
+      "font-size",
+      "font-weight",
+      "line-height"
+    ]
+  },
+  "Text": {
+    "usage": "Body text when it needs a size or weight of the type scale.",
+    "import": "@primer/react",
+    "props": {
+      "size": [
+        "large",
+        "medium",
+        "small"
+      ]
+    }
+  },
+  "Label": {
+    "usage": "A short tag for metadata: visibility, type, category. Not for issue or PR state: use StateLabel.",
+    "import": "@primer/react",
+    "props": {
+      "variant": [
+        "default",
+        "primary",
+        "secondary",
+        "accent",
+        "success",
+        "attention",
+        "severe",
+        "danger",
+        "done",
+        "sponsors"
+      ],
+      "size": [
+        "small",
+        "large"
+      ]
+    },
+    "locked": [
+      "background",
+      "background-color",
+      "color",
+      "border-color",
+      "border-radius",
+      "padding"
+    ]
+  },
+  "StateLabel": {
+    "usage": "The state of an issue, pull request or alert, with its icon and colour set by status.",
+    "import": "@primer/react",
+    "props": {
+      "size": [
+        "small",
+        "medium"
+      ]
+    }
+  },
+  "CounterLabel": {
+    "usage": "A count next to a tab, nav item or button label.",
+    "import": "@primer/react",
+    "props": {
+      "variant": [
+        "primary",
+        "secondary"
+      ]
+    }
+  },
+  "Avatar": {
+    "usage": "A user's or organization's picture. Give alt when no name is shown next to it.",
+    "import": "@primer/react"
+  },
+  "SegmentedControl": {
+    "usage": "Switching between views of the same content, such as grid and list.",
+    "import": "@primer/react",
+    "props": {
+      "size": [
+        "small",
+        "medium"
+      ]
+    },
+    "example": "<SegmentedControl aria-label=\"View\"><SegmentedControl.Button selected>Grid</SegmentedControl.Button></SegmentedControl>"
+  },
+  "ActionMenu": {
+    "usage": "A menu of actions opened from a button: ActionMenu.Button or ActionMenu.Anchor, then ActionMenu.Overlay with an ActionList.",
+    "import": "@primer/react"
+  },
+  "ActionList": {
+    "usage": "Lists of actions or options in menus and overlays.",
+    "import": "@primer/react"
+  },
+  "Dialog": {
+    "usage": "A modal for a focused task or details: title, onClose, and footerButtons for its actions.",
+    "import": "@primer/react",
+    "replaces": [
+      "dialog"
+    ],
+    "example": "<Dialog title=\"Versions\" onClose={close} footerButtons={[{ content: 'Close', onClick: close }]}>…</Dialog>"
+  },
+  "Banner": {
+    "usage": "A page-level message: success after saving, a warning, a critical error.",
+    "import": "@primer/react",
+    "props": {
+      "variant": [
+        "critical",
+        "info",
+        "success",
+        "upsell",
+        "warning"
+      ]
+    }
+  },
+  "Blankslate": {
+    "usage": "The empty state of a list or page: Blankslate.Visual, Blankslate.Heading, Blankslate.Description, and an optional Blankslate.PrimaryAction.",
+    "import": "@primer/react/experimental",
+    "props": {
+      "size": [
+        "small",
+        "medium",
+        "large"
+      ]
+    }
+  },
+  "DataTable": {
+    "usage": "Tabular data with column headers. Inside Table.Container with Table.Title.",
+    "import": "@primer/react/experimental",
+    "replaces": [
+      "table"
+    ]
+  },
+  "ProgressBar": {
+    "usage": "Progress of a task, such as an upload.",
+    "import": "@primer/react",
+    "replaces": [
+      "progress"
+    ]
+  },
+  "Spinner": {
+    "usage": "Loading content of unknown length. For a button's own action, use Button loading.",
+    "import": "@primer/react",
+    "props": {
+      "size": [
+        "small",
+        "medium",
+        "large"
+      ]
+    }
+  },
+  "RelativeTime": {
+    "usage": "A date shown relative to now: 2 hours ago.",
+    "import": "@primer/react"
+  },
+  "Truncate": {
+    "usage": "Text that may be too long for its space, with the full text as title.",
+    "import": "@primer/react"
+  },
+  "Stack": {
+    "usage": "Laying out children in a row or column with a gap from the spacing scale.",
+    "import": "@primer/react",
+    "props": {
+      "gap": [
+        "none",
+        "tight",
+        "condensed",
+        "cozy",
+        "normal",
+        "spacious"
+      ],
+      "direction": [
+        "horizontal",
+        "vertical"
+      ]
+    }
+  }
+}

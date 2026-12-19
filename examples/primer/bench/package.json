@@ -1,0 +1,11 @@
+{
+  "name": "primer-bench-scoring",
+  "private": true,
+  "type": "module",
+  "description": "Scores the run folders of ../PROTOCOL.md. Not part of the app.",
+  "dependencies": {
+    "@primer/primitives": "11.10.1",
+    "@primer/stylelint-config": "13.6.1",
+    "stylelint": "^18"
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "tokens": "design/primer.css",
+  "components": "design/components.json",
+  "include": ["src"],
+  "decisions": "auto"
+}

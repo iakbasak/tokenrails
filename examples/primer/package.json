@@ -1,0 +1,23 @@
+{
+  "name": "harbor-primer-example",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build"
+  },
+  "dependencies": {
+    "@primer/octicons-react": "19.44.0",
+    "@primer/primitives": "11.10.1",
+    "@primer/react": "38.50.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "@vitejs/plugin-react": "^6",
+    "typescript": "^5.9",
+    "vite": "^8"
+  }
+}

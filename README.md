@@ -252,7 +252,7 @@ Allowed literals: `0`, percentages, `fr`, viewport units, unitless multipliers i
 
 ### Scenario tests
 
-[`tests/scenarios`](tests/scenarios) holds six small projects (plain CSS, Tailwind v3, Tailwind v4, styled-components, light and dark themes, a legacy SCSS project), each with values planted on marked lines. The test suite scores them on every change and [`RESULTS.md`](tests/scenarios/RESULTS.md) keeps the score: what is reported with the right fix, without one, missed, or reported when it shouldn't be.
+[`tests/scenarios`](tests/scenarios) holds seven small projects (plain CSS, Tailwind v3, Tailwind v4, styled-components, light and dark themes, a legacy SCSS project, and Primer's tokens as they ship), each with values planted on marked lines. The test suite scores them on every change and [`RESULTS.md`](tests/scenarios/RESULTS.md) keeps the score: what is reported with the right fix, without one, missed, or reported when it shouldn't be.
 
 ## See the difference
 
@@ -297,6 +297,21 @@ The same task with Claude Sonnet, on Windows, 5 runs each:
 | Time per page, mean            | 2.8 min            | 2.8 min         |
 
 Without Tokenrails every run hand-wrote an `<input>` where `Input` exists, some a `<button>` or a copy of `Link`, with raw sizes such as 240px and 400px; one added an unregistered Dropzone. With Tokenrails every run was clean, and none loosened `.tokenrails.json`. Details: [`examples/large/RESULTS-sonnet-windows.md`](examples/large/RESULTS-sonnet-windows.md). It read more tokens, most of them cheap cache reads, and wrote fewer, so cost came out about even again.
+
+### On a design system we didn't write: Primer
+
+The runs above use systems we wrote. [`examples/primer`](examples/primer) is an app on [Primer](https://primer.style), GitHub's design system, as it ships: 1,186 tokens with Primer's own notes, and Primer React with its own docs for agents. The task is a Releases page. The plan was committed before any run ([`PROTOCOL.md`](examples/primer/PROTOCOL.md)), and off-system values were counted with Primer's own linter, `@primer/stylelint-config`, so the measure isn't ours. Claude Sonnet, 5 runs each:
+
+|                                        | Without Tokenrails | With Tokenrails |
+| -------------------------------------- | ------------------ | --------------- |
+| Primer's linter, findings              | 6                  | 5               |
+| `tokenrails check`, runs with findings | 4 of 5 (7 in all)  | 0 of 5          |
+| Cost per page, mean                    | $0.38              | $0.34           |
+| Blind score, fit / polish (1–5)        | 4.0 / 3.2          | 4.2 / 3.4       |
+
+On Primer the agent kept to the tokens without help: both arms wrote colours, spaces and type from Primer's variables, and Primer's linter found the same one pattern in each run. The difference was components: four of five runs without Tokenrails hand-wrote a `<button>` where Primer's `Button` exists, and one a `<table>` where `DataTable` exists. No run with Tokenrails did. Cost and the look of the page came out about the same. Every run, finding and screenshot: [`examples/primer/results/RESULTS.md`](examples/primer/results/RESULTS.md).
+
+So on a mature, well-documented system, expect Tokenrails to matter most for components; on a younger system with fewer notes, for values too.
 
 ## Architecture
 

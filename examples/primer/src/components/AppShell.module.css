@@ -1,0 +1,29 @@
+.shell {
+  min-height: 100vh;
+  background-color: var(--bgColor-default);
+}
+
+.topbar {
+  display: flex;
+  align-items: center;
+  gap: var(--base-size-12);
+  padding: var(--base-size-12) var(--base-size-24);
+  background-color: var(--bgColor-inset);
+  border-bottom: var(--borderWidth-thin) solid var(--borderColor-default);
+}
+
+.brand {
+  font: var(--text-title-shorthand-small);
+  color: var(--fgColor-default);
+}
+
+.org {
+  flex: 1;
+  font: var(--text-body-shorthand-medium);
+  color: var(--fgColor-muted);
+}
+
+.footer {
+  font: var(--text-caption-shorthand);
+  color: var(--fgColor-muted);
+}
