@@ -1,6 +1,6 @@
 {
   "name": "tokenrails",
-  "version": "0.10.0",
+  "version": "0.10.1",
   "description": "Keep AI agents on your design system. Design tokens as a contract for Claude Code and other agents.",
   "type": "module",
   "bin": {

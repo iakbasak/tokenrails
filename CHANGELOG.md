@@ -4,6 +4,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [0.10.1] - 2026-12-19
+
 ### Added
 
 - Claude Code gets the Stop hook too (`init` and the plugin): before Claude finishes, the files it changed are checked once more. In a real recording Claude wrote CSS with `cat >>`, which no Edit hook sees.
