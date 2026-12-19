@@ -4,6 +4,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [0.9.0] - 2026-12-19
+
 ### Added
 
 - Codex support: `tokenrails init --codex` adds the skill to `.agents/skills` and a PostToolUse hook to `.codex/hooks.json`. `check --hook` reads Codex's `apply_patch` events and checks every file the patch added, changed or moved.
