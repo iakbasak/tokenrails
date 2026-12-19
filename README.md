@@ -152,6 +152,8 @@ npx tokenrails init --codex   # adds .tokenrails.json, the skill in .agents/skil
 
 Codex reads the same skill (the AGENTS.md note tells it to read the system with `tokenrails brief` before UI work), and after every edit (`apply_patch`) the hook checks the files the patch wrote and sends findings back to the agent, as in Claude Code. Codex runs a project's hooks only once you trust the project and approve the hook: start `codex` in the project and run `/hooks`. Using both? Run `init` and `init --codex`.
 
+**Status: experimental.** Tried in five real Codex runs (ChatGPT's codex-cli 0.179, one pricing-section task, default settings). Codex reads the system with `tokenrails brief` first, the hook catches every off-system value it writes (38 in the first run, 10 in the last) and Codex sees the findings and keeps going. But it doesn't yet fix them on its own: it adds no missing tokens and ends its reply listing what's left. With Claude Code the same task ends with zero findings.
+
 ### In pull requests: GitHub Action
 
 The hook keeps Claude on the system while it writes. The Action checks every pull request, whoever or whatever wrote it: a person, Claude, Codex, Cursor or Copilot. Each finding shows as an error on its line of the diff, and the check fails until it is fixed.
