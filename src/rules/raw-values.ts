@@ -1,5 +1,5 @@
 import { blocks, designLines, isDefinition, withoutVars } from '../core/css.js'
-import { normalize, refOf, suggestion } from '../core/suggest.js'
+import { gapNote, normalize, refOf, suggestion } from '../core/suggest.js'
 import type { Finding, Rule } from '../core/types.js'
 
 export const checks: [RegExp, string][] = [
@@ -52,13 +52,17 @@ export const rawValues: Rule = {
           const found = m[0].replace(/^:\s*|font-weight:\s*|opacity:\s*|z-index:\s*/g, '').trim()
           if (hidden.has(line) && /^-?1px$/.test(found)) continue
           const declaration = bare.slice(0, m.index).split(/[;{]/).pop() + m[0]
+          const property = declaration.trim().split(':')[0]
+          const fix = suggestion(found, property, tokens, refOf)
+          const gap = fix ? undefined : gapNote(found, property, tokens, refOf)
           findings.push({
             file,
             line,
             rule: this.id,
             message: `${what} ${found} in \`${declaration.trim().replace(/\s+/g, ' ')}\``,
             found,
-            suggestion: suggestion(found, declaration.trim().split(':')[0], tokens, refOf),
+            suggestion: fix,
+            ...(gap ? { detail: gap } : {}),
           })
         }
       }

@@ -4,6 +4,16 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+### Added
+
+- `tokenrails add <name> <value> "<usage>"`: adds a token the system lacks to the token file in its own format (Claude Design System JSON, DTCG, CSS custom properties) and rebuilds the compiled CSS. In real Codex runs the agent's hand edit of the token file failed, or it left the gap to the person.
+- A finding with no token to suggest says why: the system has no token of that kind (no durations), the few it has to choose from (its shadows), or none near the value. `-4px` suggests `calc(-1 * var(--space-1))`.
+- `check --stop` and a Stop hook from `init --codex`: when the agent wants to end its turn and a file it wrote this session is still off the system, it is sent back once with the lines to fix (`{"decision":"block"}`). In a real Codex run the agent saw the findings and still ended its turn with them unfixed.
+
+### Changed
+
+- The hook's advice in the default ask mode: existing tokens first; where the system has no token for a value the agent chose, it adds one with a usage note and lists it at the end; it asks only about a value the person named. Codex had read "ask them" as the thing to do.
+
 ### Fixed
 
 - Codex: findings go back as `additionalContext` (exit 0, JSON on stdout) instead of exit code 2. Codex turns exit 2 into a failed tool call, and in two real runs the agent took its edit for rejected and ended the turn with the findings unfixed (Codex source: `codex-rs/core/src/tools/registry.rs`). Claude Code is unchanged.

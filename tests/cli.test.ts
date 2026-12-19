@@ -114,10 +114,42 @@ describe('cli', () => {
     expect(hooks.hooks.PostToolUse).toHaveLength(1)
     expect(hooks.hooks.PostToolUse[0].matcher).toBe('apply_patch|Edit|Write')
     expect(hooks.hooks.PostToolUse[0].hooks[0].command).toMatch(/^(npx )?tokenrails check --hook$/)
+    expect(hooks.hooks.Stop).toHaveLength(1)
+    expect(hooks.hooks.Stop[0].hooks[0].command).toMatch(/^(npx )?tokenrails check --stop$/)
     expect(existsSync(join(dir, '.claude'))).toBe(false)
     const agents = readFileSync(join(dir, 'AGENTS.md'), 'utf8')
     expect(agents).toContain('npx tokenrails brief')
     expect(agents.match(/Tokenrails/g)).toHaveLength(1)
+  })
+
+  it('before the agent finishes, sends it back once if a file it wrote this session is still off the system', () => {
+    const session = `stop-${Date.now()}`
+    const patch = '*** Begin Patch\n*** Update File: src/bad.css\n*** End Patch'
+    run(
+      fixture,
+      ['check', '--hook'],
+      JSON.stringify({ session_id: session, turn_id: 't', cwd: fixture, tool_name: 'apply_patch', tool_input: { command: patch } }),
+    )
+    const r = run(fixture, ['check', '--stop'], JSON.stringify({ session_id: session, turn_id: 't', stop_hook_active: false }))
+    expect(r.status).toBe(0)
+    const out = JSON.parse(r.stdout)
+    expect(out.decision).toBe('block')
+    expect(out.reason).toContain('src/bad.css:2')
+    // Already sent back once: let it finish
+    expect(run(fixture, ['check', '--stop'], JSON.stringify({ session_id: session, stop_hook_active: true })).stdout).toBe('')
+    // A session that wrote nothing off the system finishes as it likes
+    expect(run(fixture, ['check', '--stop'], JSON.stringify({ session_id: `${session}-clean` })).stdout).toBe('')
+  })
+
+  it('add writes a token the system lacks into the token file, with its note, and the check then accepts it', () => {
+    const dir = mkdtempSync(join(tmpdir(), 'tokenrails-'))
+    cpSync(fixture, dir, { recursive: true })
+    const r = run(dir, ['add', 'motion-fast', '180ms', 'Hover and small state changes.'])
+    expect(r.status).toBe(0)
+    expect(readFileSync(join(dir, 'design/tokens.json'), 'utf8')).toContain('"motion-fast"')
+    expect(run(dir, ['brief']).stdout).toMatch(/motion-fast 180ms: Hover and small state changes/)
+    expect(run(dir, ['add', 'motion-fast', '200ms', 'Again.']).status).toBe(2)
+    expect(run(dir, ['add', 'motion-slow', '400ms']).status).toBe(2)
   })
 
   it('in a hook, checks components too', () => {
@@ -179,11 +211,13 @@ describe('cli', () => {
     expect(settings.hooks.PostToolUse[0].hooks[0].command).toMatch(/^(npx )?tokenrails check --hook$/)
   })
 
-  it('in a hook, tells the agent to ask by default, and to decide on its own with "decisions": "auto"', () => {
+  it('in a hook, tells the agent to settle values it chose and ask only about ones the person named, or with "decisions": "auto" never to ask', () => {
     const dir = mkdtempSync(join(tmpdir(), 'tokenrails-'))
     cpSync(fixture, dir, { recursive: true })
     const event = JSON.stringify({ tool_input: { file_path: join(dir, 'src/bad.css') } })
-    expect(run(dir, ['check', '--hook'], event).stderr).toContain('ask them: use the nearest token or existing component, or add a new one to the system')
+    const ask = run(dir, ['check', '--hook'], event).stderr
+    expect(ask).toContain('You chose these values, so settle them yourself now')
+    expect(ask).toContain('Ask the person only about a value they asked for by name')
     run(dir, ['init', '--autopilot'])
     expect(JSON.parse(readFileSync(join(dir, '.tokenrails.json'), 'utf8')).decisions).toBe('auto')
     const auto = run(dir, ['check', '--hook'], event)
