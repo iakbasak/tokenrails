@@ -131,7 +131,9 @@ async function check() {
       : '\nIf the person asked for exactly this value or component and nothing in the system fits, ask them: use the nearest token or existing component, or add a new one to the system.'
   // Exit code 2 sends stderr back to the agent, which fixes it in the same turn
   if (hook) {
-    process.stderr.write((shared ? shared + '\n\n' : '') + report + advice + '\n')
+    // Codex read exit 2 as "the edit was rejected" and stopped: say the edit is in the file and what to do now
+    const lead = 'tokenrails: your edit was saved, but these lines in it are off the design system. Fix them now, in this turn:\n'
+    process.stderr.write((shared ? shared + '\n\n' : '') + lead + report + advice + '\n')
     process.exit(2)
   }
   if (option('--format') === 'github') console.log(githubAnnotations(findings, cwd))
@@ -251,7 +253,10 @@ function init() {
   const global =
     !local && spawnSync('tokenrails', ['help'], { stdio: 'ignore', shell: process.platform === 'win32', env: { ...process.env, PATH } }).status === 0
   const command = `${global ? 'tokenrails' : 'npx tokenrails'} check --hook`
-  if (codex) return codexHook(command)
+  if (codex) {
+    agentsNote()
+    return codexHook(command)
+  }
   const hook = { matcher: 'Edit|MultiEdit|Write', hooks: [{ type: 'command', command }] }
   settings.hooks ??= {}
   settings.hooks.PostToolUse ??= []
@@ -285,6 +290,22 @@ function codexHook(command: string) {
   writeFileSync(path, JSON.stringify(file, null, 2) + '\n')
   console.log(`Added a Codex hook (${command}) to .codex/hooks.json: every stylesheet and component edit is checked, and the agent fixes what it finds.
 Codex runs it once you trust this project and approve the hook: start codex here and run /hooks.`)
+}
+
+/**
+ * Codex doesn't open a skill on its own for every UI task: in the trial it styled a page without reading the system.
+ * AGENTS.md is read every session, so point it to the skill and to brief there.
+ */
+function agentsNote() {
+  const path = join(cwd, 'AGENTS.md')
+  const text = existsSync(path) ? readFileSync(path, 'utf8') : ''
+  if (text.includes('tokenrails')) return
+  const note = `## Design system (Tokenrails)
+
+Before you write or change any UI, styles or components, run \`npx tokenrails brief\` and follow .agents/skills/tokenrails/SKILL.md: use only the tokens and components it lists, and add what is missing to the system first. A hook checks every edit; when it reports lines, your edit is already in the file: fix those lines in the same turn.
+`
+  writeFileSync(path, text ? text.replace(/\n*$/, '\n\n') + note : note)
+  console.log('Added a Tokenrails note to AGENTS.md, so Codex reads the system before UI work.')
 }
 
 function draftTokens() {

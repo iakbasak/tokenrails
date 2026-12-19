@@ -4,6 +4,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+### Fixed
+
+- Codex, found in a real Codex run: the hook's report now opens by saying the edit was saved and its lines should be fixed in the same turn (Codex took exit code 2 for a rejected edit and stopped), and `init --codex` adds a short note to `AGENTS.md` so Codex runs `tokenrails brief` before UI work (it had styled a page without reading the system).
+
 ## [0.9.0] - 2026-12-19
 
 ### Added
