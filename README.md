@@ -101,6 +101,7 @@ npx tokenrails draft    # no token file yet? drafts one from the values your sty
 npx tokenrails tokens   # lists your tokens and any without a usage note
 npx tokenrails build    # compiles tokens.json to the CSS file "css" names
 npx tokenrails brief    # the whole design system in one short read (the skill has the agent read this)
+npx tokenrails add motion-fast 180ms "Hover and small state changes."   # adds a token the system lacks, with its usage note
 npx tokenrails components  # lists your component guidelines, if you have design/components.json
 npx tokenrails check    # checks every stylesheet and component; add it to CI
 ```

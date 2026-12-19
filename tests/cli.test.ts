@@ -141,6 +141,17 @@ describe('cli', () => {
     expect(run(fixture, ['check', '--stop'], JSON.stringify({ session_id: `${session}-clean` })).stdout).toBe('')
   })
 
+  it('add writes a token the system lacks into the token file, with its note, and the check then accepts it', () => {
+    const dir = mkdtempSync(join(tmpdir(), 'tokenrails-'))
+    cpSync(fixture, dir, { recursive: true })
+    const r = run(dir, ['add', 'motion-fast', '180ms', 'Hover and small state changes.'])
+    expect(r.status).toBe(0)
+    expect(readFileSync(join(dir, 'design/tokens.json'), 'utf8')).toContain('"motion-fast"')
+    expect(run(dir, ['brief']).stdout).toMatch(/motion-fast 180ms: Hover and small state changes/)
+    expect(run(dir, ['add', 'motion-fast', '200ms', 'Again.']).status).toBe(2)
+    expect(run(dir, ['add', 'motion-slow', '400ms']).status).toBe(2)
+  })
+
   it('in a hook, checks components too', () => {
     const r = run(fixture, ['check', '--hook'], JSON.stringify({ tool_input: { file_path: join(fixture, 'src/Button.tsx') } }))
     expect(r.status).toBe(2)

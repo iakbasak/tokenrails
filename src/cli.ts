@@ -7,6 +7,7 @@ import { fileURLToPath } from 'node:url'
 import { checkFile, format, isSourceFile, loadTokens, sourceFiles } from './core/check.js'
 import { codexFeedback, editedFiles, isCodex, type HookEvent } from './core/hook.js'
 import { brief } from './core/brief.js'
+import { addToken } from './core/add.js'
 import { writeCss } from './core/build.js'
 import { draft } from './core/draft.js'
 import { detectShadcn, draftShadcnComponents } from './core/shadcn.js'
@@ -25,6 +26,7 @@ const HELP = `tokenrails: keep AI agents on your design system
   tokenrails init --codex   Set up this project for Codex: config, skill in .agents/skills and hook in .codex/hooks.json
   tokenrails init --autopilot  Also let the agent settle values the system lacks without asking ("decisions": "auto")
   tokenrails check [files]  Check stylesheets and components against your tokens (all of them by default)
+  tokenrails add <name> <value> "<usage>"  Add a token the system lacks to the token file, with its usage note
   tokenrails brief          The whole design system in one short read, for the agent: tokens, components, usage notes
   tokenrails draft          No token file yet? Draft one from the values your stylesheets already use
   tokenrails build          Compile the token file to the CSS file "css" names in .tokenrails.json
@@ -94,7 +96,7 @@ async function check() {
     const reason =
       `tokenrails: before you finish, ${left.length} line(s) you wrote this session are still off the design system:\n` +
       left.map((f) => format(f, cwd)).join('\n') +
-      `\n\nFix them now: use the suggested token, or add the missing token to ${config.tokens} with a usage note (open the file and follow its layout) and use it. Then finish.`
+      `\n\nFix them now: the suggested token, or an existing one whose usage note fits. Where the system has no token for one, add it with npx tokenrails add <name> <value> "<usage note>", use it, and list it in your final message. Then finish.`
     console.log(JSON.stringify({ decision: 'block', reason }))
     return
   }
@@ -151,14 +153,14 @@ async function check() {
   const values = findings.filter((f) => !f.rule.startsWith('component-')).length
   const uses = findings.length - values
   let advice = '\n'
-  if (values) advice += `\n${values} value(s) off the system. Use the suggested token, or add a token with a usage note to ${config.tokens} first.`
+  if (values) advice += `\n${values} value(s) off the system. Use the suggested token, or an existing one whose usage note fits.`
   if (uses)
     advice += `\n${uses} component(s) used off the guidelines. Use the component the system has, as its guideline says; to change one, update ${config.components ?? COMPONENTS_FILE} first.`
   // What to do when the person asked for exactly this value, and the system has no token for it
   advice +=
     config.decisions === 'auto'
       ? '\nAutopilot is on ("decisions": "auto" in .tokenrails.json): do not ask. Use the suggested token, component or variant when its usage note fits; otherwise add what is missing to the system first (a token with a usage note, or a variant or component with its guideline) and use that. List every such decision in your final message.'
-      : '\nYou chose these values, so settle them yourself now: the suggested token, or a new token with a usage note. Ask the person only about a value they asked for by name ("make it 180ms") that the system has nothing for.'
+      : '\nYou chose these values, so settle them yourself now. Where the system has no token for one (the note under it says so), add one: npx tokenrails add <name> <value> "<usage note>", use it, and list what you added at the end. Ask the person only about a value they asked for by name ("make it 180ms") that the system has nothing for.'
   // Exit code 2 sends stderr back to the agent, which fixes it in the same turn
   if (hook) {
     // Codex read exit 2 as "the edit was rejected" and stopped: say the edit is in the file and what to do now
@@ -210,6 +212,28 @@ function briefCmd() {
 function build() {
   const config = loadConfig(cwd)
   console.log(`Wrote ${writeCss(cwd, config, loadTokens(cwd, config))} from ${config.tokens}.`)
+}
+
+function addCmd() {
+  const config = loadConfig(cwd)
+  const [name, value, usage = ''] = args
+  if (!name || !value) {
+    console.error('Usage: tokenrails add <name> <value> "<usage note>", e.g. tokenrails add motion-fast 180ms "Hover and small state changes."')
+    process.exit(2)
+  }
+  const path = join(cwd, config.tokens)
+  const out = addToken(path, readFileSync(path, 'utf8'), name, value, usage)
+  if ('error' in out) {
+    console.error(`tokenrails: ${out.error}`)
+    process.exit(2)
+  }
+  writeFileSync(path, out.content)
+  const set = loadTokens(cwd, config)
+  const added = set.tokens.find((t) => t.name === name.replace(/^--/, ''))
+  if (config.css) writeCss(cwd, config, set)
+  console.log(
+    `Added ${added?.name ?? name} (${value}) to ${config.tokens}${config.css ? ` and rebuilt ${config.css}` : ''}. Use it as the brief shows its family.`,
+  )
 }
 
 function tokensCmd() {
@@ -385,6 +409,7 @@ const packageVersion = (): string => JSON.parse(readFileSync(join(dirname(fileUR
 const version = () => console.log(packageVersion())
 const commands: Record<string, () => unknown> = {
   draft: draftTokens,
+  add: addCmd,
   check,
   build,
   brief: briefCmd,

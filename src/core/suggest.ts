@@ -198,12 +198,32 @@ export function nearestTokens(found: string, property: string, tokens: TokenSet)
  * knows to check their usage notes. `name` turns a token into what to write: `var(--space-4)`, `p-4`.
  */
 export function suggestion(found: string, property: string, tokens: TokenSet, name: (t: Token) => string): string | undefined {
+  // -4px is a space token turned around: calc(-1 * var(--space-1))
+  if (/^-[\d.]/.test(found)) return suggestion(found.slice(1), property, tokens, (t) => `calc(-1 * ${name(t)})`)
   const exact = suggestToken(found, property, tokens)
   if (exact) return name(exact)
   const near = nearestTokens(found, property, tokens)
   if (near.length === 1) return `${name(near[0])} (the nearest token; check its usage note)`
   if (near.length === 2) return `${name(near[0])} or ${name(near[1])} (it falls between them; choose by their usage notes)`
   return undefined
+}
+
+/**
+ * When there is no suggestion, what the system has instead, so the agent knows whether this is a gap or a choice:
+ * no token of the kind at all (no durations), the few it has to choose from (shadows), or none near the value.
+ */
+export function gapNote(found: string, property: string, tokens: TokenSet, name: (t: Token) => string): string | undefined {
+  const family = familyOf(property, tokens)
+  if (!family) return undefined
+  if (!family.length) return 'The system has no token for this kind of value.'
+  if (family.length <= 4 && !amountOf(found)?.unit)
+    return `The system has: ${family.map((t) => `${name(t)}${t.usage ? ` (${t.usage.replace(/\.$/, '')})` : ''}`).join(', ')}. Use the one whose note fits.`
+  if (/shadow/.test(property))
+    return `The system has: ${family
+      .slice(0, 4)
+      .map((t) => `${name(t)}${t.usage ? ` (${t.usage.replace(/\.$/, '')})` : ''}`)
+      .join(', ')}. Use the one whose note fits.`
+  return 'No token is near it.'
 }
 
 /**
