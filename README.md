@@ -229,6 +229,7 @@ Tokens keep values on the system; components keep whole controls on it. List you
 - `import`: where it comes from, so the fix says what to import.
 - `files`: the component's own files, where it is defined. Its rules don't apply there.
 - `replaces`: HTML elements the component stands for. A hand-written `<button>` is reported; for a CSS component, a `<button>` without its class.
+- `parts`: HTML elements that belong to this component when they sit inside it, such as a segmented control's or a menu's `<button>`s (`"parts": ["button"]`). They are not reported as copies of Button. An element carrying a BEM part of a component's class (`seg__item`) is left alone too.
 - `props` / `modifiers`: the variants it has. `variant="danger"` or `card--pro` is a new variant: add it to the guideline first.
 - `example`: one line that uses it as the system intends. The brief and every finding about the component show it, so the agent copies a correct use instead of guessing one.
 - `locked`: CSS properties the component owns. A page that sets them on the component (`<Card className="p-8">`, `style={{ padding: 32 }}`, `.pricing .card { padding: … }`) makes a one-off version of it. A look-alike class such as `.pricing-card` that sets them is a new card written next to the old one.

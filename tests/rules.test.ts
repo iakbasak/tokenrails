@@ -11,6 +11,19 @@ const config = { tokens: 'design/tokens.json', include: ['src'], exclude: [] as 
 const run = (file: string, off: string[] = []) => checkFile(file, readFileSync(`${dir}/src/${file}`, 'utf8'), tokens, { ...config, off })
 
 describe('rules', () => {
+  it('catches a font named by hand where the system has font tokens', () => {
+    const typed = readTokens('tokens.css', ':root {\n  --font-sans: "Inter", sans-serif; /* Body and UI */\n  --font-size-md: 16px;\n}')
+    const fonts = (css: string, set = typed) =>
+      checkFile('a.css', css, set, config)
+        .filter((f) => f.rule === 'raw-values')
+        .map((f) => [f.found, f.suggestion ?? f.detail])
+    expect(fonts('.a { font-family: Inter, sans-serif; }')).toEqual([['Inter, sans-serif', 'var(--font-sans)']])
+    expect(fonts('.a { font-family: Arial; }')).toEqual([['Arial', "The system's fonts: var(--font-sans) (Body and UI). Use the one whose note fits."]])
+    expect(fonts('.a { font-family: var(--font-sans); }\n.b { font-family: inherit; }')).toEqual([])
+    // A system with no font tokens says nothing about fonts
+    expect(fonts('.a { font-family: Arial; }', readTokens('tokens.css', ':root {\n  --space-4: 16px;\n}'))).toEqual([])
+  })
+
   it('passes a stylesheet that uses tokens, calc, media queries and local custom properties', () => {
     expect(run('good.css')).toEqual([])
   })
