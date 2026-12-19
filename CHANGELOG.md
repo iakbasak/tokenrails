@@ -4,6 +4,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [0.11.0] - 2026-12-19
+
 ### Added
 
 - `font-family` written by hand is reported when the system has font tokens, with the matching token or the list of the system's fonts.
