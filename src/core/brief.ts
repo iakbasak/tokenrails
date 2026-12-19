@@ -23,7 +23,7 @@ export function brief(set: TokenSet, components: Component[], config: Config, re
       ? 'Decisions: auto. When nothing fits, add the token or variant to the system yourself and list the decision at the end.'
       : 'Decisions: ask (the default). The task needs something the system lacks: add it with a usage note and go on. Ask only when the person asked for an exact value or component the system lacks.',
   )
-  out.push('', 'TOKENS (name value: usage)')
+  out.push('', `TOKENS (name value: usage; shortened: to add one, open ${config.tokens} and follow its layout)`)
   // A large system's tokens without notes (Primer's per-component `--button-*`) take one line a group: the agent
   // chooses by notes, and listing hundreds of them would cost every run more than it helps
   const group = (t: Token) => t.name.split('-')[0]
