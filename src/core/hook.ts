@@ -4,6 +4,22 @@ export interface HookEvent {
   cwd?: string
   tool_name?: string
   tool_input?: { file_path?: string; command?: string | string[] }
+  /** Codex sends it, Claude Code doesn't */
+  turn_id?: string
+}
+
+/**
+ * How to hand findings to the agent. Claude Code: stderr and exit code 2, which it reads as feedback on a saved edit.
+ * Codex turns exit code 2 into a failed tool call, and in real runs the agent took its edit for rejected and ended
+ * the turn; so for Codex, exit 0 and JSON on stdout whose additionalContext reaches the model as a note, while the
+ * edit stays a success.
+ */
+export function isCodex(event: HookEvent): boolean {
+  return event.turn_id !== undefined || event.tool_name === 'apply_patch'
+}
+
+export function codexFeedback(text: string): string {
+  return JSON.stringify({ hookSpecificOutput: { hookEventName: 'PostToolUse', additionalContext: text } })
 }
 
 /**
