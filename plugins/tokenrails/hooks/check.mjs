@@ -11,7 +11,7 @@ import { spawnSync } from 'node:child_process'
 import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 
-const PINNED = 'tokenrails@0.9.0'
+const PINNED = 'tokenrails@0.10.0'
 
 const project = process.env.CLAUDE_PROJECT_DIR || process.cwd()
 const has = (...path) => existsSync(join(project, ...path))

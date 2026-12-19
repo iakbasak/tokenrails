@@ -4,6 +4,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [0.10.0] - 2026-12-19
+
 ### Added
 
 - `tokenrails add <name> <value> "<usage>"`: adds a token the system lacks to the token file in its own format (Claude Design System JSON, DTCG, CSS custom properties) and rebuilds the compiled CSS. In real Codex runs the agent's hand edit of the token file failed, or it left the gap to the person.
