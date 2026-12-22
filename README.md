@@ -155,6 +155,10 @@ Codex reads the same skill (the AGENTS.md note tells it to read the system with 
 
 **Tried in real Codex runs** (the codex-cli that ships with the ChatGPT app, 0.179; the demo's pricing-section task; default settings). It took seven runs and fixes to get there (Codex took the hook's exit code for a failed edit, stopped to ask, or ended its turn with findings open), all in this release. In the last run Codex read the system with `tokenrails brief`, added the four tokens the task needed and the system lacked (two durations, a hover shadow, a focus ring) with `tokenrails add` and a usage note each, fixed the 3 values the hook caught in the same turn, and finished with a clean check. That is one run, not a benchmark yet.
 
+### Changes to the system itself
+
+An agent can quiet a finding by changing the system rather than the code: a new token, or a component guideline that now lists its own file as exempt. That is often right, but a person should see it. Before the agent finishes, the Stop hook lists every token and component guideline added, changed or removed since the last commit (`token added: --motion-fast 160ms (Hover.)`, `component changed: SegmentedControl (files): files now exempts src/components/SegmentedControl.tsx`), once per change; when files are still off the system, it asks the agent to list them in its final message too.
+
 ### In pull requests: GitHub Action
 
 The hook keeps Claude on the system while it writes. The Action checks every pull request, whoever or whatever wrote it: a person, Claude, Codex, Cursor or Copilot. Each finding shows as an error on its line of the diff, and the check fails until it is fixed.
@@ -171,7 +175,9 @@ jobs:
       - uses: iakbasak/tokenrails@main
 ```
 
-It checks only the stylesheets and components the pull request changes, so an older codebase can adopt it without fixing everything first. Its inputs:
+It checks only the stylesheets and components the pull request changes, so an older codebase can adopt it without fixing everything first. When the pull request changes the design system itself (a token added, changed or removed, or a component guideline that now exempts a file), the run lists each change as a notice, so a reviewer sees it even when every check passes.
+
+Its inputs:
 
 - `all-files: 'true'`: check every file, not only the changed ones.
 - `sarif: 'true'`: also send the findings to GitHub code scanning (the Security tab), which tracks them over time. The job needs `permissions: security-events: write`.
