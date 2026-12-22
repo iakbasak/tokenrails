@@ -176,7 +176,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - uses: iakbasak/tokenrails@main
+      - uses: iakbasak/tokenrails@v0.11.0
 ```
 
 It checks only the stylesheets and components the pull request changes, so an older codebase can adopt it without fixing everything first. Its inputs:
