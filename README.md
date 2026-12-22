@@ -155,6 +155,14 @@ Codex reads the same skill (the AGENTS.md note tells it to read the system with 
 
 **Tried in real Codex runs** (the codex-cli that ships with the ChatGPT app, 0.179; the demo's pricing-section task; default settings). It took seven runs and fixes to get there (Codex took the hook's exit code for a failed edit, stopped to ask, or ended its turn with findings open), all in this release. In the last run Codex read the system with `tokenrails brief`, added the four tokens the task needed and the system lacked (two durations, a hover shadow, a focus ring) with `tokenrails add` and a usage note each, fixed the 3 values the hook caught in the same turn, and finished with a clean check. That is one run, not a benchmark yet.
 
+### From Claude Design to code
+
+If you design in Claude with a Design System, Tokenrails reads that system's `tokens.json` as it is: names, values and usage notes. Copy it into the project the engineers code in (for example `design/tokens.json`) and run `npx tokenrails init`; the pages you designed are then coded against the same system, and every edit and pull request is checked against it.
+
+Tokenrails can't run inside Claude itself (there is nothing to hook into), so it checks the code, not the design canvas. `npx tokenrails check` also reads a page's HTML, `<style>` blocks included, so you can measure an exported design before you hand it over.
+
+**What we saw, honestly:** with a mature system (243 tokens, every one with a usage note), a page designed with it had no off-system values, and Claude Code (Sonnet) coded that page almost entirely on the system without Tokenrails too: 1 real issue (a component's height overridden on mobile) against 0 with it. One run each. The difference shows up where there is no design to copy: small changes months later, other people and other agents, and token renames that leave old names behind.
+
 ### In pull requests: GitHub Action
 
 The hook keeps Claude on the system while it writes. The Action checks every pull request, whoever or whatever wrote it: a person, Claude, Codex, Cursor or Copilot. Each finding shows as an error on its line of the diff, and the check fails until it is fixed.
