@@ -159,6 +159,14 @@ Codex reads the same skill (the AGENTS.md note tells it to read the system with 
 
 An agent can quiet a finding by changing the system rather than the code: a new token, or a component guideline that now lists its own file as exempt. That is often right, but a person should see it. Before the agent finishes, the Stop hook lists every token and component guideline added, changed or removed since the last commit (`token added: --motion-fast 160ms (Hover.)`, `component changed: SegmentedControl (files): files now exempts src/components/SegmentedControl.tsx`), once per change; when files are still off the system, it asks the agent to list them in its final message too.
 
+### From Claude Design to code
+
+If you design in Claude with a Design System, Tokenrails reads that system's `tokens.json` as it is: names, values and usage notes. Copy it into the project the engineers code in (for example `design/tokens.json`) and run `npx tokenrails init`; the pages you designed are then coded against the same system, and every edit and pull request is checked against it.
+
+Tokenrails can't run inside Claude itself (there is nothing to hook into), so it checks the code, not the design canvas. `npx tokenrails check` also reads a page's HTML, `<style>` blocks included, so you can measure an exported design before you hand it over.
+
+**What we saw, honestly:** with a mature system (243 tokens, every one with a usage note), a page designed with it had no off-system values, and Claude Code (Sonnet) coded that page almost entirely on the system without Tokenrails too: 1 real issue (a component's height overridden on mobile) against 0 with it. One run each. The difference shows up where there is no design to copy: small changes months later, other people and other agents, and token renames that leave old names behind.
+
 ### In pull requests: GitHub Action
 
 The hook keeps Claude on the system while it writes. The Action checks every pull request, whoever or whatever wrote it: a person, Claude, Codex, Cursor or Copilot. Each finding shows as an error on its line of the diff, and the check fails until it is fixed.
