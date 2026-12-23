@@ -7,6 +7,13 @@ import { beforeAll, describe, expect, it } from 'vitest'
 const cli = resolve('dist/cli.js')
 const fixture = resolve('tests/fixtures/project')
 const run = (cwd: string, args: string[], input?: string) => spawnSync('node', [cli, ...args], { cwd, input, encoding: 'utf8' })
+// The fixture outside git: the hooks report only lines changed since the last commit, and in this repository the
+// fixture's lines are all committed. Outside git every line counts, as in a project with no history
+const loose = () => {
+  const dir = mkdtempSync(join(tmpdir(), 'tokenrails-'))
+  cpSync(fixture, dir, { recursive: true })
+  return dir
+}
 
 beforeAll(() => {
   expect(existsSync(cli), 'run npm run build first').toBe(true)
@@ -80,6 +87,7 @@ describe('cli', () => {
   })
 
   it('in a Claude Code hook, reports to the agent with exit code 2', () => {
+    const fixture = loose()
     const event = JSON.stringify({ tool_name: 'Edit', tool_input: { file_path: join(fixture, 'src/bad.css') } })
     const r = run(fixture, ['check', '--hook'], event)
     expect(r.status).toBe(2)
@@ -87,6 +95,7 @@ describe('cli', () => {
   })
 
   it('in a Codex hook, reads the files from the patch it applied and reports as additionalContext, not a failed edit', () => {
+    const fixture = loose()
     const patch = ['*** Begin Patch', '*** Update File: src/good.css', '@@', '-a', '+b', '*** Update File: src/bad.css', '@@', '*** End Patch'].join('\n')
     const event = { hook_event_name: 'PostToolUse', cwd: fixture, tool_name: 'apply_patch', tool_input: { command: patch } }
     const r = run(fixture, ['check', '--hook'], JSON.stringify(event))
@@ -132,6 +141,7 @@ describe('cli', () => {
   })
 
   it('before the agent finishes, sends it back once if a file it wrote this session is still off the system', () => {
+    const fixture = loose()
     const session = `stop-${Date.now()}`
     const patch = '*** Begin Patch\n*** Update File: src/bad.css\n*** End Patch'
     run(
@@ -177,10 +187,31 @@ describe('cli', () => {
   })
 
   it('in a hook, checks components too', () => {
+    const fixture = loose()
     const r = run(fixture, ['check', '--hook'], JSON.stringify({ tool_input: { file_path: join(fixture, 'src/Button.tsx') } }))
     expect(r.status).toBe(2)
     expect(r.stderr).toContain('bg-[#3b3fd8]')
     expect(r.stderr).toContain('use bg-[var(--system)]')
+  })
+
+  it('in a project with history, sends back only the lines the agent changed, not the old findings in the file', () => {
+    const dir = loose()
+    const git = (...a: string[]) => spawnSync('git', a, { cwd: dir, encoding: 'utf8' })
+    git('init', '-q')
+    git('-c', 'user.email=t@t', '-c', 'user.name=t', 'commit', '-qam', 'x', '--allow-empty')
+    git('add', '-A')
+    git('-c', 'user.email=t@t', '-c', 'user.name=t', 'commit', '-qm', 'old')
+    const file = join(dir, 'src/bad.css')
+    const before = run(dir, ['check', '--hook'], JSON.stringify({ tool_name: 'Edit', tool_input: { file_path: file } }))
+    // Nothing changed yet: the old findings stay for a full check, not for every edit
+    expect(before.status).toBe(0)
+    writeFileSync(file, readFileSync(file, 'utf8') + '.new { margin: 24px; }\n')
+    const after = run(dir, ['check', '--hook'], JSON.stringify({ tool_name: 'Edit', tool_input: { file_path: file } }))
+    expect(after.status).toBe(2)
+    expect(after.stderr).toContain('24px')
+    expect(after.stderr).not.toContain('src/bad.css:2 ')
+    // A full check still lists everything
+    expect(run(dir, ['check']).stdout).toContain('src/bad.css:2 ')
   })
 
   it('in a hook, ignores files it does not read', () => {
