@@ -8,6 +8,18 @@ const ok = (r: { content: string } | { error: string }) => {
 }
 
 describe('add', () => {
+  it('refuses a copy of a token the system has, and names the token a raw colour in the value repeats', () => {
+    const css = ':root {\n  --indigo-200: #c7d2fe; /* Focus rings and selected rows. */\n  --space-1: 4px;\n}\n'
+    const copy = addToken('tokens.css', css, 'focus', '#C7D2FE', 'Focus.')
+    expect('error' in copy && copy.error).toContain('already has #C7D2FE as var(--indigo-200) (Focus rings and selected rows.)')
+    const ring = addToken('tokens.css', css, 'ring-focus', '0 0 0 3px #c7d2fe', 'Focus ring.')
+    expect('note' in ring && ring.note).toContain('repeats #c7d2fe, which the system has as var(--indigo-200)')
+    expect(ok(ring)).toContain('--ring-focus: 0 0 0 3px #c7d2fe;')
+    // A colour the system doesn't have, and a value that isn't a colour, add with no note
+    expect(addToken('tokens.css', css, 'ring-alert', '0 0 0 3px #fecaca', 'Error ring.')).not.toHaveProperty('note', expect.any(String))
+    expect(addToken('tokens.css', css, 'motion-fast', '160ms', 'Hover.')).not.toHaveProperty('note', expect.any(String))
+  })
+
   const family = JSON.stringify(
     {
       color: { tokens: [{ name: 'accent', value: '#4338ca', usage: 'Buttons.' }] },
