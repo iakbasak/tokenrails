@@ -14,6 +14,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ### Fixed
 
+- The Stop hook missed files in a project reached through a link, such as any temporary folder on macOS (`/var` is a link to `/private/var`): it compared the path the edit named with the real one.
 - Every CSS colour name (`tomato`, `tan`, all 148) is reported where a colour goes, with the token it matches; before, only seven were. A name in another property (`animation-name: orange`) is left alone.
 - No more false alarms for the text a `content` property shows (`content: "12px #fff"`), `@supports` conditions, or a zero in any unit (`0px`, `0rem`).
 

@@ -9,10 +9,13 @@ const fixture = resolve('tests/fixtures/project')
 const run = (cwd: string, args: string[], input?: string) => spawnSync('node', [cli, ...args], { cwd, input, encoding: 'utf8' })
 // The fixture outside git: the hooks report only lines changed since the last commit, and in this repository the
 // fixture's lines are all committed. Outside git every line counts, as in a project with no history
+// It is reached through a link, as every temporary folder on macOS is (/var is a link to /private/var): the hook
+// event names one path and the working directory the other
 const loose = () => {
   const dir = mkdtempSync(join(tmpdir(), 'tokenrails-'))
-  cpSync(fixture, dir, { recursive: true })
-  return dir
+  cpSync(fixture, join(dir, 'real'), { recursive: true })
+  symlinkSync(join(dir, 'real'), join(dir, 'link'), 'junction')
+  return join(dir, 'link')
 }
 
 beforeAll(() => {
