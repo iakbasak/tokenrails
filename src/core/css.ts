@@ -1,6 +1,6 @@
 /**
- * Lines of a stylesheet with what isn't a design value removed: comments, `url()`,
- * `@media` and `@container` conditions. Line numbers are kept.
+ * Lines of a stylesheet with what isn't a design value removed: comments, `url()`, `@media`, `@container` and
+ * `@supports` conditions, and the text a `content` property shows. Line numbers are kept.
  */
 export function designLines(css: string): { line: number; text: string; raw: string }[] {
   const out: { line: number; text: string; raw: string }[] = []
@@ -19,7 +19,11 @@ export function designLines(css: string): { line: number; text: string; raw: str
       text = text.slice(0, open)
       inComment = true
     }
-    text = text.replace(/@(media|container)[^{]*\{/g, '{').replace(/url\([^)]*\)/g, 'url()')
+    text = text
+      .replace(/@(media|container|supports)[^{]*\{/g, '{')
+      .replace(/url\([^)]*\)/g, 'url()')
+      // `content: "12px #fff"` is text on the page, not a size or a colour
+      .replace(/(\bcontent\s*:\s*)("(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*')/g, '$1""')
     out.push({ line: i + 1, text, raw })
   })
   return out
