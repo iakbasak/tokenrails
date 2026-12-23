@@ -17,6 +17,7 @@ import { githubAnnotations, sarif } from './core/report.js'
 import { lookAlikes } from './core/suggest.js'
 import { systemChanges } from './core/system-changes.js'
 import { missingUsage } from './rules/index.js'
+import type { Finding } from './core/types.js'
 
 const TAILWIND_CONFIGS = ['tailwind.config.js', 'tailwind.config.cjs', 'tailwind.config.mjs', 'tailwind.config.ts']
 
@@ -50,6 +51,32 @@ async function stdin(): Promise<string> {
   let data = ''
   for await (const chunk of process.stdin) data += chunk
   return data
+}
+
+/**
+ * The lines of a file that changed since a commit (`HEAD` by default): what the agent, or the pull request, wrote. In a
+ * project that is already off the system, a one-line edit should get back the findings on that line, not every old one
+ * in the file. Undefined when every line counts: the file is new to git, or the project isn't a git repository.
+ */
+function changedLines(file: string, ref = 'HEAD'): Set<number> | undefined {
+  const dir = dirname(file)
+  const tracked = spawnSync('git', ['ls-files', '--error-unmatch', '--', file], { cwd: dir, encoding: 'utf8' })
+  if (tracked.status !== 0) return undefined
+  const diff = spawnSync('git', ['diff', '-U0', '--no-color', '--no-ext-diff', ref, '--', file], { cwd: dir, encoding: 'utf8' })
+  if (diff.status !== 0) return undefined
+  const lines = new Set<number>()
+  for (const m of diff.stdout.matchAll(/^@@ -\d+(?:,\d+)? \+(\d+)(?:,(\d+))? @@/gm)) {
+    const start = Number(m[1])
+    const count = m[2] === undefined ? 1 : Number(m[2])
+    for (let i = 0; i < count; i++) lines.add(start + i)
+  }
+  return lines
+}
+
+/** Only the findings on lines that changed (and those about the whole file), when the file has a history to compare with. */
+function onChangedLines(file: string, findings: Finding[], ref?: string): Finding[] {
+  const lines = changedLines(file, ref)
+  return lines ? findings.filter((f) => !f.line || lines.has(f.line)) : findings
 }
 
 async function check() {
@@ -108,7 +135,7 @@ async function check() {
       .filter((n) => n.startsWith('file:'))
       .map((n) => n.slice(5))
     const written = [...new Set([...recorded, ...changed])].filter((p) => existsSync(p) && isSourceFile(cwd, config, p))
-    const left = written.flatMap((f) => checkFile(f, readFileSync(f, 'utf8'), tokens, config, components))
+    const left = written.flatMap((f) => onChangedLines(f, checkFile(f, readFileSync(f, 'utf8'), tokens, config, components)))
     // Tokens and guidelines changed since the last commit. An agent can quiet a finding by changing the system (a
     // new token, a component that now exempts its file), so the person sees each change once
     const system = systemChanges(cwd, config, 'HEAD')
@@ -165,8 +192,15 @@ async function check() {
       if (owner && firstTime(event.session_id, owner.name)) shared = [shared, sharedNotice(owner, config, components)].filter(Boolean).join('\n')
     }
   }
-  if (!files.length) files = sourceFiles(cwd, config)
-  const findings = files.flatMap((f) => checkFile(f, readFileSync(f, 'utf8'), tokens, config, components))
+  const whole = files.length === 0
+  if (whole) files = sourceFiles(cwd, config)
+  // A full check reports everything. The edit hook and a pull request (--changed) report what was written: the lines
+  // that changed, so old findings in a file the agent touched don't come back with every edit
+  const only = hook ? 'HEAD' : changed
+  const findings = files.flatMap((f) => {
+    const all = checkFile(f, readFileSync(f, 'utf8'), tokens, config, components)
+    return only && !whole ? onChangedLines(f, all, only) : all
+  })
   // Written even when there are no findings, so code scanning sees the earlier ones fixed
   if (sarifFile) writeFileSync(resolve(cwd, sarifFile), sarif(findings, cwd, packageVersion()))
   if (!findings.length && shared) tell(shared)

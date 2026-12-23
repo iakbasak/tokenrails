@@ -15,6 +15,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - Every CSS colour name (`tomato`, `tan`, all 148) is reported where a colour goes, with the token it matches; before, only seven were. A name in another property (`animation-name: orange`) is left alone.
 - No more false alarms for the text a `content` property shows (`content: "12px #fff"`), `@supports` conditions, or a zero in any unit (`0px`, `0rem`).
 
+### Changed
+
+- The edit hook, the Stop hook and `check --changed` report only findings on lines that changed since the last commit (or the pull request's base). In a real project an agent that changed one line of an old file got 25 old findings back with every edit. New files and projects without git are checked whole; a plain `tokenrails check` still lists everything.
+
 ## [0.11.0] - 2026-12-19
 
 ### Added

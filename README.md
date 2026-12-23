@@ -157,6 +157,10 @@ Codex reads the same skill (the AGENTS.md note tells it to read the system with 
 
 **Tried in real Codex runs** (the codex-cli that ships with the ChatGPT app, 0.179; the demo's pricing-section task; default settings). It took seven runs and fixes to get there (Codex took the hook's exit code for a failed edit, stopped to ask, or ended its turn with findings open), all in this release. In the last run Codex read the system with `tokenrails brief`, added the four tokens the task needed and the system lacked (two durations, a hover shadow, a focus ring) with `tokenrails add` and a usage note each, fixed the 3 values the hook caught in the same turn, and finished with a clean check. That is one run, not a benchmark yet.
 
+### In a project that is already off the system
+
+The edit hook, the Stop hook and `check --changed` report only the lines that changed since the last commit (or since the pull request's base), so an agent that edits one line of an old file gets back the findings on that line, not every old one in the file. A new file, or a project without git, is checked whole. `npx tokenrails check` with no options still lists everything, to see how far the project is from the system.
+
 ### Changes to the system itself
 
 An agent can quiet a finding by changing the system rather than the code: a new token, or a component guideline that now lists its own file as exempt. That is often right, but a person should see it. Before the agent finishes, the Stop hook lists every token and component guideline added, changed or removed since the last commit (`token added: --motion-fast 160ms (Hover.)`, `component changed: SegmentedControl (files): files now exempts src/components/SegmentedControl.tsx`), once per change; when files are still off the system, it asks the agent to list them in its final message too.
