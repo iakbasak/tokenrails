@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { readTokens } from '../src/adapters/index.js'
-import { addToken } from '../src/core/add.js'
+import { addToken, rawColours } from '../src/core/add.js'
 
 const ok = (r: { content: string } | { error: string }) => {
   if ('error' in r) throw new Error(r.error)
@@ -44,5 +44,22 @@ describe('add', () => {
     expect(addToken('tokens.json', family, 'accent', '#000', 'x')).toEqual({ error: 'accent is already in the system.' })
     expect('error' in addToken('tokens.json', family, 'has space', '1px', 'x')).toBe(true)
     expect('error' in addToken('tokens.json', family, 'motion-fast', '180ms', ' ')).toBe(true)
+  })
+
+  it('asks for colour tokens, not raw colours, inside a composite value', () => {
+    const tokens = readTokens('tokens.json', family)
+    // The system has the colour: the fix is the same value with var()
+    expect(rawColours('ring-focus', '0 0 0 3px #4338ca', tokens)).toContain('Run: tokenrails add ring-focus "0 0 0 3px var(--accent)" "<usage>"')
+    // A shade off counts as the token
+    expect(rawColours('ring-focus', '0 0 0 3px #4339ca', tokens)).toContain('var(--accent)')
+    // A colour the system lacks (the real Codex case): add it first, with its own note
+    const missing = rawColours('ring-focus', '0 0 0 3px #c7d2fe', tokens)!
+    expect(missing).toContain('no token for #c7d2fe')
+    expect(missing).toContain('tokenrails add <name> #c7d2fe "<usage>"')
+    // A plain colour token, a see-through shadow colour the system lacks, and a value without colours are fine
+    expect(rawColours('brand', '#c7d2fe', tokens)).toBeUndefined()
+    expect(rawColours('shadow-raised', '0 1px 2px rgba(0, 0, 0, 0.1)', tokens)).toBeUndefined()
+    expect(rawColours('shadow-soft', '0 1px 2px rgb(0 0 0 / 10%)', tokens)).toBeUndefined()
+    expect(rawColours('space-12', '48px', tokens)).toBeUndefined()
   })
 })

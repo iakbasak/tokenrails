@@ -37,7 +37,7 @@ const NAMED: Record<string, string> = {
 const WEIGHTS: Record<string, string> = { normal: '400', bold: '700' }
 
 /** The RGB of a hex colour, when it is one: `#fff` and `#FFFFFF` are both [255, 255, 255]. Alpha below 1 is not a plain colour. */
-function rgbOf(value: string): [number, number, number] | undefined {
+export function rgbOf(value: string): [number, number, number] | undefined {
   let v = value.trim().toLowerCase()
   v = NAMED[v] ?? v
   const ok = v.match(/^oklch\(\s*([\d.]+%?)\s+([\d.]+%?)\s+([\d.]+)(?:deg)?\s*(?:\/\s*([\d.]+%?)\s*)?\)$/)

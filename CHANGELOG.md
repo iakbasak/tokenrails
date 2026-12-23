@@ -4,11 +4,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
-## [Unreleased]
-
 ### Added
 
 - Changes to the design system itself are shown. Before the agent finishes, the Stop hook lists the tokens and component guidelines added, changed or removed since the last commit, once each; on a pull request, `check --changed` and the Action list them as notices. In a real trial an agent quieted a warning by adding its own files to a component's `files`, and nothing said so.
+- `tokenrails add` refuses a raw colour inside a composite value (`0 0 0 3px #c7d2fe`). When the system has the colour, or one a shade off, it gives the value with `var()`. When it doesn't, it asks for the colour to be added as its own token, with a usage note, first. See-through colours the system lacks, such as a shadow's `rgba(0, 0, 0, 0.1)`, are allowed. In a real Codex run an agent added a focus ring with a raw colour, which no check or rebrand would reach.
 
 ## [0.11.0] - 2026-12-19
 

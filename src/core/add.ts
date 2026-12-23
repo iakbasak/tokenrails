@@ -1,3 +1,5 @@
+import { nearestTokens, refOf, suggestToken } from './suggest.js'
+import type { TokenSet } from './types.js'
 /**
  * `tokenrails add <name> <value> "<usage>"`: one new token, written into the token file in its own format.
  *
@@ -60,3 +62,34 @@ function addCss(content: string, name: string, value: string, usage: string): { 
   const at = last ? block.index + last.index + last[0].length : block.index + body.length - 1
   return { content: content.slice(0, at) + '\n' + line + content.slice(at) }
 }
+
+/**
+ * A raw colour inside a composite value (`0 0 0 3px #c7d2fe` for a focus ring) is a colour the system never sees: the
+ * check can't find it and a rebrand doesn't change it. In a real Codex run an agent added such a token. Each opaque
+ * colour in it should be a token of its own, referred to with var(): the one the system has, or a new one added first.
+ * A see-through colour (a shadow's rgba(0 0 0 / 0.1)) is only replaced when the system has it. A value that is just a
+ * colour is a new colour token, and is fine.
+ */
+export function rawColours(name: string, value: string, tokens: TokenSet): string | undefined {
+  const found = [...value.matchAll(/#[0-9a-f]{3,8}\b|(?:rgb|hsl)a?\([^)]*\)/gi)].map((m) => m[0])
+  if (!found.length || found.some((c) => c.trim() === value.trim())) return undefined
+  let fixed = value
+  const missing: string[] = []
+  for (const colour of found) {
+    const token = suggestToken(colour, 'color', tokens) ?? nearestTokens(colour, 'color', tokens)[0]
+    if (token) fixed = fixed.replace(colour, refOf(token))
+    else if (!seeThrough(colour)) missing.push(colour)
+  }
+  if (fixed === value && !missing.length) return undefined
+  const lines = [
+    `${name} has a raw colour in its value (${found.join(', ')}). Refer to colour tokens with var() instead, so a change to the colour reaches it.`,
+  ]
+  if (missing.length)
+    lines.push(
+      `The system has no token for ${missing.join(', ')}: add each first, with its own usage note (tokenrails add <name> ${missing[0]} "<usage>"), then use var(--<name>) in ${name}.`,
+    )
+  else lines.push(`Run: tokenrails add ${name} "${fixed}" "<usage>"`)
+  return lines.join('\n')
+}
+
+const seeThrough = (colour: string) => /^#([0-9a-f]{4}|[0-9a-f]{8})$/i.test(colour) || /^(rgb|hsl)a\(/i.test(colour) || /\/\s*[\d.]+%?\s*\)$/.test(colour)
