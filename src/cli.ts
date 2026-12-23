@@ -262,6 +262,7 @@ function addCmd() {
   console.log(
     `Added ${added?.name ?? name} (${value}) to ${config.tokens}${config.css ? ` and rebuilt ${config.css}` : ''}. Use it as the brief shows its family.`,
   )
+  if (out.note) console.log(out.note)
 }
 
 function tokensCmd() {

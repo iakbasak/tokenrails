@@ -4,11 +4,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
-## [Unreleased]
-
 ### Added
 
 - Changes to the design system itself are shown. Before the agent finishes, the Stop hook lists the tokens and component guidelines added, changed or removed since the last commit, once each; on a pull request, `check --changed` and the Action list them as notices. In a real trial an agent quieted a warning by adding its own files to a component's `files`, and nothing said so.
+- `tokenrails add` refuses a copy of a token the system already has (the same value under a new name) and names that token. When a new token's value repeats a system colour, as a focus ring `0 0 0 3px #c7d2fe` repeating `--indigo-200`, it adds the token and says so, so the two don't drift. Found in a real Codex run.
 
 ## [0.11.0] - 2026-12-19
 

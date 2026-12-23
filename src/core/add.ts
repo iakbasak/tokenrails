@@ -1,3 +1,7 @@
+import { readTokens } from '../adapters/index.js'
+import { normalize, refOf } from './suggest.js'
+import type { Token } from './types.js'
+
 /**
  * `tokenrails add <name> <value> "<usage>"`: one new token, written into the token file in its own format.
  *
@@ -7,19 +11,51 @@
  */
 
 /** Where a token goes: a JSON family / DTCG group / CSS block. Returns the new file content, or an error to show. */
-export function addToken(path: string, content: string, name: string, value: string, usage: string): { content: string } | { error: string } {
+export function addToken(path: string, content: string, name: string, value: string, usage: string): { content: string; note?: string } | { error: string } {
   name = name.replace(/^--/, '')
   if (!/^[a-z][a-z0-9-]*$/i.test(name)) return { error: `"${name}" is not a token name: use letters, digits and dashes, like motion-fast.` }
   if (!usage.trim()) return { error: 'Give the token a usage note (where it goes), so agents can choose it: tokenrails add <name> <value> "<usage>".' }
+  const existing = safeTokens(path, content)
+  // The same value under a second name is a copy: two tokens that drift apart the first time one changes
+  const same = existing.find((t) => t.name !== name && normalize(t.value) === normalize(value))
+  if (same)
+    return {
+      error: `the system already has ${value} as ${refOf(same)}${same.usage ? ` (${same.usage})` : ''}. Use it instead of adding a copy; if it is meant for something else, say so in its usage note.`,
+    }
+  const note = repeatedColours(value, existing)
   if (path.endsWith('.json')) {
     const json = JSON.parse(content) as Record<string, unknown>
     const indent = /^\{\n([ \t]+)"/.exec(content)?.[1] ?? '  '
     const error = content.includes('"$value"') ? addDtcg(json, name, value, usage) : addFamily(json, name, value, usage)
     if (error) return { error }
-    return { content: JSON.stringify(json, null, indent) + '\n' }
+    return { content: JSON.stringify(json, null, indent) + '\n', note }
   }
-  if (/\.(s?css)$/.test(path)) return addCss(content, name, value, usage)
+  if (/\.(s?css)$/.test(path)) {
+    const out = addCss(content, name, value, usage)
+    return 'error' in out ? out : { ...out, note }
+  }
   return { error: `tokenrails add writes JSON (tokens.json, DTCG) and CSS token files; add ${name} to ${path} by hand.` }
+}
+
+/** The tokens already in the file, or none when it can't be read (add then writes as before). */
+function safeTokens(path: string, content: string): Token[] {
+  try {
+    return readTokens(path, content).tokens
+  } catch {
+    return []
+  }
+}
+
+/**
+ * Colours written into a new token's value that the system already has as tokens: a focus ring `0 0 0 3px #c7d2fe`
+ * repeating --indigo-200. The token is added, and the note says which token the colour is, so the two don't drift.
+ */
+function repeatedColours(value: string, tokens: Token[]): string | undefined {
+  const found = [...value.matchAll(/#[0-9a-f]{3,8}\b|\b(?:rgba?|hsla?|oklch|oklab)\([^)]*\)/gi)]
+    .map((m) => [m[0], tokens.find((t) => normalize(t.value) === normalize(m[0]))] as const)
+    .filter((x): x is readonly [string, Token] => !!x[1])
+  if (!found.length) return undefined
+  return `Its value repeats ${found.map(([c, t]) => `${c}, which the system has as ${refOf(t)}`).join('; ')}. Where the token is meant to follow that colour, write the reference in its value instead of the raw colour, so the two change together.`
 }
 
 type Family = { themes?: unknown[]; tokens?: { name: string; value: unknown; usage?: string }[] }
