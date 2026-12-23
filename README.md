@@ -106,6 +106,8 @@ npx tokenrails components  # lists your component guidelines, if you have design
 npx tokenrails check    # checks every stylesheet and component; add it to CI
 ```
 
+`add` won't hide a raw colour inside a composite token: `tokenrails add ring-focus "0 0 0 3px #c7d2fe"` asks for `var(--indigo-200)` when the system has that colour, and otherwise for the colour to be added as its own token first. A see-through shadow colour the system lacks, such as `rgba(0, 0, 0, 0.1)`, is allowed.
+
 pnpm, yarn and bun work the same way (`pnpm add -D tokenrails`, `pnpm exec tokenrails init`). To try it without installing, run `npx tokenrails check`.
 
 ### No token file yet

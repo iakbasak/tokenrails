@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url'
 import { checkFile, format, isSourceFile, loadTokens, sourceFiles } from './core/check.js'
 import { codexFeedback, editedFiles, isCodex, type HookEvent } from './core/hook.js'
 import { brief } from './core/brief.js'
-import { addToken } from './core/add.js'
+import { addToken, rawColours } from './core/add.js'
 import { writeCss } from './core/build.js'
 import { draft } from './core/draft.js'
 import { detectShadcn, draftShadcnComponents } from './core/shadcn.js'
@@ -247,6 +247,11 @@ function addCmd() {
     process.exit(2)
   }
   const path = join(cwd, config.tokens)
+  const raw = rawColours(name.replace(/^--/, ''), value, loadTokens(cwd, config))
+  if (raw) {
+    console.error(`tokenrails: ${raw}`)
+    process.exit(2)
+  }
   const out = addToken(path, readFileSync(path, 'utf8'), name, value, usage)
   if ('error' in out) {
     console.error(`tokenrails: ${out.error}`)
@@ -262,7 +267,6 @@ function addCmd() {
   console.log(
     `Added ${added?.name ?? name} (${value}) to ${config.tokens}${config.css ? ` and rebuilt ${config.css}` : ''}. Use it as the brief shows its family.`,
   )
-  if (out.note) console.log(out.note)
 }
 
 function tokensCmd() {

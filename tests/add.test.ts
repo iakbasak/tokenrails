@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { readTokens } from '../src/adapters/index.js'
-import { addToken } from '../src/core/add.js'
+import { addToken, rawColours } from '../src/core/add.js'
 
 const ok = (r: { content: string } | { error: string }) => {
   if ('error' in r) throw new Error(r.error)
@@ -8,16 +8,11 @@ const ok = (r: { content: string } | { error: string }) => {
 }
 
 describe('add', () => {
-  it('refuses a copy of a token the system has, and names the token a raw colour in the value repeats', () => {
+  it('refuses a copy of a token the system has', () => {
     const css = ':root {\n  --indigo-200: #c7d2fe; /* Focus rings and selected rows. */\n  --space-1: 4px;\n}\n'
     const copy = addToken('tokens.css', css, 'focus', '#C7D2FE', 'Focus.')
     expect('error' in copy && copy.error).toContain('already has #C7D2FE as var(--indigo-200) (Focus rings and selected rows.)')
-    const ring = addToken('tokens.css', css, 'ring-focus', '0 0 0 3px #c7d2fe', 'Focus ring.')
-    expect('note' in ring && ring.note).toContain('repeats #c7d2fe, which the system has as var(--indigo-200)')
-    expect(ok(ring)).toContain('--ring-focus: 0 0 0 3px #c7d2fe;')
-    // A colour the system doesn't have, and a value that isn't a colour, add with no note
-    expect(addToken('tokens.css', css, 'ring-alert', '0 0 0 3px #fecaca', 'Error ring.')).not.toHaveProperty('note', expect.any(String))
-    expect(addToken('tokens.css', css, 'motion-fast', '160ms', 'Hover.')).not.toHaveProperty('note', expect.any(String))
+    expect(ok(addToken('tokens.css', css, 'motion-fast', '160ms', 'Hover.'))).toContain('--motion-fast: 160ms;')
   })
 
   const family = JSON.stringify(
@@ -56,5 +51,22 @@ describe('add', () => {
     expect(addToken('tokens.json', family, 'accent', '#000', 'x')).toEqual({ error: 'accent is already in the system.' })
     expect('error' in addToken('tokens.json', family, 'has space', '1px', 'x')).toBe(true)
     expect('error' in addToken('tokens.json', family, 'motion-fast', '180ms', ' ')).toBe(true)
+  })
+
+  it('asks for colour tokens, not raw colours, inside a composite value', () => {
+    const tokens = readTokens('tokens.json', family)
+    // The system has the colour: the fix is the same value with var()
+    expect(rawColours('ring-focus', '0 0 0 3px #4338ca', tokens)).toContain('Run: tokenrails add ring-focus "0 0 0 3px var(--accent)" "<usage>"')
+    // A shade off counts as the token
+    expect(rawColours('ring-focus', '0 0 0 3px #4339ca', tokens)).toContain('var(--accent)')
+    // A colour the system lacks (the real Codex case): add it first, with its own note
+    const missing = rawColours('ring-focus', '0 0 0 3px #c7d2fe', tokens)!
+    expect(missing).toContain('no token for #c7d2fe')
+    expect(missing).toContain('tokenrails add <name> #c7d2fe "<usage>"')
+    // A plain colour token, a see-through shadow colour the system lacks, and a value without colours are fine
+    expect(rawColours('brand', '#c7d2fe', tokens)).toBeUndefined()
+    expect(rawColours('shadow-raised', '0 1px 2px rgba(0, 0, 0, 0.1)', tokens)).toBeUndefined()
+    expect(rawColours('shadow-soft', '0 1px 2px rgb(0 0 0 / 10%)', tokens)).toBeUndefined()
+    expect(rawColours('space-12', '48px', tokens)).toBeUndefined()
   })
 })
