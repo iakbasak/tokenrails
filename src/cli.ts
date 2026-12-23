@@ -15,6 +15,7 @@ import { COMPONENTS_FILE, loadComponents, type Component } from './core/componen
 import { CONFIG_FILE, defaults, loadConfig, type Config } from './core/config.js'
 import { githubAnnotations, sarif } from './core/report.js'
 import { lookAlikes } from './core/suggest.js'
+import { systemChanges } from './core/system-changes.js'
 import { missingUsage } from './rules/index.js'
 
 const TAILWIND_CONFIGS = ['tailwind.config.js', 'tailwind.config.cjs', 'tailwind.config.mjs', 'tailwind.config.ts']
@@ -76,6 +77,12 @@ async function check() {
       .filter(Boolean)
       .map((f) => resolve(cwd, f))
       .filter((f) => existsSync(f) && isSourceFile(cwd, config, f))
+    // Tokens and guidelines it added, changed or removed: a person should see these on the pull request
+    const system = systemChanges(cwd, config, changed)
+    if (system.length) {
+      console.log(`tokenrails: this change touches the design system itself:\n${system.map((l) => `- ${l}`).join('\n')}\n`)
+      if (option('--format') === 'github') console.log(`::notice title=Tokenrails: design system changed::${system.join('%0A')}`)
+    }
     if (!files.length) {
       if (sarifFile) writeFileSync(resolve(cwd, sarifFile), sarif([], cwd, packageVersion()))
       return console.log(`tokenrails: no stylesheet or component changed since ${changed}.`)
@@ -102,11 +109,19 @@ async function check() {
       .map((n) => n.slice(5))
     const written = [...new Set([...recorded, ...changed])].filter((p) => existsSync(p) && isSourceFile(cwd, config, p))
     const left = written.flatMap((f) => checkFile(f, readFileSync(f, 'utf8'), tokens, config, components))
-    if (!left.length) return
+    // Tokens and guidelines changed since the last commit. An agent can quiet a finding by changing the system (a
+    // new token, a component that now exempts its file), so the person sees each change once
+    const system = systemChanges(cwd, config, 'HEAD')
+    const systemNote = system.length ? `tokenrails: the design system changed since the last commit:\n${system.map((l) => `- ${l}`).join('\n')}` : ''
+    if (!left.length) {
+      if (systemNote && firstTime(event.session_id, `system:${system.join('|')}`)) console.log(JSON.stringify({ systemMessage: systemNote }))
+      return
+    }
     const reason =
       `tokenrails: before you finish, ${left.length} line(s) in files you changed are still off the design system:\n` +
       left.map((f) => format(f, cwd)).join('\n') +
-      `\n\nFix them now: the suggested token, or an existing one whose usage note fits. Where the system has no token for one, add it with npx tokenrails add <name> <value> "<usage note>", use it, and list it in your final message. Then finish.`
+      `\n\nFix them now: the suggested token, or an existing one whose usage note fits. Where the system has no token for one, add it with npx tokenrails add <name> <value> "<usage note>", use it, and list it in your final message. Then finish.` +
+      (systemNote ? `\n\n${systemNote}\nList these under "Changed in the design system" in your final message.` : '')
     console.log(JSON.stringify({ decision: 'block', reason }))
     return
   }
