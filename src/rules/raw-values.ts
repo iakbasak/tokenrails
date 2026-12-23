@@ -1,11 +1,24 @@
 import { blocks, designLines, isDefinition, withoutVars } from '../core/css.js'
 import { gapNote, normalize, refOf, suggestion } from '../core/suggest.js'
 import type { Finding, Rule, Token } from '../core/types.js'
+import { NAMED_COLOURS } from '../core/named-colours.js'
 
 export const checks: [RegExp, string][] = [
   [/#[0-9a-f]{3,8}\b/i, 'hex colour'],
   [/\b(rgba?|hsla?|oklch|oklab|lab|lch|color|color-mix)\(/i, 'colour function'],
   [/:\s*[^;]*\b(white|black|red|blue|green|gray|grey)\b/i, 'named colour'],
+  // Any other CSS colour name, but only where a colour goes: `orange` or `tan` elsewhere may be a name of its own
+  [
+    new RegExp(
+      `(?<=(?:^|[;{\\s])(?:color|background(?:-color)?|border(?:-[a-z]+)*|outline(?:-color)?|fill|stroke|caret-color|accent-color|text-decoration(?:-color)?|column-rule(?:-color)?|box-shadow|text-shadow)\\s*:[^;]*)\\b(?:${Object.keys(
+        NAMED_COLOURS,
+      )
+        .filter((n) => !/^(white|black|red|blue|green|gray|grey)$/.test(n))
+        .join('|')})\\b`,
+      'i',
+    ),
+    'named colour',
+  ],
   [/-?\d*\.?\d+(px|rem|em|pt|ms|s|deg|turn|cqi|cqw|ch)\b/, 'raw length, time or angle'],
   [/font-weight:\s*(\d+|bold|normal)\b/, 'raw font weight'],
   [/opacity:\s*0?\.\d+/, 'raw opacity'],
@@ -83,6 +96,8 @@ export const rawValues: Rule = {
         for (const m of bare.matchAll(new RegExp(re.source, re.flags.includes('g') ? re.flags : re.flags + 'g'))) {
           const found = m[0].replace(/^:\s*|font-weight:\s*|opacity:\s*|z-index:\s*/g, '').trim()
           if (hidden.has(line) && /^-?1px$/.test(found)) continue
+          // Zero is zero in any unit: `margin: 0px` is `margin: 0`
+          if (/^-?0*\.?0+[a-z]+$/i.test(found)) continue
           const declaration = bare.slice(0, m.index).split(/[;{]/).pop() + m[0]
           const property = declaration.trim().split(':')[0]
           const fix = suggestion(found, property, tokens, refOf)

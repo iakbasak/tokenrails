@@ -11,6 +11,25 @@ const config = { tokens: 'design/tokens.json', include: ['src'], exclude: [] as 
 const run = (file: string, off: string[] = []) => checkFile(file, readFileSync(`${dir}/src/${file}`, 'utf8'), tokens, { ...config, off })
 
 describe('rules', () => {
+  it('reads what a stylesheet means, not every word or number in it', () => {
+    const set = readTokens('tokens.css', ':root {\n  --danger: #ff6347; /* Errors */\n  --space-4: 16px;\n}')
+    const found = (css: string) =>
+      checkFile('a.css', css, set, config)
+        .filter((f) => f.rule === 'raw-values')
+        .map((f) => [f.line, f.found, f.suggestion])
+    // Every CSS colour name where a colour goes, with the token it matches
+    expect(found('.a { color: tomato; }\n.b { border: 1px solid tan; }')).toEqual([
+      [1, 'tomato', 'var(--danger)'],
+      [2, 'tan', undefined],
+      [2, '1px', undefined],
+    ])
+    // A name elsewhere, the text a `content` shows, an @supports condition and a zero in any unit are not design values
+    expect(found('.a { animation-name: orange; }')).toEqual([])
+    expect(found('.b::before { content: "12px #fff"; }')).toEqual([])
+    expect(found('@supports (width: 10px) {\n  .c { display: grid; }\n}')).toEqual([])
+    expect(found('.d { margin: 0px; padding: 0rem 0; inset: -0px; }')).toEqual([])
+  })
+
   it('catches a font named by hand where the system has font tokens', () => {
     const typed = readTokens('tokens.css', ':root {\n  --font-sans: "Inter", sans-serif; /* Body and UI */\n  --font-size-md: 16px;\n}')
     const fonts = (css: string, set = typed) =>

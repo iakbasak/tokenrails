@@ -1,3 +1,4 @@
+import { NAMED_COLOURS } from './named-colours.js'
 import type { Token, TokenSet } from './types.js'
 
 /** How a stylesheet or inline style refers to a token: `var(--space-4)`, or `theme('spacing.4')` for a Tailwind v3 config. */
@@ -25,15 +26,7 @@ const families: [RegExp, string[], RegExp?][] = [
 const familyFor = (property: string) => families.find(([re]) => re.test(property))
 const byWord = (word: RegExp | undefined, list: Token[]) => (word ? list.filter((t) => word.test(t.name.toLowerCase())) : [])
 
-const NAMED: Record<string, string> = {
-  white: '#ffffff',
-  black: '#000000',
-  red: '#ff0000',
-  green: '#008000',
-  blue: '#0000ff',
-  gray: '#808080',
-  grey: '#808080',
-}
+const NAMED: Record<string, string> = NAMED_COLOURS
 const WEIGHTS: Record<string, string> = { normal: '400', bold: '700' }
 
 /** The RGB of a hex colour, when it is one: `#fff` and `#FFFFFF` are both [255, 255, 255]. Alpha below 1 is not a plain colour. */
