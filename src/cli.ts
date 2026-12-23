@@ -45,6 +45,16 @@ Options
 `
 
 const cwd = process.cwd()
+// Compare real paths: on macOS the event can name /var/… while the working directory is /private/var/…,
+// and on Windows one can use a short 8.3 name (RUNNER~1) where the other has the long one. Only the native
+// realpath expands those.
+const real = (p: string) => {
+  try {
+    return realpathSync.native(p)
+  } catch {
+    return p
+  }
+}
 const [cmd = 'help', ...args] = process.argv.slice(2)
 
 async function stdin(): Promise<string> {
@@ -134,7 +144,7 @@ async function check() {
     const recorded = seen(event.session_id)
       .filter((n) => n.startsWith('file:'))
       .map((n) => n.slice(5))
-    const written = [...new Set([...recorded, ...changed])].filter((p) => existsSync(p) && isSourceFile(cwd, config, p))
+    const written = [...new Set([...recorded, ...changed])].filter((p) => existsSync(p) && isSourceFile(real(cwd), config, real(p)))
     const left = written.flatMap((f) => onChangedLines(f, checkFile(f, readFileSync(f, 'utf8'), tokens, config, components)))
     // Tokens and guidelines changed since the last commit. An agent can quiet a finding by changing the system (a
     // new token, a component that now exempts its file), so the person sees each change once
@@ -169,16 +179,6 @@ async function check() {
     // Claude Code names the file; Codex sends the patch it applied, whose headers name every file it touched.
     const event = JSON.parse((await stdin()) || '{}') as HookEvent
     codex = isCodex(event)
-    // Compare real paths: on macOS the event can name /var/… while the working directory is /private/var/…,
-    // and on Windows one can use a short 8.3 name (RUNNER~1) where the other has the long one. Only the native
-    // realpath expands those.
-    const real = (p: string) => {
-      try {
-        return realpathSync.native(p)
-      } catch {
-        return p
-      }
-    }
     const paths = editedFiles(event).map((p) => resolve(event.cwd ?? cwd, p))
     // The agent changed the token file: rebuild the compiled CSS, so it doesn't edit that by hand
     if (config.css && paths.some((p) => real(p) === real(join(cwd, config.tokens)))) writeCss(cwd, config, tokens)

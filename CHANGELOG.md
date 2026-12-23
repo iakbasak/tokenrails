@@ -4,6 +4,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [0.12.0] - 2026-12-23
+
 ### Added
 
 - Changes to the design system itself are shown. Before the agent finishes, the Stop hook lists the tokens and component guidelines added, changed or removed since the last commit, once each; on a pull request, `check --changed` and the Action list them as notices. In a real trial an agent quieted a warning by adding its own files to a component's `files`, and nothing said so.
@@ -12,6 +14,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ### Fixed
 
+- The Stop hook missed files in a project reached through a link, such as any temporary folder on macOS (`/var` is a link to `/private/var`): it compared the path the edit named with the real one.
 - Every CSS colour name (`tomato`, `tan`, all 148) is reported where a colour goes, with the token it matches; before, only seven were. A name in another property (`animation-name: orange`) is left alone.
 - No more false alarms for the text a `content` property shows (`content: "12px #fff"`), `@supports` conditions, or a zero in any unit (`0px`, `0rem`).
 
