@@ -8,6 +8,13 @@ const ok = (r: { content: string } | { error: string }) => {
 }
 
 describe('add', () => {
+  it('refuses a copy of a token the system has', () => {
+    const css = ':root {\n  --indigo-200: #c7d2fe; /* Focus rings and selected rows. */\n  --space-1: 4px;\n}\n'
+    const copy = addToken('tokens.css', css, 'focus', '#C7D2FE', 'Focus.')
+    expect('error' in copy && copy.error).toContain('already has #C7D2FE as var(--indigo-200) (Focus rings and selected rows.)')
+    expect(ok(addToken('tokens.css', css, 'motion-fast', '160ms', 'Hover.'))).toContain('--motion-fast: 160ms;')
+  })
+
   const family = JSON.stringify(
     {
       color: { tokens: [{ name: 'accent', value: '#4338ca', usage: 'Buttons.' }] },
