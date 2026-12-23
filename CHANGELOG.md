@@ -10,6 +10,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - `tokenrails add` refuses a raw colour inside a composite value (`0 0 0 3px #c7d2fe`). When the system has the colour, or one a shade off, it gives the value with `var()`. When it doesn't, it asks for the colour to be added as its own token, with a usage note, first. See-through colours the system lacks, such as a shadow's `rgba(0, 0, 0, 0.1)`, are allowed. In a real Codex run an agent added a focus ring with a raw colour, which no check or rebrand would reach.
 - `tokenrails add` refuses a copy of a token the system already has (the same value under a new name) and names that token.
 
+### Fixed
+
+- Every CSS colour name (`tomato`, `tan`, all 148) is reported where a colour goes, with the token it matches; before, only seven were. A name in another property (`animation-name: orange`) is left alone.
+- No more false alarms for the text a `content` property shows (`content: "12px #fff"`), `@supports` conditions, or a zero in any unit (`0px`, `0rem`).
 ### Changed
 
 - The edit hook, the Stop hook and `check --changed` report only findings on lines that changed since the last commit (or the pull request's base). In a real project an agent that changed one line of an old file got 25 old findings back with every edit. New files and projects without git are checked whole; a plain `tokenrails check` still lists everything.
