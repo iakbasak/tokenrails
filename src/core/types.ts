@@ -6,6 +6,8 @@ export interface Token {
   value: string
   /** The token's value in its other themes (dark mode), when it has them. */
   values?: string[]
+  /** The hex a colour outside sRGB (`oklch(…)`, `color(display-p3 …)`) gives as its fallback: written by hand, it is this token too. */
+  hex?: string
   /** Where the token is used and, for text colours, its contrast. Agents choose tokens by this, not by name. */
   usage?: string
   /** The utility suffix when the token comes from a Tailwind v3 config: `primary-500` for `bg-primary-500`, empty for a DEFAULT. */

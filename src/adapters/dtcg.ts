@@ -1,21 +1,18 @@
-import type { Adapter, Token } from '../core/types.js'
+import { readDtcg } from '../core/dtcg.js'
+import type { Adapter } from '../core/types.js'
 
-type Node = { $value?: unknown; $description?: string; [key: string]: unknown }
-
-/** W3C Design Tokens (DTCG) JSON: nested groups, `$value` and `$description`. Names become `group-name`. */
+/**
+ * W3C Design Tokens (DTCG) JSON: nested groups, `$value` and `$description`. Names become `group-name`. Values are CSS
+ * strings (files from before 2025.10) or the stable format's objects; aliases are resolved to what they end up as.
+ */
 export const dtcg: Adapter = {
   name: 'dtcg',
-  accepts: (path, content) => path.endsWith('.json') && content.includes('"$value"'),
+  accepts: (path, content) => path.endsWith('.json') && /"(\$value|resolutionOrder)"|designtokens\.org\/schemas\//.test(content),
   read(path, content) {
-    const tokens: Token[] = []
-    const walk = (node: Node, trail: string[]) => {
-      if (node.$value !== undefined) {
-        tokens.push({ name: trail.join('-'), value: String(node.$value), usage: node.$description })
-        return
-      }
-      for (const [key, child] of Object.entries(node)) if (!key.startsWith('$') && child && typeof child === 'object') walk(child as Node, [...trail, key])
-    }
-    walk(JSON.parse(content) as Node, [])
-    return { source: `${this.name}: ${path}`, tokens }
+    const json = JSON.parse(content) as Record<string, unknown>
+    // A resolver lists token files and how themes combine them; read as tokens it would give names like sets-base-sources-0
+    if (Array.isArray(json.resolutionOrder))
+      throw new Error(`${path} is a Design Tokens resolver, which tokenrails doesn't read yet. Point "tokens" at one of the token files it lists.`)
+    return { source: `${this.name}: ${path}`, tokens: readDtcg(json).map(({ name, value, usage, hex }) => ({ name, value, usage, ...(hex ? { hex } : {}) })) }
   },
 }

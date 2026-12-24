@@ -261,12 +261,19 @@ Tokens keep values on the system; components keep whole controls on it. List you
 | Source                   | File                                                                                                   |
 | ------------------------ | ------------------------------------------------------------------------------------------------------ |
 | Claude Design System     | `tokens.json` with `name`, `value` and `usage` per token                                               |
-| W3C Design Tokens (DTCG) | JSON with `$value` and `$description`                                                                  |
+| W3C Design Tokens (DTCG) | JSON with `$value` and `$description`: the stable 2025.10 format, and older files with CSS strings     |
 | CSS custom properties    | `--name: value;`, with a `/* usage */` comment on the line above or after it (Primer's format)         |
 | Tailwind v4 theme        | the CSS file with your `@theme { --color-*: …; --spacing-*: … }` block, OKLCH colours included         |
 | shadcn/ui                | the theme CSS its `components.json` names, and its components as drafted guidelines                    |
 | Tailwind v3 config       | `tailwind.config.js` (`.cjs`, `.mjs`, `.ts`): `theme` and `theme.extend`, with comments as usage notes |
 | Figma variables          | planned                                                                                                |
+
+**Design Tokens 2025.10.** Every value type of the [format](https://www.designtokens.org/tr/2025.10/format/) is read, with aliases, `$ref` within the file, `$extends` and `$root` (`color.accent.$root` is `--color-accent`), and `tokenrails add` writes the same objects back. Not supported:
+
+- [Resolver](https://www.designtokens.org/tr/2025.10/resolver/) files, which combine token files into themes, and a `$ref` to another file. Point `tokens` at one token file.
+- `$deprecated`: a deprecated token is offered like any other.
+- What CSS can't hold in one value: a typography token is a `font` shorthand, with its letter spacing in the usage note; a custom dash pattern is `dashed`; a gradient is its colour stops, to use in `linear-gradient()`.
+- Validation: tokenrails reads the file, and does not check it against the specification.
 
 ## Rules
 
@@ -295,7 +302,7 @@ Allowed literals: `0`, percentages, `fr`, viewport units, unitless multipliers i
 
 ### Scenario tests
 
-[`tests/scenarios`](tests/scenarios) holds eight small projects (plain CSS, Tailwind v3, Tailwind v4, styled-components, light and dark themes, a legacy SCSS project, Primer's tokens and a shadcn/ui app as they ship), each with values planted on marked lines. The test suite scores them on every change and [`RESULTS.md`](tests/scenarios/RESULTS.md) keeps the score: what is reported with the right fix, without one, missed, or reported when it shouldn't be.
+[`tests/scenarios`](tests/scenarios) holds nine small projects (plain CSS, a Design Tokens 2025.10 file, Tailwind v3, Tailwind v4, styled-components, light and dark themes, a legacy SCSS project, Primer's tokens and a shadcn/ui app as they ship), each with values planted on marked lines. The test suite scores them on every change and [`RESULTS.md`](tests/scenarios/RESULTS.md) keeps the score: what is reported with the right fix, without one, missed, or reported when it shouldn't be.
 
 ## See the difference
 

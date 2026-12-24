@@ -52,6 +52,18 @@ export function rgbOf(value: string): [number, number, number] | undefined {
   return [0, 2, 4].map((i) => parseInt(full.slice(i, i + 2), 16)) as [number, number, number]
 }
 
+/** A see-through colour's red, green, blue (0–255) and alpha: `#0000001a` and `rgba(0, 0, 0, 0.1)` are both [0, 0, 0, 0.1]. */
+export function rgbaOf(value: string): [number, number, number, number] | undefined {
+  const v = value.trim().toLowerCase()
+  const fn = v.match(/^rgba?\(\s*(\d+)[\s,]+(\d+)[\s,]+(\d+)\s*[,/]\s*([\d.]+)(%?)\s*\)$/)
+  if (fn) return [+fn[1], +fn[2], +fn[3], +(parseFloat(fn[4]) / (fn[5] ? 100 : 1)).toFixed(2)]
+  const hex = v.match(/^#([0-9a-f]{4}|[0-9a-f]{8})$/)?.[1]
+  if (!hex) return undefined
+  const full = hex.length === 4 ? [...hex].map((c) => c + c).join('') : hex
+  const [r, g, b, a] = [0, 2, 4, 6].map((i) => parseInt(full.slice(i, i + 2), 16))
+  return [r, g, b, +(a / 255).toFixed(2)]
+}
+
 /** OKLCH (Tailwind v4's and shadcn/ui's colours) to sRGB, 0–255, by the CSS Color 4 formulas. */
 function oklchToRgb(L: number, C: number, hue: number): [number, number, number] {
   const a = C * Math.cos((hue * Math.PI) / 180)
@@ -81,17 +93,27 @@ function amountOf(value: string): { n: number; unit: string } | undefined {
   return { n, unit: m[2] ?? '' }
 }
 
-/** One spelling for values that mean the same: `#FFF`, `white` and `rgb(255 255 255)` are `#ffffff`; `1rem` is `16px`. */
+/**
+ * One spelling for values that mean the same: `#FFF`, `white` and `rgb(255 255 255)` are `#ffffff`; `1rem` is `16px`;
+ * `rgba(0, 0, 0, 0.1)` is `rgb(0 0 0 / 0.1)`, also inside a shadow.
+ */
 export function normalize(value: string): string {
   const v = value.trim().toLowerCase().replace(/\s+/g, ' ')
   const rgb = rgbOf(v)
   if (rgb) return '#' + rgb.map((c) => c.toString(16).padStart(2, '0')).join('')
   const amount = amountOf(v)
   if (amount) return `${+amount.n.toFixed(3)}${amount.unit}`
-  return WEIGHTS[v] ?? v
+  return (
+    WEIGHTS[v] ??
+    v.replace(/#[0-9a-f]{3,8}\b|rgba?\([^)]*\)/g, (c) => {
+      const rgba = rgbaOf(c)
+      if (rgba && rgba[3] < 1) return `rgb(${rgba.slice(0, 3).join(' ')} / ${rgba[3]})`
+      return c === v ? c : normalize(c)
+    })
+  )
 }
 
-const valuesOf = (t: Token) => [t.value, ...(t.values ?? [])]
+const valuesOf = (t: Token) => [t.value, ...(t.values ?? []), ...(t.hex ? [t.hex] : [])]
 
 /** The tokens of the family a property takes, or every token when the property has no family. */
 function familyOf(property: string, tokens: TokenSet): Token[] | undefined {
