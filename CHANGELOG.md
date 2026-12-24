@@ -4,6 +4,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [0.13.0] - 2026-12-24
+
 ### Added
 
 - `tokenrails add` writes the stable Design Tokens format (2025.10) into a file that uses it: `#ff0000` as a colour object, `16px` as `{ value, unit }`, a shadow as its parts, `var(--accent)` as an alias. A value the format can't hold, such as `-0.01em`, is refused with the reason.
