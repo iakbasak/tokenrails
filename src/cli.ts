@@ -9,6 +9,7 @@ import { codexFeedback, editedFiles, isCodex, type HookEvent } from './core/hook
 import { brief } from './core/brief.js'
 import { addToken, rawColours } from './core/add.js'
 import { writeCss } from './core/build.js'
+import { hasNoValue } from './core/dtcg.js'
 import { draft } from './core/draft.js'
 import { detectShadcn, draftShadcnComponents } from './core/shadcn.js'
 import { COMPONENTS_FILE, loadComponents, type Component } from './core/components.js'
@@ -310,6 +311,12 @@ function tokensCmd() {
   const missing = missingUsage(set)
   if (missing.length)
     console.log(`${missing.length} without a usage note:\n` + missing.map((m) => `  ${m.message.replace(/ has no usage note$/, '')}`).join('\n'))
+  const broken = set.tokens.filter(hasNoValue)
+  if (broken.length)
+    console.log(
+      `${broken.length} without a value tokenrails can read (a reference to a token that isn't there, or in a circle):\n` +
+        broken.map((t) => `  --${t.name} ${t.value}`).join('\n'),
+    )
   const alike = lookAlikes(set)
   if (alike.length)
     console.log(

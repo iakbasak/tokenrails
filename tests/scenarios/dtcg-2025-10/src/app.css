@@ -1,0 +1,15 @@
+/* A token file in the W3C Design Tokens format, 2025.10: values are objects. */
+.hex { color: #0066cc; } /* expect: var(--color-blue) */
+.rgb { color: rgb(0, 102, 204); } /* expect: var(--color-blue) */
+.near-hex { color: #0066cd; } /* expect: var(--color-blue) */
+.wide { fill: #0a74f5; } /* expect: var(--color-blue-wide) */
+.hsl { color: #b32218; } /* expect: var(--color-danger) */
+.scrim { background: rgba(0, 0, 0, 0.5); } /* expect: var(--color-scrim) */
+.space { padding: 16px; } /* expect: var(--space-md) */
+.radius { border-radius: 8px; } /* expect: var(--radius-card) */
+.seconds { transition: color 0.15s; } /* expect: var(--duration-fast) */
+.weight { font-weight: 600; } /* expect: var(--weight-strong) */
+.shadow { box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08); } /* expect: var(--shadow-card) */
+.far { color: #7a3e1d; } /* expect: flag, no fix */
+.tokens { padding: var(--space-md); color: var(--color-blue); } /* expect: ok */
+.not-a-token { color: var(--color-blue-root); } /* expect: flag */

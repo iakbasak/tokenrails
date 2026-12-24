@@ -4,6 +4,17 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+### Added
+
+- `tokenrails add` writes the stable Design Tokens format (2025.10) into a file that uses it: `#ff0000` as a colour object, `16px` as `{ value, unit }`, a shadow as its parts, `var(--accent)` as an alias. A value the format can't hold, such as `-0.01em`, is refused with the reason.
+- `$ref` within the file, `$extends` and `$root` in Design Tokens files. `tokenrails tokens` lists references that lead nowhere, and `tokenrails build` leaves those out of the CSS with a comment.
+
+### Fixed
+
+- Design Tokens files in the stable 2025.10 format, where colours and sizes are objects, are read as CSS values. Before, the brief showed `[object Object]`, and a value that is a token was reported without naming it.
+- Aliases in Design Tokens files (`{color.blue}`) are read as the value they end up as, in older files too.
+- See-through colours match however they are written: `rgba(0, 0, 0, 0.5)`, `rgb(0 0 0 / 50%)` and `#00000080` are one colour, also inside a shadow.
+
 ## [0.12.0] - 2026-12-23
 
 ### Added

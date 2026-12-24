@@ -1,6 +1,7 @@
 import { writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import type { Config } from './config.js'
+import { hasNoValue } from './dtcg.js'
 import type { TokenSet } from './types.js'
 
 /**
@@ -11,7 +12,10 @@ export function buildCss(set: TokenSet, from: string): string {
   if (set.source.startsWith('tailwind')) throw new Error(`${from} is a Tailwind config: Tailwind builds its own CSS.`)
   if (set.source.startsWith('css-variables')) throw new Error(`${from} is CSS already: there is nothing to build.`)
   if (set.tokens.some((t) => t.values?.length)) throw new Error(`${from} has themes, which tokenrails build doesn't write yet: keep your own build.`)
-  const lines = set.tokens.map((t) => `  --${t.name}: ${t.value};`)
+  // An alias to a token that isn't there has no CSS: name it in a comment rather than write a declaration browsers drop
+  const lines = set.tokens.map((t) =>
+    hasNoValue(t) ? `  /* --${t.name} left out: ${t.value.replaceAll('*/', '* /')} has no CSS value */` : `  --${t.name}: ${t.value};`,
+  )
   return `/* Compiled from ${from} by tokenrails build. Do not edit. */\n:root {\n${lines.join('\n')}\n}\n`
 }
 

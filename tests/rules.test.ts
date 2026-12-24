@@ -153,7 +153,9 @@ describe('values that mean the same, and the nearest token', () => {
     expect(normalize('#FFF')).toBe('#ffffff')
     expect(normalize('white')).toBe('#ffffff')
     expect(normalize('rgb(255 255 255)')).toBe('#ffffff')
-    expect(normalize('rgba(255, 255, 255, 0.5)')).toBe('rgba(255, 255, 255, 0.5)')
+    // See-through white is not white, however it is written
+    expect(normalize('rgba(255, 255, 255, 0.5)')).toBe('rgb(255 255 255 / 0.5)')
+    expect(normalize('#ffffff80')).toBe('rgb(255 255 255 / 0.5)')
     expect(fix('background: #fff;')).toEqual(['var(--surface)'])
   })
 

@@ -1,4 +1,5 @@
 import { readTokens } from '../adapters/index.js'
+import { isDtcgToken, isStableFormat, readDtcg, toDtcg } from './dtcg.js'
 import { nearestTokens, normalize, refOf, suggestToken } from './suggest.js'
 import type { Token, TokenSet } from './types.js'
 
@@ -25,9 +26,15 @@ export function addToken(path: string, content: string, name: string, value: str
   if (path.endsWith('.json')) {
     const json = JSON.parse(content) as Record<string, unknown>
     const indent = /^\{\n([ \t]+)"/.exec(content)?.[1] ?? '  '
-    const error = content.includes('"$value"') ? addDtcg(json, name, value, usage) : addFamily(json, name, value, usage)
+    const error = content.includes('"$value"') ? addDtcg(json, name, value, usage, isStableFormat(content)) : addFamily(json, name, value, usage)
     if (error) return { error }
-    return { content: JSON.stringify(json, null, indent) + '\n' }
+    const out = JSON.stringify(json, null, indent) + '\n'
+    // A colour's components stay on one line where the file has them so, or adding one token would rewrite every colour
+    return {
+      content: /\[ ?-?[\d.]+,/.test(content)
+        ? out.replace(/\[\n\s*((?:(?:-?[\d.e+-]+|"none"),?\s*)+)\]/g, (_, n) => `[${n.trim().replace(/\s+/g, ' ')}]`)
+        : out,
+    }
   }
   if (/\.(s?css)$/.test(path)) return addCss(content, name, value, usage)
   return { error: `tokenrails add writes JSON (tokens.json, DTCG) and CSS token files; add ${name} to ${path} by hand.` }
@@ -55,16 +62,30 @@ function addFamily(json: Record<string, unknown>, name: string, value: string, u
   return undefined
 }
 
-/** DTCG: `motion-fast` goes to motion.fast, under the longest group that already exists. */
-function addDtcg(json: Record<string, unknown>, name: string, value: string, usage: string): string | undefined {
+/**
+ * DTCG: `motion-fast` goes to motion.fast, under the longest group that already exists. In a file of the stable 2025.10
+ * format (`stable`) the value is written as its objects, with the `$type` they need unless the group gives it.
+ */
+function addDtcg(json: Record<string, unknown>, name: string, value: string, usage: string, stable: boolean): string | undefined {
   const parts = name.split('-')
   let node = json
   let i = 0
-  while (i < parts.length - 1 && node[parts[i]] && typeof node[parts[i]] === 'object' && !('$value' in (node[parts[i]] as object)))
+  let type = json.$type
+  while (i < parts.length - 1 && node[parts[i]] && typeof node[parts[i]] === 'object' && !isDtcgToken(node[parts[i]])) {
     node = node[parts[i++]] as Record<string, unknown>
+    type = node.$type ?? type
+  }
   const key = parts.slice(i).join('-')
-  if (node[key]) return `${name} is already in the system.`
-  node[key] = { $value: value, $description: usage }
+  const tokens = readDtcg(json)
+  if (node[key] || tokens.some((t) => t.name === name)) return `${name} is already in the system.`
+  if (!stable) {
+    node[key] = { $value: value, $description: usage }
+    return undefined
+  }
+  const data = toDtcg(name, value, tokens, typeof type === 'string' ? type : undefined)
+  if (!data)
+    return `the token file is in the Design Tokens 2025.10 format, which tokenrails can't write ${value} in. It takes colours, sizes in px or rem, times in ms or s, numbers, font names, cubic-bezier() and shadows; refer to a token the system has with var(--name).`
+  node[key] = { ...(data.type && data.type !== type ? { $type: data.type } : {}), $value: data.value, $description: usage }
   return undefined
 }
 
