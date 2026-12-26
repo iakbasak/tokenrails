@@ -4,6 +4,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+### Added
+
+- `plugins/tokenrails-directory`: the edition submitted to Anthropic's plugin directory, which takes hooks and scripts only from Verified organizations. It is the skill alone; its Checking section tells Claude that without the project hook from `tokenrails init`, its final `tokenrails check` is the only check. `node scripts/directory-plugin.mjs` keeps it in step with the full plugin.
+
 ## [0.13.0] - 2026-12-24
 
 ### Added

@@ -47,6 +47,7 @@ jobs:
         with:
           node-version: 22
       - run: npx --yes @anthropic-ai/claude-code plugin validate --strict ./plugins/tokenrails
+      - run: npx --yes @anthropic-ai/claude-code plugin validate --strict ./plugins/tokenrails-directory
       - run: npx --yes @anthropic-ai/claude-code plugin validate --strict .
 
   action:
