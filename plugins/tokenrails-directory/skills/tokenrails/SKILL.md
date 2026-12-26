@@ -9,7 +9,7 @@ The design system is the contract for every screen: build on it, not around it.
 
 ## Before you write
 
-Run `npx tokenrails@0.13.0 brief` once, on its own: no `head`, no saving it to a file, no second run. It is the whole system in one short read: every token with its value and **usage note**, and every component with its import, variants and the properties it owns. Choose tokens and components by their usage note, not their name. Don't open the token file, the component guidelines or component sources to learn the system: open a component's source only when you change that component, and the token file only to add a token. Don't inspect Tokenrails itself (its install, hook, settings or source) or run `--help`.
+Run `npx tokenrails@0.13.0 brief` once, on its own: no `head`, no saving it to a file, no second run. It is the whole system in one short read: every token with its value and **usage note**, and every component with its import, variants and the properties it owns. Choose tokens and components by their usage note, not their name. You don't need to read the token file, the component guidelines or component sources to learn the system, since the brief already has it: open a component's source when you change that component, and the token file when you add a token.
 
 ## While you write
 
@@ -26,12 +26,14 @@ Use an existing token or component whose usage note fits first. Only when none d
 - A token: run `npx tokenrails@0.13.0 add <name> <value> "<usage note>"` (the note says where it goes; for text colours, contrast). It writes the token file in its own format and rebuilds the compiled CSS. For a format it can't write, add it to the token file by hand. A new group is fine too (`motion` for durations and easings). By hand: open the token file first, follow its layout (the brief shows tokens shortened) and add all new tokens in one edit. If `.tokenrails.json` names a `css` file, it is rebuilt from the token file automatically: never edit it. Otherwise don't hand-edit any compiled token CSS.
 - A component or variant: first make sure no existing one fits by its usage note (a dialog is `Modal`, a pill is `Badge`). Then add a short entry to the guidelines file (`usage`, saying why the existing ones don't fit, and the value under `props` or `modifiers`), creating `design/components.json` if there is none, and build it inside the component. An unregistered component is reported. Write a longer guideline document only if asked.
 
-A task that asks for a feature (hover and focus states, an animation, a wider layout) is not asking for a value: use existing tokens, add what's missing as above, list it at the end, and don't stop to ask.
+A task that asks for a feature (hover and focus states, an animation, a wider layout) is not asking for a value: use existing tokens, add what's missing as above and list it at the end, without asking the person about each value.
 
 Only if the person named an exact value or component the system doesn't have ("make the heading #ff0000", "padding 18px", "use a Tooltip"), check `decisions` (`tokenrails brief` prints it; it's in `.tokenrails.json`):
 
 - `"ask"` or unset: don't write it. Name what the system has instead (nearest token, or the component and its variants) and ask: use that, or add the new one?
-- `"auto"`: don't ask. Use what fits by its usage note, otherwise add the new token, variant or component as above. End your reply with a short "Decisions" list of each choice.
+- `"auto"`: don't ask about the value. Use what fits by its usage note, otherwise add the new token, variant or component as above. End your reply with a short "Decisions" list of each choice.
+
+These rules are only about design choices. They never change how you ask the person before running a command or changing a file.
 
 ## Checking
 
