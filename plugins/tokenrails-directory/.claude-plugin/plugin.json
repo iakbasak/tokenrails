@@ -11,6 +11,7 @@
   "repository": "https://github.com/iakbasak/tokenrails",
   "documentationUrl": "https://github.com/iakbasak/tokenrails#readme",
   "supportUrl": "https://github.com/iakbasak/tokenrails/issues",
+  "privacyPolicyUrl": "https://github.com/iakbasak/tokenrails/blob/main/PRIVACY.md",
   "license": "MIT",
   "icon": "./.claude-plugin/icon.png",
   "keywords": ["design-system", "design-tokens", "tailwind", "css", "components", "lint"]
