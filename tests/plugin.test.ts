@@ -1,7 +1,7 @@
 import { spawnSync } from 'node:child_process'
 import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
-import { join, relative, resolve } from 'node:path'
+import { join, relative, resolve, sep } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { describe, expect, it } from 'vitest'
 
@@ -101,7 +101,7 @@ describe('directory edition of the plugin', () => {
     expect(Object.keys(edition)).not.toEqual(expect.arrayContaining(['hooks', 'mcpServers', 'network']))
     const files = readdirSync(dir, { recursive: true, withFileTypes: true })
       .filter((f) => f.isFile())
-      .map((f) => relative(dir, join(f.parentPath, f.name)))
+      .map((f) => relative(dir, join(f.parentPath, f.name)).split(sep).join('/'))
     expect(files.sort()).toEqual(['.claude-plugin/icon.png', '.claude-plugin/plugin.json', 'LICENSE', 'README.md', 'skills/tokenrails/SKILL.md'])
   })
 
