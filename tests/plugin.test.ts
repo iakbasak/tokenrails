@@ -1,7 +1,7 @@
 import { spawnSync } from 'node:child_process'
-import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
-import { join, resolve } from 'node:path'
+import { join, relative, resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { describe, expect, it } from 'vitest'
 
@@ -80,5 +80,38 @@ describe('Claude Code plugin', () => {
     mkdirSync(join(dir, '.claude'))
     writeFileSync(join(dir, '.claude/settings.json'), JSON.stringify({ hooks: { PostToolUse: [{ hooks: [{ command: 'npx tokenrails check --hook' }] }] } }))
     expect(hook(dir, 'src/bad.css').status).toBe(0)
+  })
+})
+
+describe('directory edition of the plugin', () => {
+  const dir = resolve('plugins/tokenrails-directory')
+  const edition = json(join(dir, '.claude-plugin/plugin.json'))
+  const skill = readFileSync(join(dir, 'skills/tokenrails/SKILL.md'), 'utf8')
+
+  it('is in step with the full plugin and npm: run node scripts/directory-plugin.mjs', () => {
+    const r = spawnSync(process.execPath, ['scripts/directory-plugin.mjs', '--check'], { encoding: 'utf8' })
+    expect(r.stdout).toBe('')
+    expect(r.status).toBe(0)
+    expect(edition.version).toBe(pkg.version)
+    expect(edition.name).toBe(manifest.name)
+  })
+
+  it('has only what the directory takes from an unverified publisher: no hooks, scripts or network', () => {
+    expect(existsSync(join(dir, 'hooks'))).toBe(false)
+    expect(Object.keys(edition)).not.toEqual(expect.arrayContaining(['hooks', 'mcpServers', 'network']))
+    const files = readdirSync(dir, { recursive: true, withFileTypes: true })
+      .filter((f) => f.isFile())
+      .map((f) => relative(dir, join(f.parentPath, f.name)))
+    expect(files.sort()).toEqual(['.claude-plugin/icon.png', '.claude-plugin/plugin.json', 'LICENSE', 'README.md', 'skills/tokenrails/SKILL.md'])
+  })
+
+  it('tells Claude to check at the end when the project has no hook', () => {
+    expect(skill).toMatch(/^---\nname: tokenrails\ndescription: /)
+    expect(skill).toContain('Without that hook nothing checks your edits as you go')
+    expect(skill).toContain('Before you finish, run `npx tokenrails check` once')
+  })
+
+  it('is not in the Tokenrails marketplace, which serves the full plugin', () => {
+    expect(JSON.stringify(marketplace)).not.toContain('tokenrails-directory')
   })
 })

@@ -147,6 +147,8 @@ npx tokenrails init --plugin   # adds .tokenrails.json only
 
 In projects without `.tokenrails.json` the plugin's hook does nothing. It uses the project's own Tokenrails, or the release it pins through `npx`. See [plugins/tokenrails](plugins/tokenrails/README.md).
 
+In Anthropic's plugin directory, Tokenrails is listed as the skill alone ([plugins/tokenrails-directory](plugins/tokenrails-directory/README.md)): the directory takes hooks only from verified publishers. There, `npx tokenrails init` in the project adds the hook.
+
 ### With Codex
 
 ```bash
