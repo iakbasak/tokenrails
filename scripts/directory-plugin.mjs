@@ -2,7 +2,8 @@
 //
 // Anthropic's plugin directory accepts hooks and scripts only from Verified organizations, so the
 // directory edition is the skill alone. Its SKILL.md is the full plugin's, with its own "## Checking"
-// section (no plugin hook); its version is package.json's.
+// section (no plugin hook), and every `npx tokenrails` pinned to this release, as the directory asks
+// for packages a plugin runs. Its version is package.json's.
 //
 //   node scripts/directory-plugin.mjs          update the directory edition
 //   node scripts/directory-plugin.mjs --check  exit 1 if it is out of step (tests and CI)
@@ -21,13 +22,16 @@ function write(path, text) {
   if (!check) writeFileSync(path, text)
 }
 
+const { version } = JSON.parse(read('package.json'))
+const pin = (text) => text.replace(/npx tokenrails(@[^\s`]+)?(?=[\s`])/g, `npx tokenrails@${version}`)
+
 const skill = `${DIRECTORY}/skills/tokenrails/SKILL.md`
 const full = read(`${FULL}/skills/tokenrails/SKILL.md`)
 const own = read(skill)
-write(skill, full.slice(0, full.indexOf(CHECKING)) + own.slice(own.indexOf(CHECKING)))
+write(skill, pin(full.slice(0, full.indexOf(CHECKING)) + own.slice(own.indexOf(CHECKING))))
+write(`${DIRECTORY}/README.md`, pin(read(`${DIRECTORY}/README.md`)))
 
 const manifest = `${DIRECTORY}/.claude-plugin/plugin.json`
-const { version } = JSON.parse(read('package.json'))
 write(manifest, read(manifest).replace(/"version": "[^"]*"/, `"version": "${version}"`))
 
 write(`${DIRECTORY}/LICENSE`, read('LICENSE'))

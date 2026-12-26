@@ -6,26 +6,20 @@ Tokenrails keeps Claude on your design system. Your design tokens and component 
 
 A skill, `tokenrails`, that Claude uses whenever it writes or changes styles, components or screens (CSS, Tailwind classes, inline styles). It has no hooks, scripts or servers of its own.
 
-The skill tells Claude to run the open-source [Tokenrails CLI](https://www.npmjs.com/package/tokenrails) in your project: `npx tokenrails brief` to read the whole design system in one short pass, `npx tokenrails add` to add a missing token with its usage note, and `npx tokenrails check` before it finishes. These are ordinary terminal commands that Claude asks to run like any other. They read your project's token file, component guidelines, stylesheets and components, write only when adding a token, and send nothing anywhere. `npx` downloads the CLI from the npm registry the first time.
+The skill tells Claude to run the open-source [Tokenrails CLI](https://www.npmjs.com/package/tokenrails), pinned to the release that matches this plugin, in your project: `npx tokenrails@0.13.0 brief` to read the whole design system in one short pass, `npx tokenrails@0.13.0 add` to add a missing token with its usage note, and `npx tokenrails@0.13.0 check` before it finishes. These are ordinary terminal commands that Claude asks to run like any other. They read your project's token file, component guidelines, stylesheets and components, write only to your token file (and the CSS compiled from it) when adding a token, and send nothing anywhere. `npx` downloads the CLI from the npm registry the first time, or uses the copy in your project if it has the same version. Nothing is installed or changed outside your project.
 
 ## Set up your project
 
-In your project:
+The skill works in projects that describe their design system in a `.tokenrails.json` at the project root, such as:
 
-```bash
-npm install --save-dev tokenrails
-npx tokenrails init
+```json
+{
+  "tokens": "design/tokens.json",
+  "include": ["src"]
+}
 ```
 
-`init` adds `.tokenrails.json` (point `"tokens"` at your token file: DTCG `tokens.json`, a CSS file of custom properties, or `tailwind.config.js`) and a hook in the project's `.claude/settings.json` that checks every stylesheet and component Claude edits, right after the edit, so Claude fixes findings in the same turn. Without that hook, Claude checks its work once, at the end.
-
-To get the hook in every project instead, install the full plugin from the Tokenrails marketplace:
-
-```
-/plugin install tokenrails --marketplace iakbasak/tokenrails
-```
-
-See the [main README](https://github.com/iakbasak/tokenrails#readme) for every option.
+`tokens` is your token file: DTCG `tokens.json`, a CSS file of custom properties, or `tailwind.config.js`. `include` lists the folders to check. Component guidelines go in `design/components.json`. See the [main README](https://github.com/iakbasak/tokenrails#readme) for every option.
 
 ## Privacy
 

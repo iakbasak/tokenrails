@@ -4,6 +4,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+### Changed
+
+- The directory edition of the plugin pins `npx tokenrails` to its release in the skill and README, and its README no longer asks for `tokenrails init`, `npm install` or the full plugin: it shows the `.tokenrails.json` to write instead. The directory's automatic scan held the first submission for a person's approval.
+
 ### Added
 
 - `PRIVACY.md`: what Tokenrails reads, writes and sends (nothing; `npx` downloads it from the npm registry). The directory edition of the plugin links it as `privacyPolicyUrl`.
