@@ -107,8 +107,16 @@ describe('directory edition of the plugin', () => {
 
   it('tells Claude to check at the end when the project has no hook', () => {
     expect(skill).toMatch(/^---\nname: tokenrails\ndescription: /)
-    expect(skill).toContain('Without that hook nothing checks your edits as you go')
-    expect(skill).toContain('Before you finish, run `npx tokenrails check` once')
+    expect(skill).toContain('Without such a hook nothing checks your edits as you go')
+    expect(skill).toContain(`Before you finish, run \`npx tokenrails@${pkg.version} check\` once`)
+  })
+
+  it('pins every npx run to this release, and asks for no other plugin or lasting change', () => {
+    const readme = readFileSync(join(dir, 'README.md'), 'utf8')
+    for (const text of [skill, readme]) {
+      expect(text.match(/npx tokenrails\S*/g)?.every((m) => m.startsWith(`npx tokenrails@${pkg.version}`))).toBe(true)
+      expect(text).not.toMatch(/tokenrails init|\/plugin install|marketplace add|npm install|settings\.json/)
+    }
   })
 
   it('links a privacy policy that is in the repository', () => {

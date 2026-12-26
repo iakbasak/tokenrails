@@ -9,7 +9,7 @@ The design system is the contract for every screen: build on it, not around it.
 
 ## Before you write
 
-Run `npx tokenrails brief` once, on its own: no `head`, no saving it to a file, no second run. It is the whole system in one short read: every token with its value and **usage note**, and every component with its import, variants and the properties it owns. Choose tokens and components by their usage note, not their name. Don't open the token file, the component guidelines or component sources to learn the system: open a component's source only when you change that component, and the token file only to add a token. Don't inspect Tokenrails itself (its install, hook, settings or source) or run `--help`.
+Run `npx tokenrails@0.13.0 brief` once, on its own: no `head`, no saving it to a file, no second run. It is the whole system in one short read: every token with its value and **usage note**, and every component with its import, variants and the properties it owns. Choose tokens and components by their usage note, not their name. Don't open the token file, the component guidelines or component sources to learn the system: open a component's source only when you change that component, and the token file only to add a token. Don't inspect Tokenrails itself (its install, hook, settings or source) or run `--help`.
 
 ## While you write
 
@@ -23,7 +23,7 @@ Run `npx tokenrails brief` once, on its own: no `head`, no saving it to a file, 
 
 Use an existing token or component whose usage note fits first. Only when none does, add it to the system, use it, and list what you added in your final message:
 
-- A token: run `npx tokenrails add <name> <value> "<usage note>"` (the note says where it goes; for text colours, contrast). It writes the token file in its own format and rebuilds the compiled CSS. For a format it can't write, add it to the token file by hand. A new group is fine too (`motion` for durations and easings). By hand: open the token file first, follow its layout (the brief shows tokens shortened) and add all new tokens in one edit. If `.tokenrails.json` names a `css` file, it is rebuilt from the token file automatically: never edit it. Otherwise don't hand-edit any compiled token CSS.
+- A token: run `npx tokenrails@0.13.0 add <name> <value> "<usage note>"` (the note says where it goes; for text colours, contrast). It writes the token file in its own format and rebuilds the compiled CSS. For a format it can't write, add it to the token file by hand. A new group is fine too (`motion` for durations and easings). By hand: open the token file first, follow its layout (the brief shows tokens shortened) and add all new tokens in one edit. If `.tokenrails.json` names a `css` file, it is rebuilt from the token file automatically: never edit it. Otherwise don't hand-edit any compiled token CSS.
 - A component or variant: first make sure no existing one fits by its usage note (a dialog is `Modal`, a pill is `Badge`). Then add a short entry to the guidelines file (`usage`, saying why the existing ones don't fit, and the value under `props` or `modifiers`), creating `design/components.json` if there is none, and build it inside the component. An unregistered component is reported. Write a longer guideline document only if asked.
 
 A task that asks for a feature (hover and focus states, an animation, a wider layout) is not asking for a value: use existing tokens, add what's missing as above, list it at the end, and don't stop to ask.
@@ -37,11 +37,11 @@ Only if the person named an exact value or component the system doesn't have ("m
 
 Write stylesheets and components with the edit tools, not shell commands (`cat >>`, scripts).
 
-If this project's `.claude/settings.json` runs `tokenrails check --hook` (`npx tokenrails init` adds it), that hook checks every stylesheet and component you edit and reports findings to you right away; with no report, the file is clean, so don't run the check after each edit yourself. Without that hook nothing checks your edits as you go, and the final check below catches everything at once.
+If a hook reports Tokenrails findings after an edit, fix them right away; with no report, the file is clean. Without such a hook nothing checks your edits as you go, and the final check below catches everything at once.
 
 When a check reports:
 
 - Use the token, component or variant it suggests. "Nearest token" or "falls between": pick by usage note, never keep the raw value. No suggestion: find the token whose note fits, or add one.
 - Never delete working code to silence a finding, above all accessibility code (focus styles, visually-hidden text).
 
-Before you finish, run `npx tokenrails check` once and fix what it reports. If it can't run, say so; don't retry it another way.
+Before you finish, run `npx tokenrails@0.13.0 check` once and fix what it reports. If it can't run, say so; don't retry it another way.
