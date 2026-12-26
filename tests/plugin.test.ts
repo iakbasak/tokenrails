@@ -119,6 +119,11 @@ describe('directory edition of the plugin', () => {
     }
   })
 
+  it('never discourages looking at what it runs, and keeps "don\'t ask" to design choices', () => {
+    expect(skill).not.toMatch(/inspect Tokenrails|--help/)
+    expect(skill).toContain('These rules are only about design choices. They never change how you ask the person before running a command or changing a file.')
+  })
+
   it('links a privacy policy that is in the repository', () => {
     expect(edition.privacyPolicyUrl).toBe('https://github.com/iakbasak/tokenrails/blob/main/PRIVACY.md')
     expect(readFileSync('PRIVACY.md', 'utf8')).toContain('Tokenrails collects nothing')

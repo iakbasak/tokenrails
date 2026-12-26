@@ -6,6 +6,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ### Changed
 
+- The skill no longer tells the agent not to look at Tokenrails itself, and says that its "don't ask" rules cover design choices only, never permission to run a command or change a file. The directory edition's README says that `npx` keeps the download in npm's cache.
 - The directory edition of the plugin pins `npx tokenrails` to its release in the skill and README, and its README no longer asks for `tokenrails init`, `npm install` or the full plugin: it shows the `.tokenrails.json` to write instead. The directory's automatic scan held the first submission for a person's approval.
 
 ### Added
