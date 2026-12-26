@@ -111,6 +111,11 @@ describe('directory edition of the plugin', () => {
     expect(skill).toContain('Before you finish, run `npx tokenrails check` once')
   })
 
+  it('links a privacy policy that is in the repository', () => {
+    expect(edition.privacyPolicyUrl).toBe('https://github.com/iakbasak/tokenrails/blob/main/PRIVACY.md')
+    expect(readFileSync('PRIVACY.md', 'utf8')).toContain('Tokenrails collects nothing')
+  })
+
   it('is not in the Tokenrails marketplace, which serves the full plugin', () => {
     expect(JSON.stringify(marketplace)).not.toContain('tokenrails-directory')
   })

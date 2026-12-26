@@ -27,6 +27,10 @@ To get the hook in every project instead, install the full plugin from the Token
 
 See the [main README](https://github.com/iakbasak/tokenrails#readme) for every option.
 
+## Privacy
+
+Tokenrails collects nothing and sends nothing anywhere. See the [privacy policy](https://github.com/iakbasak/tokenrails/blob/main/PRIVACY.md).
+
 ## License
 
 MIT
