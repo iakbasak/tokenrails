@@ -85,6 +85,43 @@ describe('cli', () => {
     expect(r.stdout).toContain('Drafted design/tokens.draft.json')
   })
 
+  it('add writes nothing into an installed package, but does into a linked workspace package', () => {
+    const dir = mkdtempSync(join(tmpdir(), 'tokenrails-package-'))
+    const css = ':root {\n  --space-4: 16px;\n}\n'
+    mkdirSync(join(dir, 'node_modules/@acme/theme'), { recursive: true })
+    mkdirSync(join(dir, 'packages/tokens'), { recursive: true })
+    writeFileSync(join(dir, 'node_modules/@acme/theme/theme.css'), css)
+    writeFileSync(join(dir, 'packages/tokens/theme.css'), css)
+    symlinkSync(join(dir, 'packages/tokens'), join(dir, 'node_modules/@acme/tokens'), 'junction')
+    const add = (tokens: string) => {
+      writeFileSync(join(dir, '.tokenrails.json'), JSON.stringify({ tokens }))
+      return run(dir, ['add', 'motion-fast', '180ms', 'Hover.'])
+    }
+    const installed = add('node_modules/@acme/theme/theme.css')
+    expect(installed.status).toBe(2)
+    expect(installed.stderr).toContain('belongs to an installed package')
+    expect(readFileSync(join(dir, 'node_modules/@acme/theme/theme.css'), 'utf8')).toBe(css)
+    expect(add('node_modules/@acme/tokens/theme.css').status).toBe(0)
+    expect(readFileSync(join(dir, 'packages/tokens/theme.css'), 'utf8')).toContain('--motion-fast: 180ms;')
+  })
+
+  it('check says that StyleX styles were not read, instead of calling the file clean', () => {
+    const dir = mkdtempSync(join(tmpdir(), 'tokenrails-stylex-'))
+    mkdirSync(join(dir, 'src'))
+    writeFileSync(join(dir, '.tokenrails.json'), JSON.stringify({ tokens: 'tokens.css' }))
+    writeFileSync(join(dir, 'tokens.css'), ':root {\n  --space-4: 16px;\n}\n')
+    writeFileSync(join(dir, 'src/a.tsx'), "import * as stylex from '@stylexjs/stylex'\nconst s = stylex.create({ a: { padding: 16 } })\n")
+    let r = run(dir, ['check'])
+    expect(r.status).toBe(0)
+    expect(r.stdout).toContain('Not checked: the StyleX styles (stylex.create, xstyle) in 1 file.')
+    expect(r.stdout).not.toContain('tokens only')
+    writeFileSync(join(dir, 'src/b.css'), '.a { padding: 16px; }\n')
+    r = run(dir, ['check'])
+    expect(r.status).toBe(1)
+    expect(r.stdout).toContain('src/b.css:1')
+    expect(r.stdout).toContain('Not checked: the StyleX styles')
+  })
+
   it('says which folder to change when the project has no src', () => {
     const dir = mkdtempSync(join(tmpdir(), 'tokenrails-no-src-'))
     mkdirSync(join(dir, 'app'))

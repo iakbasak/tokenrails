@@ -35,6 +35,11 @@ describe('component reuse', () => {
     expect(run('<a href="/plans">Plans</a>')).toEqual([['component-reuse', 1, '<a>', '<Link>']])
   })
 
+  it('leaves elements named in comments alone', () => {
+    expect(run('// a <button> because the row is one\n/**\n * Not an `<input>`.\n */\n<div>{/* <a href="/"> */}</div>')).toEqual([])
+    expect(run('<!-- <button>Old</button> -->', 'src/page.html')).toEqual([])
+  })
+
   it('leaves inputs nobody sees alone: hidden fields and the hidden file picker an upload button opens', () => {
     expect(run('<input type="hidden" name="id" value={id} />')).toEqual([])
     expect(run('<input ref={picker} type="file" accept="image/*" multiple hidden onChange={add} />')).toEqual([])
@@ -104,6 +109,14 @@ describe('component reuse', () => {
 })
 
 describe('component variants', () => {
+  it('reads only the props of the component itself, not those of one inside or after it', () => {
+    expect(run('<Button endContent={<Badge variant="info" className="p-4" style={{ padding: 4 }} />} />')).toEqual([])
+    expect(run('<Button endContent={<Badge variant="info" />} variant="danger" />').map((f) => f[2])).toEqual(['variant="danger"'])
+    const after = '\n/>\n<Badge variant="info">it\'s</Badge>'
+    expect(run(`<Button\n  onClick={() => {\n    // the reader's order\n    go()\n  }}${after}`)).toEqual([])
+    expect(run(`<Button\n  endContent={<p>it's</p>}${after}`)).toEqual([])
+  })
+
   it('catches a prop value the guideline does not list', () => {
     expect(run('<Button variant="danger">Delete</Button>\n<Button variant={"ghost"} />\n<Button variant={kind} />')).toEqual([
       ['component-variants', 1, 'variant="danger"', 'one of primary, secondary, ghost'],

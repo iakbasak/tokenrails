@@ -1,3 +1,4 @@
+import { INLINE_STYLE, withoutComputed } from '../core/markup.js'
 import { refOf, suggestion } from '../core/suggest.js'
 import type { Finding, Rule, Token } from '../core/types.js'
 
@@ -101,9 +102,13 @@ export const markupValues: Rule = {
       // Tailwind arbitrary values: bg-[#3b3fd8], p-[16px], text-[13px], hover:rounded-[10px]
       for (const m of text.matchAll(/(?<![\w-])((?:[a-z-]+:)*)(-?[a-z][a-z-]*?)-\[([^\]\s]+)\]/g)) {
         const [whole, , utility, value] = m
-        if (value.startsWith('var(') || !RAW.test(value)) continue
-        // Tailwind writes spaces in an arbitrary value as underscores: bg-[oklch(0.97_0_0)]
-        const raw = value.match(RAW)![0].replaceAll('_', ' ')
+        if (value.startsWith('var(')) continue
+        // Tailwind writes spaces in an arbitrary value as underscores: bg-[oklch(0.97_0_0)], p-[4px_8px]
+        const spaced = value.replaceAll('_', ' ')
+        const first = spaced.match(RAW)?.[0]
+        if (!first) continue
+        // A shadow is one value, not the first of its lengths: shadow-[0_4px_12px_rgba(0,0,0,0.15)]
+        const raw = /^(drop-)?shadow$/.test(utility) ? spaced : first
         findings.push({
           file,
           line,
@@ -156,27 +161,29 @@ export const markupValues: Rule = {
             suggestion: suggestion(px, 'padding', tokens, (t) => utilityFor(utility, t)),
           })
         }
-      // Inline styles: style={{ color: '#3b3fd8' }} or style="padding: 16px"
-      for (const m of text.matchAll(/style=(?:\{\{([^}]*)\}\}|"([^"]*)")/g)) {
-        const body = m[1] ?? m[2]
-        for (const d of body.matchAll(/([a-zA-Z-]+)\s*:\s*['"]?([^,;'"}]+)/g)) {
-          const [, prop, value] = d
-          const css = prop.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`)
-          // React reads a bare number as pixels in sizing properties: style={{ padding: 16 }} is 16px
-          const px = m[1] !== undefined && PX.test(css) && /^\s*-?\d*\.?\d+\s*$/.test(value) && parseFloat(value) !== 0 ? `${value.trim()}px` : undefined
-          const raw = px ?? value.match(RAW)?.[0]
-          if (!raw) continue
-          findings.push({
-            file,
-            line,
-            rule: this.id,
-            message: `hand-written ${raw} in an inline style (${css})`,
-            found: `${prop}: ${value.trim()}`,
-            suggestion: suggestion(raw, css, tokens, (t) => inlineFix(css, t)),
-          })
-        }
-      }
     })
+    // Inline styles: style={{ color: '#3b3fd8' }} or style="padding: 16px", on one line or several
+    for (const m of source.matchAll(INLINE_STYLE)) {
+      const body = m[1] ?? m[2]
+      const start = m.index + m[0].indexOf(body)
+      for (const d of withoutComputed(body).matchAll(/([a-zA-Z-]+)\s*:\s*['"]?([^,;'"}]+)/g)) {
+        const [, prop, value] = d
+        const line = source.slice(0, start + d.index).split('\n').length
+        const css = prop.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`)
+        // React reads a bare number as pixels in sizing properties: style={{ padding: 16 }} is 16px
+        const px = m[1] !== undefined && PX.test(css) && /^\s*-?\d*\.?\d+\s*$/.test(value) && parseFloat(value) !== 0 ? `${value.trim()}px` : undefined
+        const raw = px ?? value.match(RAW)?.[0]
+        if (!raw) continue
+        findings.push({
+          file,
+          line,
+          rule: this.id,
+          message: `hand-written ${raw} in an inline style (${css})`,
+          found: `${prop}: ${value.trim()}`,
+          suggestion: suggestion(raw, css, tokens, (t) => inlineFix(css, t)),
+        })
+      }
+    }
     return findings
   },
 }
