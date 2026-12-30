@@ -40,6 +40,13 @@ describe('add', () => {
     expect(readTokens('tokens.json', out).tokens.map((t) => t.name)).toContain('space-12')
   })
 
+  it('adds to a block on one line, with or without its last semicolon', () => {
+    const line = '  --b: 2px; /* Rings. */'
+    expect(ok(addToken('tokens.css', ':root { --a: 1px; }\n', 'b', '2px', 'Rings.'))).toBe(`:root { --a: 1px;\n${line}\n}\n`)
+    expect(ok(addToken('tokens.css', ':root { --a: 1px }\n', 'b', '2px', 'Rings.'))).toBe(`:root { --a: 1px;\n${line}\n}\n`)
+    expect(ok(addToken('tokens.css', ':root {\n  --a: 1px\n}\n', 'b', '2px', 'Rings.'))).toBe(`:root {\n  --a: 1px;\n${line}\n}\n`)
+  })
+
   it('adds a custom property after the last one, with its note on the same line', () => {
     const css = ':root {\n  --space-1: 4px; /* Tight. */\n  --accent: #4338ca;\n}\n.dark { --accent: #818cf8; }\n'
     const out = ok(addToken('tokens.css', css, '--motion-fast', '180ms', 'Hover.'))

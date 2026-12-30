@@ -94,12 +94,16 @@ function addCss(content: string, name: string, value: string, usage: string): { 
   if (new RegExp(`--${name}\\s*:`).test(content)) return { error: `--${name} is already in the system.` }
   const block = /\{[^{}]*--[\w-]+\s*:[^{}]*\}/.exec(content)
   if (!block) return { error: 'No custom properties found to add next to.' }
-  const body = block[0]
+  // Without its closing brace, which may be on the last declaration's line
+  const body = block[0].slice(0, -1)
   const last = [...body.matchAll(/^([ \t]*)--[\w-]+\s*:[^;]*;[^\n]*$/gm)].pop()
   const indent = last?.[1] ?? '  '
   const line = `${indent}--${name}: ${value}; /* ${usage.replaceAll('*/', '* /')} */`
-  const at = last ? block.index + last.index + last[0].length : block.index + body.length - 1
-  return { content: content.slice(0, at) + '\n' + line + content.slice(at) }
+  const at = last ? block.index + last.index + last[0].length : block.index + body.trimEnd().length
+  // The last declaration of a block may leave out its semicolon: `:root { --a: 1px }`
+  const open = /[;{/]$/.test(content.slice(0, at)) ? '' : ';'
+  const close = content[at] === '\n' || content.slice(at).trimStart()[0] !== '}' ? '' : '\n'
+  return { content: content.slice(0, at) + open + '\n' + line + close + content.slice(at).replace(close ? /^[ \t]+/ : /^$/, '') }
 }
 
 /**

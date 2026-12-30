@@ -4,6 +4,20 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [0.14.1] - 2026-12-30
+
+### Changed
+
+- The roadmap puts Cursor first and drops React Native, native mobile and the team view.
+
+### Fixed
+
+- CSS tokens written on one line (`:root { --space-6: 24px; --ink: #1c1c28; }`), minified or over several lines are read. Before, only a declaration alone on its line was, and a one-line file gave no tokens without a word. A token inside a comment is no longer read.
+- `check` and `tokens` warn when the token file has no tokens.
+- `tokenrails add` writes valid CSS when a block's last declaration has no semicolon.
+
+## [0.14.0] - 2026-12-30
+
 ### Changed
 
 - The README is a short page with a five-minute start; setup, component guidelines, rules, the GitHub Action, results and the roadmap moved to `docs/`.

@@ -13,7 +13,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - uses: iakbasak/tokenrails@v0.11.0
+      - uses: iakbasak/tokenrails@v0.14.1
 ```
 
 It checks only the stylesheets and components the pull request changes, so an older codebase can adopt it without fixing everything first. When the pull request changes the design system itself (a token added, changed or removed, or a component guideline that now exempts a file), the run lists each change as a notice, so a reviewer sees it even when every check passes.
