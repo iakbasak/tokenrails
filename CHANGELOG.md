@@ -14,6 +14,15 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - `PRIVACY.md`: what Tokenrails reads, writes and sends (nothing; `npx` downloads it from the npm registry). The directory edition of the plugin links it as `privacyPolicyUrl`.
 - `plugins/tokenrails-directory`: the edition submitted to Anthropic's plugin directory, which takes hooks and scripts only from Verified organizations. It is the skill alone; its Checking section tells Claude that without the project hook from `tokenrails init`, its final `tokenrails check` is the only check. `node scripts/directory-plugin.mjs` keeps it in step with the full plugin.
 
+### Fixed
+
+- Comments are not read as code: `// a <button> here` is no longer a hand-written button, nor a colour in a comment a hand-written colour.
+- Inline styles written over several lines (`style={{` on a line of its own, as Prettier writes them), or with a template such as `` `${n}px` `` in them, are checked. Before, everything in them passed.
+- A prop or class is reported on the component it belongs to. `<Button endContent={<Text type="supporting" />}>` no longer says that Button has no type "supporting", and an apostrophe in a comment or text inside a tag no longer makes the components after it part of that tag.
+- Hand-written shadows and other multi-part values in Tailwind classes are caught (`shadow-[0_4px_12px_rgba(0,0,0,0.15)]`, `grid-cols-[200px_1fr]`).
+- `tokenrails add` refuses to write into a token file inside `node_modules`, where the next install would drop the token, and says what to do instead.
+- `check` says when files use StyleX, which Tokenrails doesn't read yet. Before, it reported them as using design-system tokens only.
+
 ## [0.13.0] - 2026-12-24
 
 ### Added

@@ -12,6 +12,42 @@ export interface Element {
 }
 
 /**
+ * Does the character open a string? Within braces, an apostrophe that doesn't close on its line is text:
+ * `endContent={<p>it's</p>}`. An attribute's own value (`class="a\n b"`) and a template may span lines.
+ */
+function opensString(source: string, i: number, depth: number): boolean {
+  const c = source[i]
+  if (c === '`') return true
+  if (c !== '"' && c !== "'") return false
+  if (depth <= 0) return true
+  const close = source.indexOf(c, i + 1)
+  const line = source.indexOf('\n', i)
+  return close >= 0 && (line < 0 || close < line)
+}
+
+/**
+ * The matches of an attribute that are the element's own, not those of an element inside one of its props: in
+ * `<Button endContent={<Text type="supporting" />}>`, `type` is Text's.
+ */
+function own(attrs: string, attribute: RegExp): RegExpMatchArray[] {
+  const matches = [...attrs.matchAll(attribute)]
+  if (!matches.length) return matches
+  const nested = new Set<number>()
+  let depth = 0
+  let quote = ''
+  for (let i = 0; i < attrs.length; i++) {
+    const c = attrs[i]
+    if (depth > 0 || quote) nested.add(i)
+    if (quote) {
+      if (c === quote) quote = ''
+    } else if (opensString(attrs, i, depth)) quote = c
+    else if (c === '{') depth++
+    else if (c === '}') depth--
+  }
+  return matches.filter((m) => !nested.has(m.index!))
+}
+
+/**
  * Every opening tag in JSX, HTML, Vue, Svelte or Astro. Tags may span lines and hold `{() => a > b}`.
  * `Array<Button>` and `useState<Plan>()` are TypeScript, not tags, and are skipped.
  */
@@ -26,7 +62,7 @@ export function elements(source: string): Element[] {
       const c = source[i]
       if (quote) {
         if (c === quote) quote = ''
-      } else if (c === '"' || c === "'" || c === '`') quote = c
+      } else if (opensString(source, i, depth)) quote = c
       else if (c === '{') depth++
       else if (c === '}') depth--
       else if (c === '>' && depth <= 0) break
@@ -46,21 +82,21 @@ export function elements(source: string): Element[] {
 
 /** The literal value of an attribute: `variant="ghost"`, `variant={'ghost'}`. Undefined when it is missing or computed. */
 export function attr(attrs: string, name: string): string | undefined {
-  const m = attrs.match(new RegExp(`(?:^|\\s)${name}=(?:"([^"]*)"|'([^']*)'|\\{\\s*(?:"([^"]*)"|'([^']*)'|\`([^\`$]*)\`)\\s*\\})`))
+  const [m] = own(attrs, new RegExp(`(?:^|\\s)${name}=(?:"([^"]*)"|'([^']*)'|\\{\\s*(?:"([^"]*)"|'([^']*)'|\`([^\`$]*)\`)\\s*\\})`, 'g'))
   return m ? m.slice(1).find((v) => v !== undefined) : undefined
 }
 
 /** Every class an element may have: from `class`/`className` strings, and the string literals inside `className={cn(...)}`. */
 export function classes(attrs: string): string[] {
   const out: string[] = []
-  for (const m of attrs.matchAll(/(?:^|\s)(?:class|className|:class)=(?:"([^"]*)"|'([^']*)'|\{)/g)) {
+  for (const m of own(attrs, /(?:^|\s)(?:class|className|:class)=(?:"([^"]*)"|'([^']*)'|\{)/g)) {
     if (m[1] !== undefined || m[2] !== undefined) {
       out.push(...(m[1] ?? m[2]).split(/\s+/))
       continue
     }
     // A braced expression: collect its string literals
     let depth = 1
-    let i = m.index + m[0].length
+    let i = m.index! + m[0].length
     const start = i
     for (; i < attrs.length && depth; i++) {
       if (attrs[i] === '{') depth++
@@ -72,11 +108,20 @@ export function classes(attrs: string): string[] {
   return out.filter(Boolean)
 }
 
+/**
+ * An inline style, on one line or several: `style={{ … }}` or `style="…"`. A template's `${…}` may be inside: its
+ * brace doesn't end the style.
+ */
+export const INLINE_STYLE = /(?:^|\s)style=(?:\{\{((?:\$\{[^{}]*\}|[^}])*)\}\}|"([^"]*)")/g
+
+/** A style's text with what `${…}` computes blanked, at the same places. */
+export const withoutComputed = (body: string) => body.replace(/\$\{[^{}]*\}/g, (s) => s.replace(/[^\n]/g, ' '))
+
 /** The CSS properties an inline style sets: `style={{ paddingTop: 8 }}` sets `padding-top`. */
 export function styleProperties(attrs: string): string[] {
-  const m = attrs.match(/style=(?:\{\{([^}]*)\}\}|"([^"]*)")/)
+  const [m] = own(attrs, INLINE_STYLE)
   if (!m) return []
-  return [...(m[1] ?? m[2]).matchAll(/([a-zA-Z-]+)\s*:/g)].map(([, p]) => p.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`))
+  return [...withoutComputed(m[1] ?? m[2]).matchAll(/([a-zA-Z-]+)\s*:/g)].map(([, p]) => p.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`))
 }
 
 /** Elements with nothing inside them in HTML, which never get a closing tag. */

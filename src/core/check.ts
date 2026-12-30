@@ -2,6 +2,7 @@ import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs'
 import { isAbsolute, join, relative } from 'node:path'
 import { readTokens } from '../adapters/index.js'
 import { rules } from '../rules/index.js'
+import { withoutComments } from './code.js'
 import type { Component } from './components.js'
 import type { Config } from './config.js'
 import type { Finding, TokenSet } from './types.js'
@@ -54,6 +55,13 @@ export function sourceFiles(cwd: string, config: Config): string[] {
   return out
 }
 
+/**
+ * Whether a file writes styles with StyleX, which no rule reads yet: a clean check says nothing about the values in its
+ * `stylex.create({ … })`, and the person should hear that.
+ */
+export const usesStyleX = (file: string, source: string) =>
+  /\.(tsx|jsx|ts|js|mjs|cjs)$/.test(file) && /\bfrom\s*['"]@stylexjs\/stylex['"]/.test(withoutComments(file, source))
+
 /** Markup files that can hold `<style>` blocks: HTML pages, Vue, Svelte and Astro components. */
 const MARKUP = /\.(html|vue|svelte|astro)$/
 
@@ -78,9 +86,11 @@ export function checkFile(file: string, css: string, tokens: TokenSet, config: C
   const on = rules.filter((r) => !config.off.includes(r.id))
   // A page or component's <style> blocks get the stylesheet rules, which do not read markup themselves
   const styles = MARKUP.test(file) && /<style\b/i.test(css) ? styleBlocks(css) : undefined
+  // A comment about a `<button>` or a colour is not one
+  const code = withoutComments(file, css)
   return (
     [
-      ...on.filter((r) => r.files.test(file)).flatMap((r) => r.check(file, css, tokens, options)),
+      ...on.filter((r) => r.files.test(file)).flatMap((r) => r.check(file, code, tokens, options)),
       ...(styles === undefined
         ? []
         : on.filter((r) => !r.files.test(file) && r.files.test('style.css')).flatMap((r) => r.check(file, styles, tokens, options))),

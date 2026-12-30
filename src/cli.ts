@@ -2,9 +2,9 @@
 import { spawnSync } from 'node:child_process'
 import { existsSync, mkdirSync, readFileSync, realpathSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
-import { delimiter, dirname, join, posix, relative, resolve } from 'node:path'
+import { delimiter, dirname, extname, join, posix, relative, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { checkFile, format, isSourceFile, loadTokens, sourceFiles } from './core/check.js'
+import { checkFile, format, isSourceFile, loadTokens, sourceFiles, usesStyleX } from './core/check.js'
 import { codexFeedback, editedFiles, isCodex, type HookEvent } from './core/hook.js'
 import { brief } from './core/brief.js'
 import { addToken, rawColours } from './core/add.js'
@@ -205,8 +205,14 @@ async function check() {
   // Written even when there are no findings, so code scanning sees the earlier ones fixed
   if (sarifFile) writeFileSync(resolve(cwd, sarifFile), sarif(findings, cwd, packageVersion()))
   if (!findings.length && shared) tell(shared)
+  // What the check could not see, so that silence about it isn't read as approval
+  const stylex = hook ? 0 : files.filter((f) => usesStyleX(f, readFileSync(f, 'utf8'))).length
+  const unread = stylex
+    ? `Not checked: the StyleX styles (stylex.create, xstyle) in ${stylex === 1 ? '1 file' : `${stylex} files`}. tokenrails doesn't read StyleX yet, so values off the system there are not reported.`
+    : ''
   if (!findings.length) {
-    if (!hook) console.log(`tokenrails: ${files.length === 1 ? '1 file uses' : `${files.length} files use`} design-system tokens only.`)
+    if (unread) console.log(`tokenrails: nothing off the system in what it reads of ${files.length === 1 ? '1 file' : `${files.length} files`}.\n${unread}`)
+    else if (!hook) console.log(`tokenrails: ${files.length === 1 ? '1 file uses' : `${files.length} files use`} design-system tokens only.`)
     return
   }
   const report = findings.map((f) => format(f, cwd)).join('\n')
@@ -228,7 +234,7 @@ async function check() {
     tell((shared ? shared + '\n\n' : '') + lead + report + advice)
   }
   if (option('--format') === 'github') console.log(githubAnnotations(findings, cwd))
-  console.log(report + advice)
+  console.log(report + advice + (unread && `\n\n${unread}`))
   process.exit(1)
 }
 
@@ -282,6 +288,14 @@ function addCmd() {
     process.exit(2)
   }
   const path = join(cwd, config.tokens)
+  // A token file that comes with a package: the next install would drop the token, and nobody else would have it.
+  // A workspace package is only linked there, so look at where the file really is.
+  if (existsSync(path) && real(path).split(/[\\/]/).includes('node_modules')) {
+    console.error(
+      `tokenrails: ${config.tokens} belongs to an installed package, so a token added there is lost on the next install. Nothing was written. Copy the file into your project (such as design/tokens${extname(path)}), point "tokens" in ${CONFIG_FILE} at the copy, and add the token again.`,
+    )
+    process.exit(2)
+  }
   const raw = rawColours(name.replace(/^--/, ''), value, loadTokens(cwd, config))
   if (raw) {
     console.error(`tokenrails: ${raw}`)

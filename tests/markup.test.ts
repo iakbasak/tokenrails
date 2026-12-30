@@ -59,4 +59,30 @@ describe('components and markup', () => {
     expect(run('.a { color: #3b3fd8 }', 'a.css').map((f) => f[0])).toEqual(['#3b3fd8'])
     expect(run('const c = "#3b3fd8"', 'colours.ts')).toEqual([])
   })
+
+  it('catches inline styles written over several lines, at the line of each value', () => {
+    const at = (source: string) => checkFile('Card.tsx', source, plain, config).map((f) => [f.line, f.found, f.suggestion])
+    expect(at("<b\n  style={{\n    padding: 16,\n    color: '#ffffff',\n  }}\n/>")).toEqual([
+      [3, 'padding: 16', 'var(--space-4)'],
+      [4, 'color: #ffffff', 'var(--surface)'],
+    ])
+    // What a template computes is unknown, the rest of the style is not
+    expect(at('<b\n  style={{\n    width: `${share * 100}%`,\n    padding: 16,\n  }}\n/>')).toEqual([[4, 'padding: 16', 'var(--space-4)']])
+  })
+
+  it('catches a whole shadow and other multi-part values in a class', () => {
+    const shadow = readTokens('tokens.css', ':root {\n  --shadow-card: 0 4px 12px rgba(0, 0, 0, 0.15);\n}')
+    expect(run('<b className="shadow-[0_4px_12px_rgba(0,0,0,0.15)]" />', 'Card.tsx', shadow)).toEqual([['shadow-[0_4px_12px_rgba(0,0,0,0.15)]', 'shadow-card']])
+    expect(run('<b className="grid-cols-[200px_1fr]" />')).toEqual([['grid-cols-[200px_1fr]', undefined]])
+    expect(run('<b className="shadow-[var(--shadow_card)]" />')).toEqual([])
+  })
+
+  it('does not read comments, and still reads what looks like one in a string or text', () => {
+    expect(run('// was bg-[#3b3fd8]\n/* style={{ padding: 16 }} */\n<b>{/* p-[16px] */}</b>')).toEqual([])
+    expect(run('<!-- <b style="padding: 16px"> -->\n<script>\n// bg-[#3b3fd8]\n</script>', 'page.html')).toEqual([])
+    const found = [['p-[16px]', 'p-[var(--space-4)]']]
+    expect(run('<><a href="https://x.dev">it\'s https://x.dev</a> <b className="p-[16px]" /></>')).toEqual(found)
+    expect(run('const glob = \'src/**/*\'; const b = <b className="p-[16px]" /> /* end */')).toEqual(found)
+    expect(run('const u = `//${`/*`}`; const b = <b className="p-[16px]" /> /* end */')).toEqual(found)
+  })
 })
