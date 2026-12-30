@@ -4,14 +4,12 @@
 
 Done: Tailwind v3 and v4, shadcn/ui, the Design Tokens 2025.10 format, component guideline checks, Claude Code and Codex, the GitHub Action.
 
-Planned, in no fixed order and without dates:
+Next is **Cursor**: the same check on each edit as in Claude Code and Codex.
 
-- **A living style guide**, generated from your tokens and component guidelines.
-- **React Native**, reusing the component checks.
+Planned after that, in no fixed order and without dates:
+
 - **Figma variables** as a token source.
-- **Cursor**: the same check on each edit.
-- **Native mobile**: SwiftUI and Jetpack Compose, then Flutter, with suggestions in each platform's own token names.
-- **A team view**: how much of the code is on the system, over time.
+- **A living style guide**, generated from your tokens and component guidelines.
 
 Need one of these, or something else? [Open an issue](https://github.com/iakbasak/tokenrails/issues).
 

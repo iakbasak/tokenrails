@@ -44,6 +44,27 @@ describe('adapters', () => {
     ])
   })
 
+  it('reads CSS tokens written on one line, over several lines, and without the last semicolon', () => {
+    const read = (css: string) => readTokens('tokens.css', css).tokens.map((t) => [t.name, t.value, t.usage])
+    expect(read('/* Theme */\n:root { --space-6: 24px; --ink: #1c1c28; }')).toEqual([
+      ['space-6', '24px', undefined],
+      ['ink', '#1c1c28', undefined],
+    ])
+    expect(read(':root{--space-6:24px;--ink:#1c1c28}')).toEqual([
+      ['space-6', '24px', undefined],
+      ['ink', '#1c1c28', undefined],
+    ])
+    expect(read(':root { --a: 1px; /* Hairlines. */ --b: 2px /* Rings. */ }')).toEqual([
+      ['a', '1px', 'Hairlines.'],
+      ['b', '2px', 'Rings.'],
+    ])
+    expect(read(':root {\n  /* Cards. */\n  --shadow:\n    0 1px 2px red,\n    0 2px 4px red;\n}')).toEqual([
+      ['shadow', '0 1px 2px red, 0 2px 4px red', 'Cards.'],
+    ])
+    // Uses and commented-out declarations are not tokens
+    expect(read('/* --old: 1px; */\n.a { color: var(--ink); }')).toEqual([])
+  })
+
   it('says which sources it supports when none fits', () => {
     expect(() => readTokens('tokens.yaml', 'ink: red')).toThrow(/Supported: claude-design-system, dtcg, tailwind-v3, css-variables/)
   })

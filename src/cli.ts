@@ -205,13 +205,17 @@ async function check() {
   // Written even when there are no findings, so code scanning sees the earlier ones fixed
   if (sarifFile) writeFileSync(resolve(cwd, sarifFile), sarif(findings, cwd, packageVersion()))
   if (!findings.length && shared) tell(shared)
+  // No tokens: every value is off the system and none gets a suggestion, which looks like a project with no answer
+  const empty = tokens.tokens.length ? '' : `Warning: ${noTokens(config)}`
   // What the check could not see, so that silence about it isn't read as approval
   const stylex = hook ? 0 : files.filter((f) => usesStyleX(f, readFileSync(f, 'utf8'))).length
   const unread = stylex
     ? `Not checked: the StyleX styles (stylex.create, xstyle) in ${stylex === 1 ? '1 file' : `${stylex} files`}. tokenrails doesn't read StyleX yet, so values off the system there are not reported.`
     : ''
   if (!findings.length) {
-    if (unread) console.log(`tokenrails: nothing off the system in what it reads of ${files.length === 1 ? '1 file' : `${files.length} files`}.\n${unread}`)
+    if (empty && !hook) console.log(empty)
+    else if (unread)
+      console.log(`tokenrails: nothing off the system in what it reads of ${files.length === 1 ? '1 file' : `${files.length} files`}.\n${unread}`)
     else if (!hook) console.log(`tokenrails: ${files.length === 1 ? '1 file uses' : `${files.length} files use`} design-system tokens only.`)
     return
   }
@@ -231,10 +235,10 @@ async function check() {
   if (hook) {
     // Codex read exit 2 as "the edit was rejected" and stopped: say the edit is in the file and what to do now
     const lead = 'tokenrails: your edit was saved, but these lines in it are off the design system. Fix them now, in this turn:\n'
-    tell((shared ? shared + '\n\n' : '') + lead + report + advice)
+    tell((shared ? shared + '\n\n' : '') + lead + report + advice + (empty && `\n\n${empty}`))
   }
   if (option('--format') === 'github') console.log(githubAnnotations(findings, cwd))
-  console.log(report + advice + (unread && `\n\n${unread}`))
+  console.log(report + advice + (empty && `\n\n${empty}`) + (unread && `\n\n${unread}`))
   process.exit(1)
 }
 
@@ -318,10 +322,14 @@ function addCmd() {
   )
 }
 
+const noTokens = (config: Config) =>
+  `no tokens found in ${config.tokens}, so values can't be matched to your system. Check that "tokens" in ${CONFIG_FILE} points at the file that defines them (--name: value; in CSS, or tokens.json).`
+
 function tokensCmd() {
   const config = loadConfig(cwd)
   const set = loadTokens(cwd, config)
   console.log(`${set.tokens.length} tokens from ${set.source}`)
+  if (!set.tokens.length) return console.log(`Warning: ${noTokens(config)}`)
   const missing = missingUsage(set)
   if (missing.length)
     console.log(`${missing.length} without a usage note:\n` + missing.map((m) => `  ${m.message.replace(/ has no usage note$/, '')}`).join('\n'))

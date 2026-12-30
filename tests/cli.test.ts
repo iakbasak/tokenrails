@@ -105,6 +105,26 @@ describe('cli', () => {
     expect(readFileSync(join(dir, 'packages/tokens/theme.css'), 'utf8')).toContain('--motion-fast: 180ms;')
   })
 
+  it('warns when the token file has no tokens, clean or not', () => {
+    const dir = mkdtempSync(join(tmpdir(), 'tokenrails-empty-'))
+    mkdirSync(join(dir, 'src'))
+    writeFileSync(join(dir, '.tokenrails.json'), JSON.stringify({ tokens: 'tokens.css' }))
+    writeFileSync(join(dir, 'tokens.css'), "@import './theme.css';\n")
+    writeFileSync(join(dir, 'src/a.css'), '.a { display: flex; }\n')
+    const warning = 'Warning: no tokens found in tokens.css'
+    expect(run(dir, ['check']).stdout).toContain(warning)
+    expect(run(dir, ['tokens']).stdout).toContain(warning)
+    writeFileSync(join(dir, 'src/a.css'), '.a { padding: 24px; }\n')
+    const r = run(dir, ['check'])
+    expect(r.status).toBe(1)
+    expect(r.stdout).toContain(warning)
+    // On one line, the tokens are found and suggested
+    writeFileSync(join(dir, 'tokens.css'), ':root { --space-6: 24px; --ink: #1c1c28; }\n')
+    const found = run(dir, ['check']).stdout
+    expect(found).toContain('use var(--space-6)')
+    expect(found).not.toContain('Warning')
+  })
+
   it('check says that StyleX styles were not read, instead of calling the file clean', () => {
     const dir = mkdtempSync(join(tmpdir(), 'tokenrails-stylex-'))
     mkdirSync(join(dir, 'src'))
