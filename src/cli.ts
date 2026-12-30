@@ -485,11 +485,17 @@ function draftTokens() {
     console.log(
       `Left out ${result.oneOffs} value(s) used fewer than ${min} times: one-offs, which a check will ask to replace with a token (--min 1 keeps them).`,
     )
+  // The draft is JSON: without a compiled stylesheet, the var(--…) a check suggests names nothing on the page
+  const wire = config.css
+    ? `Run npx tokenrails build to write ${config.css}, and import it in your app.`
+    : `Set "css" in ${CONFIG_FILE} to a new stylesheet, such as "${config.include[0] ?? 'src'}/tokens.css", run npx tokenrails build to write it, and import it in your app.
+     Until then the var(--…) names a check suggests do nothing on the page.`
   console.log(`
 Next:
   1. Rename each token for its role (color-3b3fd8 → accent) and rewrite its "Draft:" note as when to use it.
      Agents choose tokens by these notes. Claude can do it: "Rewrite the Draft notes in ${target} from how the tokens are used."
-  2. ${target === config.tokens ? '' : `Point "tokens" in ${CONFIG_FILE} at it (or merge it into ${config.tokens}), then `}run npx tokenrails check to see what to replace.`)
+  2. ${wire}
+  3. ${target === config.tokens ? 'Run' : `Point "tokens" in ${CONFIG_FILE} at it (or merge it into ${config.tokens}), then run`} npx tokenrails check to see what to replace.`)
 }
 
 const packageVersion = (): string => JSON.parse(readFileSync(join(dirname(fileURLToPath(import.meta.url)), '..', 'package.json'), 'utf8')).version
