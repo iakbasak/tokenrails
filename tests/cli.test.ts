@@ -76,11 +76,27 @@ describe('cli', () => {
     writeFileSync(join(dir, 'src/a.css'), '.a { padding: 16px; color: #3b3fd8; }\n.b { margin: 16px; background: #3b3fd8; }\n')
     let r = run(dir, ['draft'])
     expect(r.stdout).toContain('Drafted design/tokens.json from 1 stylesheet(s): 1 color, 1 space.')
+    // The draft is JSON: say how its tokens reach the page
+    expect(r.stdout).toContain('Set "css" in .tokenrails.json to a new stylesheet, such as "src/tokens.css", run npx tokenrails build')
     expect(JSON.parse(readFileSync(join(dir, 'design/tokens.json'), 'utf8'))['space-16'].$value).toBe('16px')
     // check now names the drafted tokens
     expect(run(dir, ['check']).stdout).toContain('use var(--space-16)')
     r = run(dir, ['draft'])
     expect(r.stdout).toContain('Drafted design/tokens.draft.json')
+  })
+
+  it('says which folder to change when the project has no src', () => {
+    const dir = mkdtempSync(join(tmpdir(), 'tokenrails-no-src-'))
+    mkdirSync(join(dir, 'app'))
+    for (const cmd of ['draft', 'check']) {
+      if (cmd === 'check') {
+        mkdirSync(join(dir, 'design'))
+        writeFileSync(join(dir, 'design/tokens.json'), '{ "space-4": { "$value": "16px" } }')
+      }
+      const r = run(dir, [cmd])
+      expect(r.status).toBe(1)
+      expect(r.stderr).toContain('No folder at src. Point "include" in .tokenrails.json')
+    }
   })
 
   it('check passes a clean file', () => {

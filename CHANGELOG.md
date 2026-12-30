@@ -6,6 +6,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ### Changed
 
+- The README is a short page with a five-minute start; setup, component guidelines, rules, the GitHub Action, results and the roadmap moved to `docs/`.
+- `tokenrails draft` says to compile the drafted tokens to a stylesheet and import it. Before, following a check's suggestions right after a draft gave the page `var(--…)` names that nothing defined.
 - The skill no longer tells the agent not to look at Tokenrails itself, and says that its "don't ask" rules cover design choices only, never permission to run a command or change a file. The directory edition's README says that `npx` keeps the download in npm's cache.
 - The directory edition of the plugin pins `npx tokenrails` to its release in the skill and README, and its README no longer asks for `tokenrails init`, `npm install` or the full plugin: it shows the `.tokenrails.json` to write instead. The directory's automatic scan held the first submission for a person's approval.
 
@@ -13,6 +15,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 - `PRIVACY.md`: what Tokenrails reads, writes and sends (nothing; `npx` downloads it from the npm registry). The directory edition of the plugin links it as `privacyPolicyUrl`.
 - `plugins/tokenrails-directory`: the edition submitted to Anthropic's plugin directory, which takes hooks and scripts only from Verified organizations. It is the skill alone; its Checking section tells Claude that without the project hook from `tokenrails init`, its final `tokenrails check` is the only check. `node scripts/directory-plugin.mjs` keeps it in step with the full plugin.
+
+### Fixed
+
+- When a folder in `include` doesn't exist (a project without `src`), `check` and `draft` say which one and what to change, instead of `ENOENT … scandir`.
 
 ## [0.13.0] - 2026-12-24
 
