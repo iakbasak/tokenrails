@@ -51,7 +51,11 @@ export function sourceFiles(cwd: string, config: Config): string[] {
       else if (isSourceFile(cwd, config, path)) out.push(path)
     }
   }
-  for (const dir of config.include) walk(join(cwd, dir))
+  for (const dir of config.include) {
+    if (!existsSync(join(cwd, dir)))
+      throw new Error(`No folder at ${dir}. Point "include" in .tokenrails.json at the folders that hold your UI code, such as ["app", "components"].`)
+    walk(join(cwd, dir))
+  }
   return out
 }
 
